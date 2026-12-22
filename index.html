@@ -2864,7 +2864,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  img.colorCurves=curves;
  const rig=studioRig(B,scene,key,fill,meshes,center,demo,scale);
  if(!demo)$('rig').querySelector('[data-rig="Scene"]').remove();
- const original = {world:"studio", shadows:true, env:1, angle:0, rig:'Original',style:'Soft',...rig.profiles.Original,occlusion:scene.getEngine().getCaps().textureFloatRender&&!bakedContacts(model)?1:0,warmth:0,sharpness:0,vignette:0,grain:0,contrast:1, saturation:0, bg:'#23292f', ev:.9, floor:studioFloor?.getPreset?.()||'none'};
+ const original = {world:"studio", shadows:true, env:1, angle:0, rig:'Original',style:'Soft',...rig.profiles.Original,occlusion:scene.getEngine().getCaps().textureFloatRender&&!bakedContacts(model)?1.63:0,warmth:0,sharpness:0,vignette:0,grain:0,contrast:1, saturation:0, bg:'#23292f', ev:.9, floor:studioFloor?.getPreset?.()||'none'};
  let settings={...original}, selected=null, comparing=false;
  const controls={};
  function slider(where,id,name,min,max,step,update) {
@@ -3074,7 +3074,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  const emitters=meshes.filter(m=>emits(editor.source.get(m)));
  const ring=demo&&emitters.find(m=>editor.source.get(m).name==='Blue Edge Glow.001');
  const spill=ringSpill(B,scene,meshes,ring);
- const defaultBloom=1.0, defaultSpill=.65;
+ const defaultBloom=3.0, defaultSpill=.65;
  let bloom=defaultBloom, spillAmount=defaultSpill;
  function updateSpill(){spill?.update(spillAmount,!comparing)}
  if(spill)slider('spillControl','spill','Light spill',0,1.5,.01,n=>{spillAmount=n;updateSpill()});
@@ -3096,7 +3096,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  setQuality(defaultQuality);
  const adjustments=[['warmth','Warmth',-1],['sharpness','Sharpness',0],['vignette','Vignette',0],['grain','Film grain',0,.5]];
  if(scene.getEngine().getCaps().textureFloatRender){
-  adjustments.unshift(['occlusion','Ambient occlusion',0,2]);
+  adjustments.unshift(['occlusion','Ambient occlusion',0,3]);
  }
  for(const [id,label,min,max=1] of adjustments){
   slider('finishControls',id,label,min,max,.01,n=>{settings[id]=n;finish(settings,!comparing);scene._setlinkWake?.()});
@@ -3108,7 +3108,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  };
  const applyBloom=emissionBloom(B,scene,img);
  function updateBloom(){applyBloom(bloom,!comparing);controls.bloom(bloom);scene._setlinkWake?.()}
- slider('glowStrength','bloom','Bloom',0,3,.01,n=>{bloom=n;updateBloom()});
+ slider('glowStrength','bloom','Bloom',0,5,.01,n=>{bloom=n;updateBloom()});
  updateBloom();
  for(const m of emitters){
   const mat=editor.source.get(m), button=document.createElement('button');
