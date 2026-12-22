@@ -1,4 +1,4 @@
-CC0 1.0 Universal (Public Domain) — Poly Haven scanned 2K PBR textures:
-- https://polyhaven.com/a/metal_plate_02
-- https://polyhaven.com/a/concrete_floor_worn_001
-- https://polyhaven.com/a/white_plaster_02
+CC0 1.0 Universal (Public Domain) — ambientCG scanned 2K PBR textures:
+- https://ambientcg.com/view?id=Metal046B (Worn Metal)
+- https://ambientcg.com/view?id=Concrete036 (Dark Studio Concrete)
+- https://ambientcg.com/view?id=Concrete046 (Matte White Studio)

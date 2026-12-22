@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b4",
+  "version": "0.22.3-milestone-b5",
   "source_branch": "feat/viewer-milestone-b",
   "source_commit": "2fd9f7e",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 Real 2K CC0 PBR Studio Floors + Underside Fade",
-  "summary": "Replaced procedural floor maps in preview with real 2K CC0 Poly Haven scanned PBR textures (metal_plate_02, concrete_floor_worn_001, white_plaster_02), tightened floor stage (2.2x span), and added smooth underside fade when orbiting below ground.",
-  "review": "Test Worn Metal, Dark Concrete, and Matte White under Visuals -> Lighting -> Studio floor, and orbit underneath the prop."
+  "title": "Prop 04 \u00b7 Studio Presentation 2K CC0 PBR Floors (ambientCG)",
+  "summary": "Upgraded preview floors to visually audited 2K CC0 ambientCG studio surfaces: Metal046B (sleek dark gunmetal), Concrete036 (smooth architectural dark concrete), and Concrete046 (clean matte studio white), with packed ORM maps.",
+  "review": "Test Worn Metal, Dark Concrete, and Matte White under Visuals -> Lighting -> Studio floor."
 }
