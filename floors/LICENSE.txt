@@ -1,0 +1,4 @@
+CC0 1.0 Universal (Public Domain) — Poly Haven scanned 2K PBR textures:
+- https://polyhaven.com/a/metal_plate_02
+- https://polyhaven.com/a/concrete_floor_worn_001
+- https://polyhaven.com/a/white_plaster_02

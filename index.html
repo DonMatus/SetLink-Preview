@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src blob:">
-<title>SetLink · Prop 04 · Milestone B3 Preview</title>
+<title>SetLink · Prop 04 · 2K PBR Floors Preview</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#e8ebed;background:radial-gradient(ellipse at 50% 42%,#41484e,#1c2025 70%,#131619);font:14px system-ui;overflow:hidden}
@@ -226,7 +226,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b3</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b4</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -399,7 +399,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <script src="babylonjs.loaders.min.js"></script>
 <script>
 const demo=false;
-const viewerConfig={"schema":1,"mode":"prop","default_floor":"none","eye_height":1.73,"materials_editing":true,"review":{"kind":"PROP","material_edits":true},"cameras":[]};
+const viewerConfig={"schema":1,"mode":"prop","default_floor":"none","eye_height":1.73,"materials_editing":true,"review":{"kind":"PROP","material_edits":true},"floor_textures":{"worn_metal":{"tile":2.5,"bumpLevel":0.85,"color":[0.88,0.9,0.94],"albedo":"floors/metal_plate_02_diffuse_2k.jpg","metallicRoughness":"floors/metal_plate_02_arm_2k.jpg","normal":"floors/metal_plate_02_nor_gl_2k.jpg"},"studio_concrete":{"tile":2.8,"bumpLevel":0.85,"color":[0.46,0.48,0.52],"albedo":"floors/concrete_floor_worn_001_diffuse_2k.jpg","metallicRoughness":"floors/concrete_floor_worn_001_arm_2k.jpg","normal":"floors/concrete_floor_worn_001_nor_gl_2k.jpg"},"matte_white":{"tile":3.0,"bumpLevel":0.25,"color":[0.96,0.96,0.95],"albedo":"floors/white_plaster_02_diffuse_2k.jpg","metallicRoughness":"floors/white_plaster_02_arm_2k.jpg","normal":"floors/white_plaster_02_nor_gl_2k.jpg"}},"cameras":[]};
 const $=id=>document.getElementById(id), canvas=$('viewport'), buttons=[...document.querySelectorAll('[data-view]')];
 const bytes=str=>Uint8Array.fromBase64 ? Uint8Array.fromBase64(str) : Uint8Array.from(atob(str), c=>c.charCodeAt(0));
 function select(view){buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));$('angles')?.querySelectorAll('.sceneCam').forEach(b=>b.setAttribute('aria-pressed','false'))}
@@ -1391,9 +1391,9 @@ const FLOOR_PRESETS=Object.freeze([
 ]);
 
 const FLOOR_SPECS={
- matte_white:{tile:6,bumpLevel:.18,normalStrength:.45,envIntensity:.82},
- worn_metal:{tile:6,bumpLevel:.34,normalStrength:1.1,envIntensity:1},
- studio_concrete:{tile:7,bumpLevel:.38,normalStrength:1.35,envIntensity:.95},
+ matte_white:{tile:3,bumpLevel:.22,normalStrength:.45,envIntensity:.82,color:[.95,.95,.94]},
+ worn_metal:{tile:2.5,bumpLevel:.8,normalStrength:1.1,envIntensity:1,color:[.88,.90,.94]},
+ studio_concrete:{tile:2.8,bumpLevel:.85,normalStrength:1.35,envIntensity:.95,color:[.48,.50,.54]},
 };
 
 function floorClamp01(v){return v<0?0:v>1?1:v}
@@ -1412,13 +1412,13 @@ function floorBounds(meshes){
   if(hi.x>maxX)maxX=hi.x;if(hi.y>maxY)maxY=hi.y;if(hi.z>maxZ)maxZ=hi.z;
   count++;
  }
- if(!count)return {min:{x:0,y:0,z:0},max:{x:0,y:0,z:0},center:{x:0,y:0,z:0},groundY:0,span:1,radius:4};
+ if(!count)return {min:{x:0,y:0,z:0},max:{x:0,y:0,z:0},center:{x:0,y:0,z:0},groundY:0,span:1,radius:2.2};
  const raw=Math.hypot(maxX-minX,maxY-minY,maxZ-minZ);
  const span=Number.isFinite(raw)&&raw>1e-6?raw:1;
  return {
   min:{x:minX,y:minY,z:minZ},max:{x:maxX,y:maxY,z:maxZ},
   center:{x:(minX+maxX)*.5,y:(minY+maxY)*.5,z:(minZ+maxZ)*.5},
-  groundY:minY,span,radius:span*4,
+  groundY:minY,span,radius:span*2.2,
  };
 }
 
@@ -1444,7 +1444,7 @@ function floorTileFbm(u,v,fx,fy,oct,seed){
 
 // Quintic radial alpha fade eliminates any hard circular horizon line.
 function floorBuildRadialFade(size){
- const data=new Uint8ClampedArray(size*size*4),start=.42,inv=1/(.98-start);
+ const data=new Uint8ClampedArray(size*size*4),start=.26,inv=1/(.96-start);
  for(let y=0;y<size;y++){
   const dy=((y+.5)/size-.5)*2;
   for(let x=0;x<size;x++){
@@ -1514,7 +1514,7 @@ function createStudioFloor(B,scene,meshes,options={}){
  const valid=new Set(FLOOR_PRESETS.map(p=>p.id));
  const texSize=Math.max(64,Math.min(2048,Math.round(options.textureSize||512)));
  const fadeSize=Math.min(256,texSize);
- const radiusScale=Number.isFinite(options.radiusScale)&&options.radiusScale>0?options.radiusScale:4;
+ const radiusScale=Number.isFinite(options.radiusScale)&&options.radiusScale>0?options.radiusScale:2.2;
  const yOffset=Number.isFinite(options.yOffset)?options.yOffset:0;
  const external=options.textures||options.externalTextures||null;
  const canvasFactory=options.createCanvas||null;
@@ -1594,14 +1594,16 @@ function createStudioFloor(B,scene,meshes,options={}){
  }
  function buildPBR(id){
   const spec=FLOOR_SPECS[id],ext=external?.[id]||null;
+  const hasExt=Boolean(ext?.albedo&&ext?.metallicRoughness&&ext?.normal);
   const tile=Number.isFinite(ext?.tile)&&ext.tile>0?ext.tile:spec.tile;
-  const gen=!(ext?.albedo&&ext?.metallicRoughness&&ext?.normal)?floorGeneratePBRData(id,texSize):null;
+  const gen=!hasExt?floorGeneratePBRData(id,texSize):null;
   const pick=(slot,srgb)=>typeof ext?.[slot]==='string'&&ext[slot]
    ?urlTex(ext[slot],{tile,srgb})
    :canvasTex('SetLink floor / '+id+' '+slot,gen[slot],texSize,{tile,srgb});
   const albedo=pick('albedo',true),mr=pick('metallicRoughness',false),norm=pick('normal',false);
   const mat=new B.PBRMaterial('SetLink floor / '+id,scene);
-  mat.albedoColor=new B.Color3(1,1,1);
+  const tint=Array.isArray(ext?.color)?ext.color:(hasExt&&spec.color?spec.color:[1,1,1]);
+  mat.albedoColor=new B.Color3(tint[0],tint[1],tint[2]);
   if(albedo)mat.albedoTexture=albedo;
   if(mr){
    mat.metallicTexture=mr;mat.metallic=mat.roughness=1;
@@ -1615,13 +1617,26 @@ function createStudioFloor(B,scene,meshes,options={}){
   if(fade)mat.opacityTexture=fade;
   mat.transparencyMode=B.PBRMaterial?.PBRMATERIAL_ALPHABLEND??2;
   mat.useAlphaFromAlbedoTexture=mat.useRadianceOverAlpha=mat.useSpecularOverAlpha=false;
-  mat.environmentIntensity=spec.envIntensity;mat.maxSimultaneousLights=5;
+  mat.environmentIntensity=Number.isFinite(ext?.envIntensity)?ext.envIntensity:spec.envIntensity;
+  mat.maxSimultaneousLights=5;
   mat.backFaceCulling=true;mat.zOffset=mat.zOffsetUnits=1;
   return mat;
  }
  function getMaterial(id){
   if(!materials.has(id))materials.set(id,id==='shadow'?buildShadow():buildPBR(id));
   return materials.get(id);
+ }
+ // Fade floor out smoothly as camera tilts below ground level so underside inspection stays unobstructed.
+ function updateView(camera){
+  if(disposed||!disc||current==='none')return 0;
+  const camY=camera?.globalPosition?.y??camera?.position?.y;
+  if(!Number.isFinite(camY))return disc.visibility??1;
+  const margin=Math.max(1e-4,bounds.span*.16);
+  const t=floorClamp01((camY-(bounds.groundY+yOffset))/margin);
+  const v=t*t*(3-2*t);
+  disc.visibility=v;
+  disc.isVisible=v>.005;
+  return v;
  }
  function setPreset(id){
   if(disposed)return 'none';
@@ -1633,7 +1648,9 @@ function createStudioFloor(B,scene,meshes,options={}){
   }else{
    const mesh=ensureDisc();
    mesh.material=getMaterial(id);
+   mesh.visibility=1;
    mesh.setEnabled?.(true);mesh.isVisible=true;
+   if(scene?.activeCamera)updateView(scene.activeCamera);
   }
   if(changed)wake();
   return current;
@@ -1643,7 +1660,10 @@ function createStudioFloor(B,scene,meshes,options={}){
   if(nextMeshes)sourceMeshes=nextMeshes;
   bounds=floorBounds(sourceMeshes);
   applyBounds();
-  if(current!=='none')wake();
+  if(current!=='none'){
+   if(scene?.activeCamera)updateView(scene.activeCamera);
+   wake();
+  }
   return bounds;
  }
  function dispose(){
@@ -1656,7 +1676,7 @@ function createStudioFloor(B,scene,meshes,options={}){
   ownedTextures.length=0;fadeTex=null;current='none';wake();
  }
  if(options.preset&&options.preset!=='none'&&valid.has(options.preset))setPreset(options.preset);
- return {setPreset,getPreset:()=>current,updateBounds,dispose};
+ return {setPreset,getPreset:()=>current,updateBounds,updateView,dispose};
 }
 
 // Set Walkthrough Mode (SL-R005) and Named Scene Cameras (SL-R004).
@@ -2895,7 +2915,7 @@ async function openScene(){
  const scale=demo?1:span;
  const shadows=propShadows(B,scene,light,meshes,center,scale);
  const portable=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
- const studioFloor=createStudioFloor(B,scene,meshes,{preset:cfg?.default_floor||'none',textureSize:portable?512:1024});
+ const studioFloor=createStudioFloor(B,scene,meshes,{preset:cfg?.default_floor||'none',textureSize:portable?512:1024,textures:cfg?.floor_textures||null});
  artistState=artist(B, scene, meshes, light, img, exposure, {softbox,studio},loadWorld,shadows,center,demo,scale,model,studioFloor,materialsEditing);
  if(demo)explodeState=installExplode(B,scene,meshes,camera,center,artistState);
  const orbit=lockOrbit(B,camera,meshes,artistState);
@@ -2955,7 +2975,7 @@ async function openScene(){
  const scheduler=renderScheduler(camera,()=>Boolean(artistState?.inspectorMoving?.()||explodeState?.active?.()||walk?.isMoving?.()));
  wakeRender=(ms)=>scheduler.wake(performance.now(),ms);
  scene._setlinkWake=wakeRender;
- camera.onViewMatrixChangedObservable.add(()=>wakeRender());
+ camera.onViewMatrixChangedObservable.add(()=>{studioFloor.updateView(camera);wakeRender()});
  walk.getCamera?.()?.onViewMatrixChangedObservable?.add?.(()=>wakeRender());
  scene.onNewTextureAddedObservable.add(()=>wakeRender(600));
  for(const type of ['pointerdown','pointerup','wheel','keydown','input','change','click']){

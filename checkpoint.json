@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b3",
+  "version": "0.22.3-milestone-b4",
   "source_branch": "feat/viewer-milestone-b",
-  "source_commit": "b04b8f0",
+  "source_commit": "2fd9f7e",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 Milestone B3 (1024px Laptop PBR Floors + 0.22.6 Review Schema)",
-  "summary": "1024px laptop studio floors (16x anisotropy, 512px mobile), Codex 0.22.6 review.kind/review.material_edits compatibility, mixed-AO coverage fix, Set Walk mode, and render-on-demand.",
-  "review": "Test Studio floor sharpness on a laptop (Worn Metal, Dark Concrete, Matte White, Shadow Catcher) and Orbit/Walk toggle."
+  "title": "Prop 04 \u00b7 Real 2K CC0 PBR Studio Floors + Underside Fade",
+  "summary": "Replaced procedural floor maps in preview with real 2K CC0 Poly Haven scanned PBR textures (metal_plate_02, concrete_floor_worn_001, white_plaster_02), tightened floor stage (2.2x span), and added smooth underside fade when orbiting below ground.",
+  "review": "Test Worn Metal, Dark Concrete, and Matte White under Visuals -> Lighting -> Studio floor, and orbit underneath the prop."
 }
