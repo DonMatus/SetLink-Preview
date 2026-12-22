@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; connect-src blob: data:; img-src blob: data: file:; worker-src blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src blob:">
 <title>SetLink · Prop 04 · Actor Heights & Ghosted Hand Scale</title>
 <style>
 *{box-sizing:border-box}
@@ -457,7 +457,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  <p id="editNote">Preview only · Reloading clears edits</p>
 </aside>
 
-<footer><span id="hint">Drag to orbit · Double-click to set orbit point · Right-drag or Shift-drag to pan · F center · R reset · H hide UI</span><span id="stats">Local GLB</span></footer>
+<footer><span id="hint">Drag to orbit · Double-click to set orbit point · Right-drag or Shift-drag to pan · F center · R reset · H hide UI</span><span id="stats">Web Preview</span></footer>
 <div id="status" role="status">Preparing studio…</div>
 <script>const started=performance.now()</script>
 <script src="babylon.js"></script>
