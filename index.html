@@ -71,7 +71,7 @@ body.clean-ui header,body.clean-ui footer,body.clean-ui .rail,body.clean-ui .cam
 .pinDot.tag-approved{background:#5cd68d}
 .pinDot.back{opacity:.45}
 .pinDot.active{outline:2px solid #fff;z-index:3}
-.pinBubble{position:absolute;top:0;left:0;max-width:min(240px,46vw);padding:5px 9px;border-radius:8px;background:#13171be8;color:#eaf1f4;border:1px solid #9ae5c855;font:12px/1.35 system-ui,sans-serif;box-shadow:0 4px 14px #0008;pointer-events:none;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinBubble{position:absolute;top:0;left:0;max-width:min(280px,52vw);padding:5px 9px;border-radius:8px;background:#13171be8;color:#eaf1f4;border:1px solid #9ae5c855;font:12px/1.35 system-ui,sans-serif;box-shadow:0 4px 14px #0008;pointer-events:none;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pinBubble.tag-change{border-color:#f6c45388}
 .pinBubble.tag-approved{border-color:#5cd68d88}
 #pinToggle,#scaleToggle{position:relative;color:#a4e6cd}
@@ -264,7 +264,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b7</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b8</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -2310,9 +2310,9 @@ function createCalloutPins(B,scene,camera,meshes,canvas,model,options={}){
   sheet.toBlob(blob=>{if(blob)downloadBlob(blob,'SetLink-callouts-'+stamp()+'.png')},'image/png');
  };
  on(document,'keydown',e=>{
-  if(e.defaultPrevented||e.key!=='Escape')return;
-  if(placing){setPlacing(false);e.preventDefault?.()}
-  else if(panel&&!panel.hidden){setPanelOpen(false);toggle?.focus?.();e.preventDefault?.()}
+  if(e.defaultPrevented||e.repeat||e.key!=='Escape')return;
+  if(placing){setPlacing(false);e.preventDefault?.();e.stopImmediatePropagation?.()}
+  else if(panel&&!panel.hidden){setPanelOpen(false);toggle?.focus?.();e.preventDefault?.();e.stopImmediatePropagation?.()}
  });
  const obs=scene.onAfterRenderObservable?.add?.(refreshOverlay);
  loadStore();renderList();refreshOverlay();
@@ -2422,7 +2422,7 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
    }
    refA=[rx+L*.5,y0+bh+L*.08,rz];
   }else{
-   const H=spec.height,hx=x1+gap+.24,hz=center[2],hd=.21,fm=makeMat(P+'human',[.38,.58,.54],[.42,.52,.56],.42,false);
+   const H=spec.height,hx=x1+gap+.28,hz=z1+Math.min(span*.12,.45),hd=.21,fm=makeMat(P+'human',[.38,.58,.54],[.42,.52,.56],.28,false);
    const add=(m,px,py,sx=1,sy=1,sz=1,rz=0)=>{
     if(!m)return;m.position.set(hx+px,y0+py,hz);m.scaling?.set(sx,sy,sz);
     if(rz&&m.rotation)m.rotation.z=rz;m.material=fm;rm.push(prep(m,rNode));
@@ -2434,7 +2434,7 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
     add(cyl('leg'+(s<0?'L':'R'),.86,.145,.095,12),s*.095,.43);
     add(cyl('arm'+(s<0?'L':'R'),.58,.085,.06,10),s*.23,1.13,1,1,1,s*-.06);
    }
-   refA=[hx,y0+H+.1,hz];
+   refA=[hx,y0+H*.92,hz];
   }
   anc=[[(x0+x1)*.5,y0,z1],[x0,(y0+y1)*.5,z1],[x0,y0,(z0+z1)*.5],refA];built=true;dirty=false;
  }
@@ -2456,8 +2456,9 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
    const d=pills[i];if(i===3&&!sRef){d.hidden=true;continue}
    const a=anc[i],p=B.Vector3.Project(new B.Vector3(a[0],a[1],a[2]),id,tm,vp);
    if(!p||!Number.isFinite(p.x+p.y+p.z)||p.z<0||p.z>1||p.x<-80||p.x>w+80||p.y<-40||p.y>h+40){d.hidden=true;continue}
+   const px=w>120?Math.max(8,Math.min(w-96,p.x)):p.x,py=h>56?Math.max(16,Math.min(h-28,p.y)):p.y;
    d.hidden=false;if(d.textContent!==lbl[i])d.textContent=lbl[i];
-   d.style.transform='translate3d('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px,0)';
+   d.style.transform='translate3d('+px.toFixed(1)+'px,'+py.toFixed(1)+'px,0)';
   }
  }
  function setEnabled(on){
@@ -2863,7 +2864,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  img.colorCurves=curves;
  const rig=studioRig(B,scene,key,fill,meshes,center,demo,scale);
  if(!demo)$('rig').querySelector('[data-rig="Scene"]').remove();
- const original = {world:"studio", shadows:true, env:1, angle:0, rig:'Original',style:'Soft',...rig.profiles.Original,occlusion:scene.getEngine().getCaps().textureFloatRender&&!bakedContacts(model)?1.63:0,warmth:0,sharpness:0,vignette:0,grain:0,contrast:1, saturation:0, bg:'#23292f', ev:.9, floor:studioFloor?.getPreset?.()||'none'};
+ const original = {world:"studio", shadows:true, env:1, angle:0, rig:'Original',style:'Soft',...rig.profiles.Original,occlusion:scene.getEngine().getCaps().textureFloatRender&&!bakedContacts(model)?1:0,warmth:0,sharpness:0,vignette:0,grain:0,contrast:1, saturation:0, bg:'#23292f', ev:.9, floor:studioFloor?.getPreset?.()||'none'};
  let settings={...original}, selected=null, comparing=false;
  const controls={};
  function slider(where,id,name,min,max,step,update) {
@@ -3073,7 +3074,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  const emitters=meshes.filter(m=>emits(editor.source.get(m)));
  const ring=demo&&emitters.find(m=>editor.source.get(m).name==='Blue Edge Glow.001');
  const spill=ringSpill(B,scene,meshes,ring);
- const defaultBloom=3.0, defaultSpill=.65;
+ const defaultBloom=1.0, defaultSpill=.65;
  let bloom=defaultBloom, spillAmount=defaultSpill;
  function updateSpill(){spill?.update(spillAmount,!comparing)}
  if(spill)slider('spillControl','spill','Light spill',0,1.5,.01,n=>{spillAmount=n;updateSpill()});
@@ -3095,7 +3096,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  setQuality(defaultQuality);
  const adjustments=[['warmth','Warmth',-1],['sharpness','Sharpness',0],['vignette','Vignette',0],['grain','Film grain',0,.5]];
  if(scene.getEngine().getCaps().textureFloatRender){
-  adjustments.unshift(['occlusion','Ambient occlusion',0,3]);
+  adjustments.unshift(['occlusion','Ambient occlusion',0,2]);
  }
  for(const [id,label,min,max=1] of adjustments){
   slider('finishControls',id,label,min,max,.01,n=>{settings[id]=n;finish(settings,!comparing);scene._setlinkWake?.()});
@@ -3107,7 +3108,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  };
  const applyBloom=emissionBloom(B,scene,img);
  function updateBloom(){applyBloom(bloom,!comparing);controls.bloom(bloom);scene._setlinkWake?.()}
- slider('glowStrength','bloom','Bloom',0,5,.01,n=>{bloom=n;updateBloom()});
+ slider('glowStrength','bloom','Bloom',0,3,.01,n=>{bloom=n;updateBloom()});
  updateBloom();
  for(const m of emitters){
   const mat=editor.source.get(m), button=document.createElement('button');

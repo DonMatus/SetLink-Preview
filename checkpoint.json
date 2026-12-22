@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b7",
+  "version": "0.22.3-milestone-b8",
   "source_branch": "feat/viewer-milestone-b",
-  "source_commit": "875e0fd",
+  "source_commit": "b0b0399",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 SL-R003 Scale Overlay, Callout Status Tags/Bubbles & Mobile/ESC Polish",
-  "summary": "Adds opt-in SL-R003 Scale & Dimensions Overlay (3D bounding-box ruler, metric/imperial toggle, 10/30 cm studio bar or 1.73 m human silhouette), Callout Pin status tags (Note/Change/Approved) and floating note bubble, Shadow Catcher underside fade, walkthrough blur/mode-switch cleanup, deterministic ESC priority, mutually exclusive popovers, Walk toggle label fix, and mobile nav overflow polish.",
-  "review": "Test the Ruler icon for real-world W\u00d7H\u00d7D dimensions + scale bar (Metric/Imperial), test Callout Pin status tags & floating note bubble, and test ESC + mobile layout."
+  "title": "Prop 04 \u00b7 Scale Silhouette Offset, Clamped Pills & Pin Bubble Polish",
+  "summary": "Offsets 1.73m scale silhouette cleanly beside the asset with subtler 0.28 opacity, clamps scale pills inside the viewport, widens floating pinBubble, and guards Escape repeat.",
+  "review": "Check Ruler overlay silhouette spacing + Scale 1.73 m pill visibility and full floating pin note bubble."
 }
