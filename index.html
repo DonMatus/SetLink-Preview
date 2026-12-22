@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src blob:">
-<title>SetLink · Prop 04 · Milestone B Preview</title>
+<title>SetLink · Prop 04 · Milestone B3 Preview</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#e8ebed;background:radial-gradient(ellipse at 50% 42%,#41484e,#1c2025 70%,#131619);font:14px system-ui;overflow:hidden}
@@ -226,7 +226,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b2</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b3</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -399,7 +399,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <script src="babylonjs.loaders.min.js"></script>
 <script>
 const demo=false;
-const viewerConfig={"schema":1,"mode":"prop","default_floor":"none","eye_height":1.73,"materials_editing":true,"cameras":[]};
+const viewerConfig={"schema":1,"mode":"prop","default_floor":"none","eye_height":1.73,"materials_editing":true,"review":{"kind":"PROP","material_edits":true},"cameras":[]};
 const $=id=>document.getElementById(id), canvas=$('viewport'), buttons=[...document.querySelectorAll('[data-view]')];
 const bytes=str=>Uint8Array.fromBase64 ? Uint8Array.fromBase64(str) : Uint8Array.from(atob(str), c=>c.charCodeAt(0));
 function select(view){buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));$('angles')?.querySelectorAll('.sceneCam').forEach(b=>b.setAttribute('aria-pressed','false'))}
@@ -1530,7 +1530,7 @@ function createStudioFloor(B,scene,meshes,options={}){
  function configTex(tex,{tile=1,clamp=false,srgb=false,alpha=false}={}){
   const mode=clamp?(B.Texture?.CLAMP_ADDRESSMODE??0):(B.Texture?.WRAP_ADDRESSMODE??1);
   tex.wrapU=tex.wrapV=mode;tex.uScale=tex.vScale=tile;tex.gammaSpace=srgb;
-  tex.anisotropicFilteringLevel=clamp?4:8;
+  tex.anisotropicFilteringLevel=clamp?4:16;
   if(alpha){tex.hasAlpha=true;tex.getAlphaFromRGB=true}
   ownedTextures.push(tex);
   return tex;
@@ -2822,7 +2822,9 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
 async function openScene(){
  const B=BABYLON;
  const cfg=(typeof viewerConfig==='object'&&viewerConfig)||null;
- const materialsEditing=cfg?.materials_editing??(cfg?.mode!=='set');
+ const reviewMode=(cfg?.review?.kind||cfg?.mode||'prop').toLowerCase()==='set'?'set':'prop';
+ const materialsEditing=cfg?.review?.material_edits??cfg?.materials_editing??(reviewMode!=='set');
+ const walkCfg=cfg?{...cfg,mode:reviewMode}:{mode:reviewMode};
  const engine=new B.Engine(canvas,true,{alpha:true,preserveDrawingBuffer:false,stencil:true});
  engine.maxFPS=60;
  engine.renderEvenInBackground=false;
@@ -2892,12 +2894,13 @@ async function openScene(){
  $('reset').click();
  const scale=demo?1:span;
  const shadows=propShadows(B,scene,light,meshes,center,scale);
- const studioFloor=createStudioFloor(B,scene,meshes,{preset:cfg?.default_floor||'none'});
+ const portable=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
+ const studioFloor=createStudioFloor(B,scene,meshes,{preset:cfg?.default_floor||'none',textureSize:portable?512:1024});
  artistState=artist(B, scene, meshes, light, img, exposure, {softbox,studio},loadWorld,shadows,center,demo,scale,model,studioFloor,materialsEditing);
  if(demo)explodeState=installExplode(B,scene,meshes,camera,center,artistState);
  const orbit=lockOrbit(B,camera,meshes,artistState);
  clearPoint=orbitPicking(scene,meshes,orbit);
- walk=createWalkthrough(B,scene,camera,canvas,{min,max,center,span},cfg||{});
+ walk=createWalkthrough(B,scene,camera,canvas,{min,max,center,span},walkCfg);
  const orbitHint=$('hint').textContent;
  const walkHint=cfg?.mode==='set'&&cfg?.controls_hint?cfg.controls_hint:'WASD / Arrows to walk · Drag to look · Q/E height · Shift sprint · R reset · H hide UI';
  syncNavMode=()=>{

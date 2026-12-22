@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b2",
+  "version": "0.22.3-milestone-b3",
   "source_branch": "feat/viewer-milestone-b",
-  "source_commit": "3e1699d",
+  "source_commit": "b04b8f0",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 Milestone B + SL-M010 Alignment",
-  "summary": "Floating prop default + 4 PBR studio floors, Set Walkthrough + Named Cameras, Set materials_editing opt-in (glTF instancing preserved), mixed-AO coverage fix, and visibilitychange/undo wake hardening.",
-  "review": "Check Studio floor presets, Orbit/Walk toggle, Idle GPU wake on tab return and undo/redo, and unobstructed layout."
+  "title": "Prop 04 \u00b7 Milestone B3 (1024px Laptop PBR Floors + 0.22.6 Review Schema)",
+  "summary": "1024px laptop studio floors (16x anisotropy, 512px mobile), Codex 0.22.6 review.kind/review.material_edits compatibility, mixed-AO coverage fix, Set Walk mode, and render-on-demand.",
+  "review": "Test Studio floor sharpness on a laptop (Worn Metal, Dark Concrete, Matte White, Shadow Catcher) and Orbit/Walk toggle."
 }
