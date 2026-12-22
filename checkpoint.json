@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b5",
+  "version": "0.22.3-milestone-b6",
   "source_branch": "feat/viewer-milestone-b",
-  "source_commit": "2fd9f7e",
+  "source_commit": "a723bb2",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 Studio Presentation 2K CC0 PBR Floors (ambientCG)",
-  "summary": "Upgraded preview floors to visually audited 2K CC0 ambientCG studio surfaces: Metal046B (sleek dark gunmetal), Concrete036 (smooth architectural dark concrete), and Concrete046 (clean matte studio white), with packed ORM maps.",
-  "review": "Test Worn Metal, Dark Concrete, and Matte White under Visuals -> Lighting -> Studio floor."
+  "title": "Prop 04 \u00b7 Shadow Catcher Default + SL-R001 Surface Callout Pins",
+  "summary": "Sets Shadow Catcher as default floor for props (preserving Floating/None option and Sets default) and adds SL-R001 spatially anchored surface callout pins with notes, camera recall, local persistence, JSON import/export, and PNG callout sheet export.",
+  "review": "Verify Shadow Catcher is active on load, then click the Pin icon in the top bar to drop numbered notes on Prop 04, orbit, recall camera views, and export JSON or Callout PNG."
 }
