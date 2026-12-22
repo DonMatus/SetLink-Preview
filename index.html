@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src blob:">
-<title>SetLink · Prop 04 · PR #3 Preview</title>
+<title>SetLink · Prop 04 · Milestone B Preview</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#e8ebed;background:radial-gradient(ellipse at 50% 42%,#41484e,#1c2025 70%,#131619);font:14px system-ui;overflow:hidden}
@@ -35,7 +35,9 @@ input{width:96px;accent-color:#a4e6cd}output{font:12px monospace;min-width:36px}
 nav button[aria-expanded=true]{background:#30433e}
 .cameraPanel{position:fixed;z-index:2;right:calc(3% + var(--side));top:84px;width:min(344px,94vw);background:#171c21f7;border:1px solid #ffffff28;border-radius:14px;padding:12px;box-shadow:0 10px 30px #0003}
 .shotRow,#presets,#angles{display:flex;align-items:center;gap:5px;justify-content:space-between}
+#angles{flex-wrap:wrap}
 #presets button,#angles button{font-size:13px;flex:1;justify-content:center;padding:9px 4px;white-space:nowrap}
+#angles .sceneCam{flex:1 1 auto;min-width:68px;padding:9px 8px}
 .cameraPanel button:not([aria-pressed=true]){background:#ffffff0b}
 .cameraPanel button:hover{outline:1px solid #93e5cc}
 #lensRow{margin-top:14px}
@@ -68,9 +70,11 @@ body:not(.editing):not(.has-history) #undo,body:not(.editing):not(.has-history) 
 #undo:disabled,#redo:disabled{opacity:.4}
 nav svg,#reset svg{display:block;width:20px;height:20px;stroke-linecap:round;stroke-linejoin:round}
 nav button,#reset{padding:8px}
-nav #artist{padding:9px 12px;background:#ffffff0d;border:1px solid #ffffff20}
-nav #artist:hover,#drawer #saveLook:hover{background:#ffffff20}
+nav #artist,nav #navMode{padding:9px 12px;background:#ffffff0d;border:1px solid #ffffff20}
+nav #navMode{color:#a4e6cd}
+nav #artist:hover,nav #navMode:hover,#drawer #saveLook:hover{background:#ffffff20}
 #artist[aria-expanded=true]{background:#30433e}
+nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b4ecd7}
 #drawer{position:fixed;inset:0 0 0 auto;width:var(--side);padding:18px 20px;overflow:auto;background:#171c21;border-left:1px solid #ffffff1a;color-scheme:dark}
 #drawer .heading,.tabs,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .heading{font-size:18px}#close{font-size:23px;padding:3px 10px}
@@ -183,7 +187,7 @@ nav #artist:hover,#drawer #saveLook:hover{background:#ffffff20}
  .brand{display:none}
  nav{gap:1px;padding:3px}
  nav button,#reset,#undo,#redo{padding:8px 5px;min-height:36px}
- nav #artist{padding:8px}
+ nav #artist,nav #navMode{padding:8px}
  .cameraPanel{top:64px;padding:10px}
 }
 @media(max-width:540px){
@@ -222,7 +226,7 @@ nav #artist:hover,#drawer #saveLook:hover{background:#ffffff20}
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / PREVIEW · PR #3 (0.22.3+UX)</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -230,7 +234,7 @@ nav #artist:hover,#drawer #saveLook:hover{background:#ffffff20}
 <button id="focal" aria-label="Focal length" hidden aria-controls="lenses" aria-expanded="false" title="Focal length and field of view"><svg viewBox="0 0 24 24"><path d="M2 8h4l2-4h8l2 4h4v12H2Z"/><circle cx="12" cy="13" r="4.5"/><path d="M10 13a2 2 0 0 1 2-2"/></svg></button>
 <button id="saveImage" aria-label="Save image" hidden title="Save the rendered frame as a PNG"><svg viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8M13 5v2"/></svg></button>
 <button id="centerView" hidden aria-label="Center view" title="Center selection or whole prop (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg></button>
-<button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="artist" hidden aria-expanded="false" title="Toggle lighting, materials, post and optimization">Visuals</button></nav></header>
+<button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="navMode" hidden aria-pressed="false" title="Switch between Prop Orbit and Set Walkthrough (WASD + drag-look)">Walk</button><button id="artist" hidden aria-expanded="false" title="Toggle lighting, materials, post and optimization">Visuals</button></nav></header>
 <div class="rail" id="explodeControls" hidden>
 <button id="animate" title="Play or pause separation">Play</button>
 <label><span>Explode</span><input id="spread" aria-label="Exploded view" type="range" min="0" max="100" value="0"><output id="spreadValue">0%</output></label>
@@ -293,6 +297,14 @@ nav #artist:hover,#drawer #saveLook:hover{background:#ffffff20}
    <span id="worldStatus" role="status"></span>
    <div id="worldControls"></div>
    <label>Backdrop<input type="color" id="background"></label>
+   <label for="floorSelect">Studio floor</label>
+   <select id="floorSelect" title="Optional studio floor beneath the prop">
+    <option value="none" selected>Floating (None)</option>
+    <option value="shadow">Shadow Catcher</option>
+    <option value="matte_white">Matte White</option>
+    <option value="worn_metal">Worn Metal</option>
+    <option value="studio_concrete">Dark Concrete</option>
+   </select>
   </section>
   <section id="postPanel" hidden>
    <small>IMAGE</small>
@@ -380,16 +392,17 @@ nav #artist:hover,#drawer #saveLook:hover{background:#ffffff20}
  <p id="editNote">Preview only · Reloading clears edits</p>
 </aside>
 
-<footer><span id="hint">Drag to orbit · Double-click to set orbit point · Right-drag or Shift-drag to pan · F center · R reset · H hide UI</span><span id="stats">Preview</span></footer>
+<footer><span id="hint">Drag to orbit · Double-click to set orbit point · Right-drag or Shift-drag to pan · F center · R reset · H hide UI</span><span id="stats">Review</span></footer>
 <div id="status" role="status">Preparing studio…</div>
 <script>const started=performance.now()</script>
 <script src="babylon.js"></script>
 <script src="babylonjs.loaders.min.js"></script>
 <script>
 const demo=false;
+const viewerConfig={"schema":1,"mode":"prop","default_floor":"none","eye_height":1.73,"cameras":[]};
 const $=id=>document.getElementById(id), canvas=$('viewport'), buttons=[...document.querySelectorAll('[data-view]')];
 const bytes=str=>Uint8Array.fromBase64 ? Uint8Array.fromBase64(str) : Uint8Array.from(atob(str), c=>c.charCodeAt(0));
-function select(view){buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view))}
+function select(view){buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));$('angles')?.querySelectorAll('.sceneCam').forEach(b=>b.setAttribute('aria-pressed','false'))}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('hint').textContent='Use F11 for browser fullscreen'}};
 function fallback(error){
  console.error(error);
@@ -458,7 +471,7 @@ async function importPreview(B,scene,model,general){
   const {min,max}=scene.getWorldExtends(m=>visible.has(m));
   const center=min.add(max).scale(.5),span=max.subtract(min).length();
   if(!Number.isFinite(span)||span<=0)throw Error('Invalid model bounds');
-  return {meshes,center,span};
+  return {meshes,center,span,min,max,cameras:asset.cameras||[]};
  }finally{if(observer)plugins.remove(observer)}
 }
 const photoMaps={"mono": "mono.hdr", "outdoor": "outdoor.hdr", "sunny": "sunny.hdr", "overcast": "overcast.hdr", "dusk": "dusk.hdr"};
@@ -1347,6 +1360,533 @@ function propShadows(B,scene,key,meshes,center,scale=1){
  return {update,shadows,refit:()=>key.forceProjectionMatrixCompute()};
 }
 
+// Optional PBR studio floors for Props. Defaults to floating ('none') with
+// zero meshes or textures allocated until a floor preset is selected.
+const FLOOR_PRESETS=Object.freeze([
+ Object.freeze({id:'none',label:'Floating · None',description:'Floating prop with no studio floor'}),
+ Object.freeze({id:'shadow',label:'Shadow Catcher',description:'Transparent ground catching subtle soft contact shadows'}),
+ Object.freeze({id:'matte_white',label:'Matte White Cyclorama',description:'Soft studio matte floor with gentle roughness variation'}),
+ Object.freeze({id:'worn_metal',label:'Worn Brushed Metal',description:'Anisotropic brushed dark steel with subtle wear and normal detail'}),
+ Object.freeze({id:'studio_concrete',label:'Dark Studio Concrete',description:'Architectural troweled concrete with fine micro-grain roughness and normal map'}),
+]);
+
+const FLOOR_SPECS={
+ matte_white:{tile:6,bumpLevel:.18,normalStrength:.45,envIntensity:.82},
+ worn_metal:{tile:6,bumpLevel:.34,normalStrength:1.1,envIntensity:1},
+ studio_concrete:{tile:7,bumpLevel:.38,normalStrength:1.35,envIntensity:.95},
+};
+
+function floorClamp01(v){return v<0?0:v>1?1:v}
+function floorByte(v){return Math.round(floorClamp01(v)*255)}
+
+// World-space AABB and circular disc placement from visible model meshes.
+function floorBounds(meshes){
+ let minX=Infinity,minY=Infinity,minZ=Infinity,maxX=-Infinity,maxY=-Infinity,maxZ=-Infinity,count=0;
+ if(meshes)for(const m of meshes){
+  if(!m||m.isVisible===false||m.isEnabled?.()===false)continue;
+  const box=m.getBoundingInfo?.()?.boundingBox,lo=box?.minimumWorld,hi=box?.maximumWorld;
+  if(!lo||!hi)continue;
+  if(!Number.isFinite(lo.x)||!Number.isFinite(lo.y)||!Number.isFinite(lo.z)||
+     !Number.isFinite(hi.x)||!Number.isFinite(hi.y)||!Number.isFinite(hi.z))continue;
+  if(lo.x<minX)minX=lo.x;if(lo.y<minY)minY=lo.y;if(lo.z<minZ)minZ=lo.z;
+  if(hi.x>maxX)maxX=hi.x;if(hi.y>maxY)maxY=hi.y;if(hi.z>maxZ)maxZ=hi.z;
+  count++;
+ }
+ if(!count)return {min:{x:0,y:0,z:0},max:{x:0,y:0,z:0},center:{x:0,y:0,z:0},groundY:0,span:1,radius:4};
+ const raw=Math.hypot(maxX-minX,maxY-minY,maxZ-minZ);
+ const span=Number.isFinite(raw)&&raw>1e-6?raw:1;
+ return {
+  min:{x:minX,y:minY,z:minZ},max:{x:maxX,y:maxY,z:maxZ},
+  center:{x:(minX+maxX)*.5,y:(minY+maxY)*.5,z:(minZ+maxZ)*.5},
+  groundY:minY,span,radius:span*4,
+ };
+}
+
+// Deterministic 32-bit hash + periodic value noise (seamless for integer frequencies).
+function floorHash(x,y,seed){
+ let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(seed,1442695041))|0;
+ h=Math.imul(h^(h>>>13),1274126177);
+ return ((h^(h>>>16))>>>0)/4294967295;
+}
+function floorTileNoise(u,v,fx,fy,seed){
+ const px=u*fx,py=v*fy,x0=Math.floor(px),y0=Math.floor(py),tx=px-x0,ty=py-y0;
+ const sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+ const ix0=((x0%fx)+fx)%fx,ix1=(ix0+1)%fx,iy0=((y0%fy)+fy)%fy,iy1=(iy0+1)%fy;
+ const a=floorHash(ix0,iy0,seed),b=floorHash(ix1,iy0,seed);
+ const c=floorHash(ix0,iy1,seed),d=floorHash(ix1,iy1,seed);
+ return (a+(b-a)*sx)+((c+(d-c)*sx)-(a+(b-a)*sx))*sy;
+}
+function floorTileFbm(u,v,fx,fy,oct,seed){
+ let sum=0,amp=.5,norm=0,rx=fx,ry=fy;
+ for(let i=0;i<oct;i++){sum+=amp*floorTileNoise(u,v,rx,ry,seed+i*31);norm+=amp;amp*=.5;rx*=2;ry*=2}
+ return sum/norm;
+}
+
+// Quintic radial alpha fade eliminates any hard circular horizon line.
+function floorBuildRadialFade(size){
+ const data=new Uint8ClampedArray(size*size*4),start=.42,inv=1/(.98-start);
+ for(let y=0;y<size;y++){
+  const dy=((y+.5)/size-.5)*2;
+  for(let x=0;x<size;x++){
+   const t=floorClamp01((Math.hypot(((x+.5)/size-.5)*2,dy)-start)*inv);
+   const b=floorByte(1-t*t*t*(t*(t*6-15)+10)),i=(y*size+x)*4;
+   data[i]=data[i+1]=data[i+2]=data[i+3]=b;
+  }
+ }
+ return data;
+}
+
+// Synthesize tileable albedo, ORM (R=AO, G=roughness, B=metallic) and normal buffers.
+function floorGeneratePBRData(id,size){
+ const n=size*size,albedo=new Uint8ClampedArray(n*4),mr=new Uint8ClampedArray(n*4);
+ const normal=new Uint8ClampedArray(n*4),height=new Float32Array(n);
+ const strength=FLOOR_SPECS[id]?.normalStrength??1;
+ for(let y=0;y<size;y++){
+  const v=y/size;
+  for(let x=0;x<size;x++){
+   const u=x/size,idx=y*size+x,o=idx*4;
+   let r,g,b,rough,metal,ao,h;
+   if(id==='matte_white'){
+    const broad=floorTileFbm(u,v,4,4,3,101);
+    const grain=floorTileNoise(u,v,48,48,107)*.6+floorTileNoise(u,v,96,96,113)*.4;
+    h=broad*.45+grain*.55;
+    const base=.84+(broad-.5)*.055+(grain-.5)*.024;
+    r=base;g=base*.996;b=base*.988;
+    rough=.81+(grain-.5)*.1+(broad-.5)*.06;metal=0;ao=.94+h*.06;
+   }else if(id==='worn_metal'){
+    const brush=floorTileNoise(u,v,4,96,202)*.5+floorTileNoise(u,v,8,192,211)*.32+floorTileNoise(u,v,16,256,223)*.18;
+    const scuffLine=floorTileNoise((u+v*.25)%1,(v-u*.125+1)%1,24,64,229);
+    const wear=floorTileFbm(u,v,4,4,4,239);
+    const scuff=floorClamp01((wear-.46)*2.4)*(.55+.45*scuffLine);
+    h=brush*.55+scuffLine*.25+wear*.2;
+    const vCol=.23+brush*.095+scuff*.08-(1-wear)*.04;
+    r=vCol*.93;g=vCol*.97;b=vCol*1.04;
+    rough=.46-brush*.1-scuff*.14+(1-wear)*.16;
+    metal=.86+scuff*.08-(1-wear)*.14;ao=.82+h*.18;
+   }else{
+    const trowel=floorTileFbm(u,v,3,3,4,303);
+    const cloud=floorTileFbm((u+.37)%1,(v+.19)%1,6,6,3,311);
+    const grain=floorTileNoise(u,v,48,48,317)*.55+floorTileNoise(u,v,112,112,331)*.45;
+    const pore=grain<.22?(.22-grain)/.22:0;
+    h=trowel*.42+cloud*.23+grain*.35-pore*.38;
+    const vCol=.205+trowel*.085+(cloud-.5)*.045+(grain-.5)*.032-pore*.06;
+    r=vCol*.97;g=vCol*.99;b=vCol*1.02;
+    rough=.62+(1-trowel)*.14+grain*.1+pore*.14;metal=.02;ao=.78+floorClamp01(h)*.22-pore*.22;
+   }
+   height[idx]=h;
+   albedo[o]=floorByte(r);albedo[o+1]=floorByte(g);albedo[o+2]=floorByte(b);albedo[o+3]=255;
+   mr[o]=floorByte(ao);mr[o+1]=floorByte(rough);mr[o+2]=floorByte(metal);mr[o+3]=255;
+  }
+ }
+ for(let y=0;y<size;y++){
+  const ym=((y-1+size)%size)*size,y0=y*size,yp=((y+1)%size)*size;
+  for(let x=0;x<size;x++){
+   const dx=(height[y0+(x+1)%size]-height[y0+(x-1+size)%size])*strength;
+   const dy=(height[yp+x]-height[ym+x])*strength,inv=1/Math.hypot(dx,dy,1),o=(y0+x)*4;
+   normal[o]=floorByte(-dx*inv*.5+.5);normal[o+1]=floorByte(-dy*inv*.5+.5);
+   normal[o+2]=floorByte(inv*.5+.5);normal[o+3]=255;
+  }
+ }
+ return {albedo,metallicRoughness:mr,normal};
+}
+
+function createStudioFloor(B,scene,meshes,options={}){
+ const valid=new Set(FLOOR_PRESETS.map(p=>p.id));
+ const texSize=Math.max(64,Math.min(2048,Math.round(options.textureSize||512)));
+ const fadeSize=Math.min(256,texSize);
+ const radiusScale=Number.isFinite(options.radiusScale)&&options.radiusScale>0?options.radiusScale:4;
+ const yOffset=Number.isFinite(options.yOffset)?options.yOffset:0;
+ const external=options.textures||options.externalTextures||null;
+ const canvasFactory=options.createCanvas||null;
+ let sourceMeshes=meshes||[],bounds=floorBounds(sourceMeshes),current='none',disc=null,fadeTex=null,disposed=false;
+ const materials=new Map(),ownedTextures=[];
+
+ const wake=ms=>scene?._setlinkWake?.(ms);
+ function makeCanvas(size){
+  if(typeof canvasFactory==='function')return canvasFactory(size,size);
+  if(typeof document==='undefined'||typeof document.createElement!=='function')return null;
+  const c=document.createElement('canvas');c.width=c.height=size;return c;
+ }
+ function configTex(tex,{tile=1,clamp=false,srgb=false,alpha=false}={}){
+  const mode=clamp?(B.Texture?.CLAMP_ADDRESSMODE??0):(B.Texture?.WRAP_ADDRESSMODE??1);
+  tex.wrapU=tex.wrapV=mode;tex.uScale=tex.vScale=tile;tex.gammaSpace=srgb;
+  tex.anisotropicFilteringLevel=clamp?4:8;
+  if(alpha){tex.hasAlpha=true;tex.getAlphaFromRGB=true}
+  ownedTextures.push(tex);
+  return tex;
+ }
+ function canvasTex(name,rgba,size,cfg){
+  const sampling=B.Texture?.TRILINEAR_SAMPLINGMODE??3,c=makeCanvas(size);
+  let tex=null;
+  if(c&&B.DynamicTexture){
+   const ctx=c.getContext('2d'),img=ctx.createImageData(size,size);
+   img.data.set(rgba);ctx.putImageData(img,0,0);
+   tex=new B.DynamicTexture(name,c,scene,true,sampling);
+   tex.update?.(false);
+  }else if(B.RawTexture?.CreateRGBATexture){
+   tex=B.RawTexture.CreateRGBATexture(rgba,size,size,scene,true,false,sampling);
+  }
+  return tex?configTex(tex,cfg):null;
+ }
+ function urlTex(url,cfg){
+  const sampling=B.Texture?.TRILINEAR_SAMPLINGMODE??3;
+  return configTex(new B.Texture(url,scene,false,true,sampling,()=>wake(600)),cfg);
+ }
+ function getFade(override){
+  if(typeof override==='string'&&override)return urlTex(override,{tile:1,clamp:true,alpha:true});
+  return fadeTex??=canvasTex('SetLink floor / fade',floorBuildRadialFade(fadeSize),fadeSize,{tile:1,clamp:true,alpha:true});
+ }
+ function applyBounds(){
+  if(!disc)return;
+  const r=bounds.span*radiusScale;
+  disc.position.set(bounds.center.x,bounds.groundY+yOffset,bounds.center.z);
+  disc.scaling.set(r,r,1);
+  disc.computeWorldMatrix?.(true);
+ }
+ function ensureDisc(){
+  if(disc)return disc;
+  disc=B.MeshBuilder.CreateDisc('SetLink studio floor',{radius:1,tessellation:72},scene);
+  disc.rotation.x=Math.PI/2;
+  disc.receiveShadows=true;
+  disc.isPickable=false;
+  disc.alphaIndex=-100;
+  disc.metadata={setlinkFloor:true};
+  applyBounds();
+  return disc;
+ }
+ function buildShadow(){
+  const fade=getFade(external?.shadow?.opacity);
+  if(B.BackgroundMaterial){
+   const mat=new B.BackgroundMaterial('SetLink floor / shadow',scene);
+   mat.shadowOnly=true;mat.primaryColor=new B.Color3(.02,.025,.035);
+   mat.shadowLevel=.35;mat.alpha=.52;mat.opacityFresnel=false;mat.useRGBColor=false;
+   if(fade)mat.diffuseTexture=fade;
+   mat.backFaceCulling=true;mat.zOffset=mat.zOffsetUnits=1;
+   return mat;
+  }
+  const mat=new B.PBRMaterial('SetLink floor / shadow',scene);
+  mat.albedoColor=new B.Color3(.02,.025,.035);mat.metallic=0;mat.roughness=1;mat.alpha=.45;
+  if(fade)mat.opacityTexture=fade;
+  mat.transparencyMode=B.PBRMaterial?.PBRMATERIAL_ALPHABLEND??2;
+  mat.useRadianceOverAlpha=mat.useSpecularOverAlpha=false;
+  mat.backFaceCulling=true;mat.zOffset=mat.zOffsetUnits=1;
+  return mat;
+ }
+ function buildPBR(id){
+  const spec=FLOOR_SPECS[id],ext=external?.[id]||null;
+  const tile=Number.isFinite(ext?.tile)&&ext.tile>0?ext.tile:spec.tile;
+  const gen=!(ext?.albedo&&ext?.metallicRoughness&&ext?.normal)?floorGeneratePBRData(id,texSize):null;
+  const pick=(slot,srgb)=>typeof ext?.[slot]==='string'&&ext[slot]
+   ?urlTex(ext[slot],{tile,srgb})
+   :canvasTex('SetLink floor / '+id+' '+slot,gen[slot],texSize,{tile,srgb});
+  const albedo=pick('albedo',true),mr=pick('metallicRoughness',false),norm=pick('normal',false);
+  const mat=new B.PBRMaterial('SetLink floor / '+id,scene);
+  mat.albedoColor=new B.Color3(1,1,1);
+  if(albedo)mat.albedoTexture=albedo;
+  if(mr){
+   mat.metallicTexture=mr;mat.metallic=mat.roughness=1;
+   mat.useMetallnessFromMetallicTextureBlue=true;
+   mat.useRoughnessFromMetallicTextureGreen=true;
+   mat.useRoughnessFromMetallicTextureAlpha=false;
+   mat.useAmbientOcclusionFromMetallicTextureRed=true;
+  }
+  if(norm){mat.bumpTexture=norm;mat.bumpTexture.level=Number.isFinite(ext?.bumpLevel)?ext.bumpLevel:spec.bumpLevel}
+  const fade=getFade(ext?.opacity);
+  if(fade)mat.opacityTexture=fade;
+  mat.transparencyMode=B.PBRMaterial?.PBRMATERIAL_ALPHABLEND??2;
+  mat.useAlphaFromAlbedoTexture=mat.useRadianceOverAlpha=mat.useSpecularOverAlpha=false;
+  mat.environmentIntensity=spec.envIntensity;mat.maxSimultaneousLights=5;
+  mat.backFaceCulling=true;mat.zOffset=mat.zOffsetUnits=1;
+  return mat;
+ }
+ function getMaterial(id){
+  if(!materials.has(id))materials.set(id,id==='shadow'?buildShadow():buildPBR(id));
+  return materials.get(id);
+ }
+ function setPreset(id){
+  if(disposed)return 'none';
+  if(!valid.has(id))return current;
+  const changed=id!==current;
+  current=id;
+  if(id==='none'){
+   if(disc){disc.setEnabled?.(false);disc.isVisible=false}
+  }else{
+   const mesh=ensureDisc();
+   mesh.material=getMaterial(id);
+   mesh.setEnabled?.(true);mesh.isVisible=true;
+  }
+  if(changed)wake();
+  return current;
+ }
+ function updateBounds(nextMeshes){
+  if(disposed)return bounds;
+  if(nextMeshes)sourceMeshes=nextMeshes;
+  bounds=floorBounds(sourceMeshes);
+  applyBounds();
+  if(current!=='none')wake();
+  return bounds;
+ }
+ function dispose(){
+  if(disposed)return;
+  disposed=true;
+  if(disc){disc.dispose?.();disc=null}
+  for(const mat of materials.values())mat.dispose?.(false,false);
+  materials.clear();
+  for(const tex of ownedTextures)tex.dispose?.();
+  ownedTextures.length=0;fadeTex=null;current='none';wake();
+ }
+ if(options.preset&&options.preset!=='none'&&valid.has(options.preset))setPreset(options.preset);
+ return {setPreset,getPreset:()=>current,updateBounds,dispose};
+}
+
+// Set Walkthrough Mode (SL-R005) and Named Scene Cameras (SL-R004).
+// Vanilla Babylon.js 9.40 module; inlines directly into viewer/index.html.
+const WALK_DEFAULTS=Object.freeze({
+ mode:'prop',eyeHeight:1.73,floorClearance:0.35,walkSpeed:2.6,
+ sprintMultiplier:2.2,verticalSpeed:1.2,lookSensitivity:0.0045,
+ maxPitch:82*Math.PI/180,fov:0.58,stickDeadzone:0.12,
+});
+const _wClamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const _wNum=(v,d)=>Number.isFinite(v)?v:d;
+const _wMode=m=>{const s=String(m||'').trim().toLowerCase();return s==='set'||s==='walk'?'set':'prop'};
+const _wLens=f=>Math.round(12/Math.tan(_wClamp(Number(f)||WALK_DEFAULTS.fov,.05,Math.PI-.05)/2));
+const _wFov=mm=>2*Math.atan(12/Math.max(1,Number(mm)||40));
+
+function _wVec(B,v,fb){
+ let x,y,z;
+ if(Array.isArray(v)&&v.length>=3)[x,y,z]=v.map(Number);
+ else if(v&&typeof v==='object'){x=+v.x;y=+v.y;z=+v.z}
+ if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z)){
+  const f=fb||[0,0,0];[x,y,z]=Array.isArray(f)?f:[f.x||0,f.y||0,f.z||0];
+ }
+ return B?.Vector3?new B.Vector3(x,y,z):{x,y,z};
+}
+function _wAngles(dx,dy,dz,maxP){
+ const l=Math.hypot(dx,dy,dz),lim=_wNum(maxP,WALK_DEFAULTS.maxPitch);
+ return !Number.isFinite(l)||l<1e-6?{yaw:0,pitch:0}:{yaw:Math.atan2(dx/l,-dz/l),pitch:_wClamp(Math.asin(_wClamp(dy/l,-1,1)),-lim,lim)};
+}
+function _wFwd(yaw,pitch){const cp=Math.cos(pitch);return {x:Math.sin(yaw)*cp,y:Math.sin(pitch),z:-Math.cos(yaw)*cp}}
+function _wMetaTarget(B,p,c,d){
+ if(c.target)return _wVec(B,c.target,[p.x,p.y,p.z-d]);
+ const v=_wVec(null,c.direction??c.look_direction??c.forward,[0,0,-1]),l=Math.hypot(v.x,v.y,v.z);
+ const [ux,uy,uz]=l>1e-6?[v.x/l,v.y/l,v.z/l]:[0,0,-1];
+ return _wVec(B,[p.x+ux*d,p.y+uy*d,p.z+uz*d]);
+}
+function _wResolveFov(c,fb=WALK_DEFAULTS.fov){
+ const f=c.fov??c.fov_y??c.vertical_fov;
+ if(Number.isFinite(f)&&f>.05&&f<Math.PI-.05)return f;
+ const mm=c.lensMM??c.lens_mm??c.focal_length_mm??c.focal_length;
+ return Number.isFinite(mm)&&mm>0?_wFov(mm):fb;
+}
+function _wEditable(el){
+ if(!el)return false;
+ if(el.matches?.('input,select,textarea,[contenteditable]'))return true;
+ const t=String(el.tagName||'').toLowerCase();
+ return t==='input'||t==='select'||t==='textarea'||Boolean(el.isContentEditable);
+}
+
+// Extract named cameras from SetLink metadata (config.cameras) and/or glTF (asset.cameras),
+// skipping the viewer's own 'Orbit' camera.
+function extractSceneCameras(B,asset,fallbackSpan=5,config=null){
+ const dist=Math.max(.5,(Number.isFinite(fallbackSpan)&&fallbackSpan>0?fallbackSpan:5)*.5);
+ const out=[],names=new Set(),ids=new Set();
+ const src=[...(Array.isArray(config?.cameras)?config.cameras:[]),...(Array.isArray(asset?.cameras)?asset.cameras:[])];
+ for(let i=0;i<src.length;i++){
+  const c=src[i];
+  if(!c||typeof c!=='object')continue;
+  const name=String(c.name||'').trim();
+  if(!name||name==='Orbit')continue;
+  const key=name.toLowerCase();
+  if(names.has(key))continue;
+  const isBab=typeof c.getFrontPosition==='function'||typeof c.getDirection==='function'||typeof c.getTarget==='function';
+  let pos,tgt;
+  if(isBab){
+   c.parent?.computeWorldMatrix?.(true);c.computeWorldMatrix?.(true);
+   pos=_wVec(B,c.globalPosition||c.getAbsolutePosition?.()||c.position);
+   let cand=c.getFrontPosition?.(dist);
+   if(!cand&&c.getDirection){const dir=c.getDirection(_wVec(B,[0,0,-1]));if(dir)cand={x:pos.x+dir.x*dist,y:pos.y+dir.y*dist,z:pos.z+dir.z*dist}}
+   if(!cand)cand=c.getTarget?.();
+   tgt=_wVec(B,cand,[pos.x,pos.y,pos.z-dist]);
+   if(Math.hypot(tgt.x-pos.x,tgt.y-pos.y,tgt.z-pos.z)<1e-5)tgt=_wVec(B,[pos.x,pos.y,pos.z-dist]);
+  }else{
+   pos=_wVec(B,c.position);
+   tgt=_wMetaTarget(B,pos,c,dist);
+  }
+  const base=String(c.id||name||'camera-'+(i+1)).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('camera-'+(i+1));
+  let id=base,n=2;while(ids.has(id))id=base+'-'+(n++);
+  ids.add(id);names.add(key);
+  const fov=_wResolveFov(c);
+  out.push({id,name,position:pos,target:tgt,fov,lensMM:_wLens(fov)});
+ }
+ return out;
+}
+
+// Pure deterministic walkthrough step: forward/strafe, 2.2x sprint, Q/E vertical,
+// floor clamp (minY + 0.35m), and ±82° pitch clamp in right-handed Y-up space.
+function walkStep(state,input={},dt=0){
+ const D=WALK_DEFAULTS,maxP=_wNum(state.maxPitch,D.maxPitch),sens=_wNum(state.lookSensitivity,D.lookSensitivity);
+ const yaw=(state.yaw||0)+(Number(input.yawDelta)||0)+(Number(input.lookX)||0)*sens;
+ const pitch=_wClamp((state.pitch||0)+(Number(input.pitchDelta)||0)-(Number(input.lookY)||0)*sens,-maxP,maxP);
+ const stepDt=Number.isFinite(dt)&&dt>0?dt:0;
+ let fwd=Number(input.forward)||0,str=Number(input.strafe)||0;
+ const vert=Number(input.vertical)||0,mag=Math.hypot(fwd,str);
+ if(mag>1){fwd/=mag;str/=mag}
+ const dist=_wNum(state.speed,D.walkSpeed)*(input.sprint?_wNum(state.sprintMultiplier,D.sprintMultiplier):1)*stepDt;
+ const fx=Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);
+ const x=(state.x||0)+(fx*fwd+rx*str)*dist,z=(state.z||0)+(fz*fwd+rz*str)*dist;
+ let y=(state.y||0)+vert*_wNum(state.verticalSpeed,D.verticalSpeed)*stepDt;
+ if(Number.isFinite(state.minY))y=Math.max(state.minY+_wNum(state.floorClearance,D.floorClearance),y);
+ return {...state,x,y,z,yaw,pitch};
+}
+
+function createWalkthrough(B,scene,orbit,canvas,bounds={},config={}){
+ const D=WALK_DEFAULTS,minY=_wNum(bounds?.min?.y,0);
+ const center=_wVec(B,bounds?.center,bounds?.min&&bounds?.max
+  ?[(bounds.min.x+bounds.max.x)*.5,(bounds.min.y+bounds.max.y)*.5,(bounds.min.z+bounds.max.z)*.5]:[0,0,0]);
+ const span=Number.isFinite(bounds?.span)&&bounds.span>0?bounds.span:10;
+ const eyeH=_wNum(config?.eyeHeight??config?.eye_height,D.eyeHeight);
+ const clr=_wNum(config?.floorClearance??config?.floor_clearance,D.floorClearance);
+ const maxP=_wNum(config?.maxPitch,D.maxPitch);
+ let state={
+  x:center.x,y:Math.max(minY+clr,minY+eyeH),z:center.z,yaw:0,pitch:0,minY,floorClearance:clr,
+  speed:_wNum(config?.walkSpeed??config?.walk_speed,D.walkSpeed),
+  sprintMultiplier:D.sprintMultiplier,verticalSpeed:D.verticalSpeed,maxPitch:maxP,lookSensitivity:D.lookSensitivity,
+ };
+ const cam=new B.FreeCamera('Walkthrough',_wVec(B,[state.x,state.y,state.z]),scene);
+ cam.fov=_wNum(orbit?.fov,D.fov);cam.minZ=_wClamp(orbit?.minZ||.05,.01,.1);cam.maxZ=Math.max(orbit?.maxZ||0,span*40,200);
+
+ let mode='prop',disposed=false,lastT=0,drag=null,shift=false,touchSeen=false;
+ const keys=new Set(),stick={x:0,y:0,pid:null,el:null,knob:null},offs=[];
+ const wake=()=>scene?._setlinkWake?.();
+ const on=(t,ev,fn)=>{if(typeof t?.addEventListener==='function'){t.addEventListener(ev,fn);offs.push(()=>t.removeEventListener?.(ev,fn))}};
+
+ function syncWalk(){
+  const f=_wFwd(state.yaw,state.pitch);
+  if(cam.position?.set)cam.position.set(state.x,state.y,state.z);else cam.position=_wVec(B,[state.x,state.y,state.z]);
+  cam.setTarget?.(_wVec(B,[state.x+f.x,state.y+f.y,state.z+f.z]));cam.getViewMatrix?.(true);
+ }
+ function applyOrbit(pos,tgt,fov){
+  if(!orbit)return;
+  orbit.inertialAlphaOffset=orbit.inertialBetaOffset=orbit.inertialRadiusOffset=orbit.inertialPanningX=orbit.inertialPanningY=0;
+  orbit.targetScreenOffset?.set?.(0,0);orbit.fov=fov;orbit.setTarget?.(tgt);orbit.setPosition?.(pos);orbit.getViewMatrix?.(true);
+ }
+ const axes=()=>({
+  forward:(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0),
+  strafe:(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),
+  vertical:(keys.has('e')?1:0)-(keys.has('q')?1:0),
+ });
+ const hasMotion=()=>{const k=axes();return Boolean(k.forward||k.strafe||k.vertical||Math.hypot(stick.x,stick.y)>0)};
+ const isMoving=()=>!disposed&&mode==='set'&&(hasMotion()||drag!==null);
+ const clearInputs=()=>{keys.clear();shift=false;drag=null;stick.x=stick.y=0;stick.pid=null;lastT=0;if(stick.knob)stick.knob.style.transform='translate(-50%,-50%)'};
+ const isCoarse=()=>touchSeen||(typeof window!=='undefined'&&window.matchMedia?.('(pointer: coarse)')?.matches)||(typeof navigator!=='undefined'&&navigator.maxTouchPoints>0);
+ const syncStick=()=>{if(stick.el)stick.el.hidden=!(mode==='set'&&isCoarse())};
+
+ function ensureStick(){
+  if(stick.el||typeof document==='undefined'||!document.body)return;
+  const pad=document.createElement('div'),knob=document.createElement('div');
+  pad.id='walkStick';pad.setAttribute('role','group');pad.setAttribute('aria-label','Walk movement thumbstick');
+  pad.style.cssText='position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(76px,env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:#171b20b8;border:1px solid #9ae5c866;touch-action:none;user-select:none;z-index:20';
+  knob.style.cssText='position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;background:#9ae5c8cc;border:1px solid #e8ebed88;transform:translate(-50%,-50%);pointer-events:none';
+  pad.appendChild(knob);
+  const maxR=36,dead=D.stickDeadzone;
+  const moveStick=e=>{
+   const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width*.5),dy=e.clientY-(r.top+r.height*.5);
+   const d=Math.hypot(dx,dy),cl=Math.min(d,maxR),nx=d>1e-4?(dx/d)*(cl/maxR):0,ny=d>1e-4?(-dy/d)*(cl/maxR):0,m=Math.hypot(nx,ny);
+   if(m<=dead)stick.x=stick.y=0;else{const sc=(m-dead)/(1-dead)/m;stick.x=_wClamp(nx*sc,-1,1);stick.y=_wClamp(ny*sc,-1,1)}
+   const px=d>1e-4?(dx/d)*cl:0,py=d>1e-4?(dy/d)*cl:0;
+   knob.style.transform=`translate(calc(-50% + ${px.toFixed(1)}px),calc(-50% + ${py.toFixed(1)}px))`;wake();
+  };
+  const endStick=e=>{if(stick.pid!==e.pointerId)return;stick.pid=null;stick.x=stick.y=0;knob.style.transform='translate(-50%,-50%)';pad.releasePointerCapture?.(e.pointerId);wake()};
+  pad.addEventListener('pointerdown',e=>{if(mode!=='set'||stick.pid!==null)return;e.stopPropagation();touchSeen=true;stick.pid=e.pointerId;pad.setPointerCapture?.(e.pointerId);moveStick(e)});
+  pad.addEventListener('pointermove',e=>{if(stick.pid!==e.pointerId)return;e.stopPropagation();moveStick(e)});
+  pad.addEventListener('pointerup',endStick);pad.addEventListener('pointercancel',endStick);
+  document.body.appendChild(pad);stick.el=pad;stick.knob=knob;syncStick();
+ }
+
+ function setMode(next,opts){
+  if(disposed)return mode;
+  const target=_wMode(next);
+  if(target===mode)return mode;
+  if(target==='set'){
+   const pos=_wVec(null,orbit?.globalPosition||orbit?.position,[center.x,minY+eyeH,center.z]);
+   const tgt=_wVec(null,orbit?.getTarget?.()||orbit?.target||center,[pos.x,pos.y,pos.z-1]);
+   const ang=_wAngles(tgt.x-pos.x,tgt.y-pos.y,tgt.z-pos.z,maxP),snap=Boolean(opts?.snapEyeHeight);
+   state={...state,x:pos.x,y:Math.max(minY+clr,snap?minY+eyeH:pos.y),z:pos.z,yaw:ang.yaw,pitch:snap?0:ang.pitch};
+   if(Number.isFinite(orbit?.fov))cam.fov=orbit.fov;
+   syncWalk();orbit?.detachControl?.(canvas);if(scene)scene.activeCamera=cam;
+   mode='set';ensureStick();syncStick();wake();
+  }else{
+   clearInputs();
+   const f=_wFwd(state.yaw,state.pitch),dist=_wClamp(Math.min(span*.35,4),orbit?.lowerRadiusLimit||.25,orbit?.upperRadiusLimit||Math.max(span*2,10));
+   applyOrbit(_wVec(B,[state.x,state.y,state.z]),_wVec(B,[state.x+f.x*dist,state.y+f.y*dist,state.z+f.z*dist]),cam.fov);
+   if(scene&&orbit)scene.activeCamera=orbit;
+   orbit?.attachControl?.(canvas,true);mode='prop';syncStick();wake();
+  }
+  return mode;
+ }
+
+ function applyNamedCamera(c){
+  if(disposed||!c)return null;
+  const pos=_wVec(B,c.position),tgt=_wMetaTarget(B,pos,c,Math.max(.5,span*.5)),fov=_wResolveFov(c,cam.fov);
+  const ang=_wAngles(tgt.x-pos.x,tgt.y-pos.y,tgt.z-pos.z,maxP);
+  state={...state,x:pos.x,y:pos.y,z:pos.z,yaw:ang.yaw,pitch:ang.pitch};
+  cam.fov=fov;syncWalk();if(mode==='prop')applyOrbit(pos,tgt,fov);wake();
+  return {id:c.id||'',name:c.name||'',position:pos,target:tgt,fov,lensMM:_wLens(fov)};
+ }
+
+ const KEYS=new Set(['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright']);
+ if(typeof document!=='undefined'){
+  on(document,'keydown',e=>{
+   if(disposed||mode!=='set'||e.ctrlKey||e.metaKey||e.altKey||_wEditable(e.target))return;
+   const k=String(e.key||'').toLowerCase();
+   if(k==='shift'){shift=true;return}
+   if(!KEYS.has(k))return;
+   if(k.startsWith('arrow'))e.preventDefault?.();
+   if(typeof e.shiftKey==='boolean')shift=e.shiftKey;
+   keys.add(k);wake();
+  });
+  on(document,'keyup',e=>{const k=String(e.key||'').toLowerCase();if(k==='shift'){shift=false;return}if(keys.delete(k)&&mode==='set')wake()});
+  on(document,'visibilitychange',()=>{if(document.hidden)clearInputs()});
+ }
+ if(typeof window!=='undefined')on(window,'blur',clearInputs);
+
+ on(canvas,'pointerdown',e=>{
+  if(disposed||mode!=='set')return;
+  if(e.pointerType==='touch'){touchSeen=true;ensureStick();syncStick()}
+  if((e.pointerType!=='touch'&&e.button!==0)||drag!==null)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas?.setPointerCapture?.(e.pointerId);wake();
+ });
+ on(canvas,'pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId||mode!=='set')return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  state=walkStep(state,{lookX:dx,lookY:dy},0);syncWalk();wake();
+ });
+ const endLook=e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;canvas?.releasePointerCapture?.(e.pointerId)};
+ on(canvas,'pointerup',endLook);on(canvas,'pointercancel',endLook);
+
+ const obs=scene?.onBeforeRenderObservable?.add?.(()=>{
+  if(disposed||mode!=='set')return;
+  if(!hasMotion()){lastT=0;return}
+  const now=typeof performance!=='undefined'?performance.now():Date.now();
+  const dt=(scene._setlinkIdleResume||!lastT)?1/60:Math.min(.1,Math.max(0,(now-lastT)/1000));
+  lastT=now;const k=axes();
+  state=walkStep(state,{forward:_wClamp(k.forward+stick.y,-1,1),strafe:_wClamp(k.strafe+stick.x,-1,1),vertical:k.vertical,sprint:shift},dt);
+  syncWalk();
+ });
+ if(_wMode(config?.mode??D.mode)==='set')setMode('set',{snapEyeHeight:true});
+
+ function dispose(){
+  if(disposed)return;
+  if(mode==='set')setMode('prop');
+  disposed=true;clearInputs();
+  while(offs.length)offs.pop()();
+  if(obs)scene?.onBeforeRenderObservable?.remove?.(obs);
+  if(stick.el){stick.el.remove?.();stick.el=stick.knob=null}
+  cam.dispose?.();
+ }
+ return {setMode,getMode:()=>mode,applyNamedCamera,isMoving,isActive:isMoving,getCamera:()=>cam,getState:()=>({...state}),dispose};
+}
+
 /* Session-only edits. Original assignments define groups, even after isolation. */
 function editHistory(capture,restore,limit=50){
  const past=[],future=[];
@@ -1706,7 +2246,7 @@ function blueFinish(B){
 }
 function powerAt(step){return Math.round(200*(step/1000)**3*100)/100}
 
-function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,center,demo,scale,model) {
+function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,center,demo,scale,model,studioFloor=null) {
  const editor = finishEditor(B,meshes);
  const fill = new B.HemisphericLight('Fill',new B.Vector3(0,1,0),scene);
  fill.groundColor = new B.Color3(.68,.7,.75);
@@ -1715,7 +2255,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  img.colorCurves=curves;
  const rig=studioRig(B,scene,key,fill,meshes,center,demo,scale);
  if(!demo)$('rig').querySelector('[data-rig="Scene"]').remove();
- const original = {world:"studio", shadows:true, env:1, angle:0, rig:'Original',style:'Soft',...rig.profiles.Original,occlusion:scene.getEngine().getCaps().textureFloatRender&&!bakedContacts(model)?1:0,warmth:0,sharpness:0,vignette:0,grain:0,contrast:1, saturation:0, bg:'#23292f', ev:.9};
+ const original = {world:"studio", shadows:true, env:1, angle:0, rig:'Original',style:'Soft',...rig.profiles.Original,occlusion:scene.getEngine().getCaps().textureFloatRender&&!bakedContacts(model)?1:0,warmth:0,sharpness:0,vignette:0,grain:0,contrast:1, saturation:0, bg:'#23292f', ev:.9, floor:studioFloor?.getPreset?.()||'none'};
  let settings={...original}, selected=null, comparing=false;
  const controls={};
  function slider(where,id,name,min,max,step,update) {
@@ -1747,6 +2287,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
   }
   for(const id of ['key','fill','rim','edge'])controls[id](s[id]);
   document.body.style.background=s.bg===original.bg?'':'radial-gradient(ellipse at 50% 42%, '+s.bg+', #101418)';
+  studioFloor?.setPreset(s.floor||'none');
   $('ev').value=s.ev;
   exposure();
   scene._setlinkWake?.();
@@ -1755,6 +2296,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
   $('environment').value=settings.world;
   for(const id of Object.keys(original))controls[id]?.(settings[id]);
   $('background').value=settings.bg;
+  const fl=$('floorSelect');if(fl)fl.value=settings.floor||'none';
   illuminate();
  }
  for(const [where,id,label,min,max,step] of [
@@ -1766,6 +2308,12 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  $('ev').oninput=()=>{settings.ev=+$('ev').value;exposure()};
  $('shadows').onchange=e=>{settings.shadows=e.target.checked;illuminate()};
  $('background').oninput=e=>{settings.bg=e.target.value;illuminate()};
+ const floorSelect=$('floorSelect');
+ if(floorSelect)floorSelect.onchange=e=>{
+  if(settings.floor!==e.target.value)remember();
+  settings.floor=e.target.value;
+  illuminate();
+ };
  let worldRequest=0;
  function cancelWorld(){
   worldRequest++;
@@ -1819,7 +2367,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  }
  $('restoreMap').onclick=()=>{edit({roughness:null});syncPick(true)};
  function normalMaps(){
-  for(const mat of scene.materials)if(mat.bumpTexture)mat.disableBumpMap=!comparing&&!$('normals').checked;
+  for(const mat of scene.materials)if(mat.bumpTexture&&!mat.name?.startsWith('SetLink floor'))mat.disableBumpMap=!comparing&&!$('normals').checked;
  }
  let normals=true;
  $('normals').onchange=()=>{remember();normals=$('normals').checked;normalMaps()};
@@ -2216,7 +2764,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
   document.body.classList.toggle('editing',open);
   $('artist').setAttribute('aria-expanded',open);
   window.dispatchEvent(new Event('resize'));
-  if(!open)$('centerView').click();
+  if(!open&&scene.activeCamera?.name==='Orbit')$('centerView').click();
  }
  $('artist').onclick=()=>drawer($('drawer').hidden);
  $('close').onclick=()=>drawer(false);
@@ -2239,6 +2787,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
   moved(){
    shadows.refit();
    moveSpill(spill,ring);
+   studioFloor?.updateBounds?.(meshes);
    cycle([]);
   },
   leaveFocus(){
@@ -2249,6 +2798,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
 
 async function openScene(){
  const B=BABYLON;
+ const cfg=(typeof viewerConfig==='object'&&viewerConfig)||null;
  const engine=new B.Engine(canvas,true,{alpha:true,preserveDrawingBuffer:false,stencil:true});
  engine.maxFPS=60;
  engine.renderEvenInBackground=false;
@@ -2270,7 +2820,7 @@ async function openScene(){
   }).finally(()=>URL.revokeObjectURL(url));
  }
  $('status').textContent='Loading model · '+(model.length/1e6).toFixed(2)+' MB';
- const [{meshes,center,span},softbox]=await Promise.all([
+ const [{meshes,center,span,min,max,cameras:assetCameras},softbox]=await Promise.all([
   importPreview(B,scene,model,!demo),
   loadWorld(photoMaps.mono)
  ]);
@@ -2290,8 +2840,9 @@ async function openScene(){
  const light=new B.DirectionalLight('Soft key',new B.Vector3(-1,-2,-1),scene);
  light.intensity=1.25;
  function exposure(){const v=Number($('ev').value);img.exposure=1.1*2**v;$('value').textContent=v.toFixed(1)+' EV';wakeRender()}
- let artistState,clearPoint,explodeState;
+ let artistState,clearPoint,explodeState,walk,syncNavMode=()=>{};
  function pose(name){
+  if(walk?.getMode?.()==='set'){walk.setMode('prop');syncNavMode()}
   artistState?.resetInspection();
   clearPoint?.();
   artistState?.leaveFocus();
@@ -2313,17 +2864,44 @@ async function openScene(){
  buttons.forEach(b=>b.onclick=()=>pose(b.dataset.view));
  canvas.onpointerdown=()=>{select('');wakeRender()};canvas.onwheel=()=>{select('');wakeRender()};
  $('reset').onclick=()=>{camera.fov=.58;pose('CORNER')};
- window.addEventListener('resize',()=>{engine.resize();const b=buttons.find(b=>b.ariaPressed==='true');if(b)pose(b.dataset.view);wakeRender()});
+ window.addEventListener('resize',()=>{engine.resize();const b=buttons.find(b=>b.ariaPressed==='true');if(b&&walk?.getMode?.()!=='set')pose(b.dataset.view);wakeRender()});
  $('reset').click();
  const scale=demo?1:span;
  const shadows=propShadows(B,scene,light,meshes,center,scale);
- artistState=artist(B, scene, meshes, light, img, exposure, {softbox,studio},loadWorld,shadows,center,demo,scale,model);
+ const studioFloor=createStudioFloor(B,scene,meshes,{preset:cfg?.default_floor||'none'});
+ artistState=artist(B, scene, meshes, light, img, exposure, {softbox,studio},loadWorld,shadows,center,demo,scale,model,studioFloor);
  if(demo)explodeState=installExplode(B,scene,meshes,camera,center,artistState);
  const orbit=lockOrbit(B,camera,meshes,artistState);
  clearPoint=orbitPicking(scene,meshes,orbit);
+ walk=createWalkthrough(B,scene,camera,canvas,{min,max,center,span},cfg||{});
+ const orbitHint=$('hint').textContent;
+ const walkHint=cfg?.mode==='set'&&cfg?.controls_hint?cfg.controls_hint:'WASD / Arrows to walk · Drag to look · Q/E height · Shift sprint · R reset · H hide UI';
+ syncNavMode=()=>{
+  const walking=walk.getMode()==='set';
+  $('navMode').setAttribute('aria-pressed',walking);
+  $('navMode').textContent=walking?'Orbit':'Walk';
+  $('hint').textContent=walking?walkHint:orbitHint;
+ };
+ $('navMode').hidden=false;
+ $('navMode').onclick=()=>{walk.setMode(walk.getMode()==='set'?'prop':'set');syncNavMode();wakeRender()};
+ syncNavMode();
+ for(const cam of extractSceneCameras(B,{cameras:assetCameras},span,cfg)){
+  const b=document.createElement('button');
+  b.type='button';b.className='sceneCam';b.dataset.camera=cam.id;
+  b.textContent=cam.name;b.title=cam.name+' ('+cam.lensMM+' mm)';
+  b.onclick=()=>{
+   artistState?.resetInspection();clearPoint?.();artistState?.leaveFocus();
+   walk.applyNamedCamera(cam);
+   select('');
+   for(const n of $('angles').querySelectorAll('.sceneCam'))n.setAttribute('aria-pressed',n===b);
+   wakeRender();
+  };
+  $('angles').append(b);
+ }
 
  $('centerView').hidden=false;
  $('centerView').onclick=()=>{
+  if(walk.getMode()==='set'){walk.setMode('prop');syncNavMode()}
   clearPoint();
   artistState.leaveFocus();
   orbit.centerView(engine.getAspectRatio(camera));
@@ -2347,10 +2925,11 @@ async function openScene(){
   else if(key==='h')setCleanUI(!document.body.classList.contains('clean-ui'));
   else if(angleKeys[key])pose(angleKeys[key]);
  });
- const scheduler=renderScheduler(camera,()=>Boolean(artistState?.inspectorMoving?.()||explodeState?.active?.()));
+ const scheduler=renderScheduler(camera,()=>Boolean(artistState?.inspectorMoving?.()||explodeState?.active?.()||walk?.isMoving?.()));
  wakeRender=(ms)=>scheduler.wake(performance.now(),ms);
  scene._setlinkWake=wakeRender;
  camera.onViewMatrixChangedObservable.add(()=>wakeRender());
+ walk.getCamera?.()?.onViewMatrixChangedObservable?.add?.(()=>wakeRender());
  scene.onNewTextureAddedObservable.add(()=>wakeRender(600));
  for(const type of ['pointerdown','pointerup','wheel','keydown','input','change','click']){
   document.addEventListener(type,()=>wakeRender(),true);
