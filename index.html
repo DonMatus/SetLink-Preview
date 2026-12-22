@@ -2524,7 +2524,7 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   }else{
    const H=spec.height/sf,gap=Math.max(span*.08,H*.18);
    const hx=x1+gap+H*.16,hz=z1+Math.min(Math.max(span*.12,H*.12),H*.5);
-   if(humNode){humNode.position?.set(hx,y0,hz);humNode.scaling?.set(H,H,H);if(humNode.rotation)humNode.rotation.y=-.45}
+   if(humNode){humNode.position?.set(hx,y0,hz);humNode.scaling?.set(H,H,H);if(humNode.rotation)humNode.rotation.y=2.59}
    refA=[hx,y0+H*.92,hz];
    if(en&&opt.humanUrl&&!humLoaded&&!humLoading)loadHumanAsset();
   }
