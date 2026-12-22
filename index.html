@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src blob:">
-<title>SetLink · Prop 04 · Callout Pins & Shadow Catcher</title>
+<title>SetLink · Prop 04 · Scale, Pins & Studio Polish</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#e8ebed;background:radial-gradient(ellipse at 50% 42%,#41484e,#1c2025 70%,#131619);font:14px system-ui;overflow:hidden}
@@ -63,26 +63,38 @@ footer{right:calc(3% + var(--side) + 116px);bottom:37px}
 #showUI{position:fixed;top:16px;right:3%;z-index:3;background:#171b20d9;color:#b4ecd7;border:1px solid #ffffff24;border-radius:12px;padding:7px 12px;font-size:12px;opacity:.55;transition:opacity .18s}
 #showUI:hover,#showUI:focus-visible{opacity:1}
 body:not(.clean-ui) #showUI{display:none}
-body.clean-ui header,body.clean-ui footer,body.clean-ui .rail,body.clean-ui .cameraPanel,body.clean-ui #pivotBadge,body.clean-ui #pinLayer{display:none!important}
-#pinLayer{position:fixed;inset:0;width:calc(100vw - var(--side));pointer-events:none;overflow:hidden;z-index:1}
+body.clean-ui header,body.clean-ui footer,body.clean-ui .rail,body.clean-ui .cameraPanel,body.clean-ui #pivotBadge,body.clean-ui #pinLayer,body.clean-ui #scaleLayer,body.clean-ui #walkStick{display:none!important}
+#pinLayer,#scaleLayer{position:fixed;inset:0;width:calc(100vw - var(--side));pointer-events:none;overflow:hidden;z-index:1}
 .pinDot{position:absolute;top:0;left:0;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border-radius:50%;background:#b4ecd7;color:#10231e;border:2px solid #10231e;font:700 11px/1 system-ui,sans-serif;justify-content:center;box-shadow:0 2px 8px #0008;pointer-events:auto;transition:opacity .12s}
 .pinDot:hover{background:#d7f7eb;z-index:2}
+.pinDot.tag-change{background:#f6c453}
+.pinDot.tag-approved{background:#5cd68d}
 .pinDot.back{opacity:.45}
 .pinDot.active{outline:2px solid #fff;z-index:3}
-#pinToggle{position:relative;color:#a4e6cd}
+.pinBubble{position:absolute;top:0;left:0;max-width:min(240px,46vw);padding:5px 9px;border-radius:8px;background:#13171be8;color:#eaf1f4;border:1px solid #9ae5c855;font:12px/1.35 system-ui,sans-serif;box-shadow:0 4px 14px #0008;pointer-events:none;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinBubble.tag-change{border-color:#f6c45388}
+.pinBubble.tag-approved{border-color:#5cd68d88}
+#pinToggle,#scaleToggle{position:relative;color:#a4e6cd}
 #pinCount{position:absolute;top:2px;right:2px;min-width:15px;height:15px;padding:0 4px;border-radius:9px;background:#b4ecd7;color:#10231e;font:700 10px/15px ui-monospace,monospace;text-align:center}
 #pinsPanel{width:min(360px,94vw);display:flex;flex-direction:column;gap:8px;max-height:72dvh}
-#pinClose{font-size:20px;padding:2px 9px}
-.pinBar,.pinFoot{display:flex;gap:5px;flex-wrap:wrap}
-.pinBar button,.pinFoot button{flex:1;justify-content:center;font-size:12px;padding:7px 8px;white-space:nowrap}
+#scalePanel{width:min(310px,92vw);display:flex;flex-direction:column;gap:8px}
+#pinClose,#scaleClose{font-size:20px;padding:2px 9px}
+.pinBar,.pinFoot,.scaleBar{display:flex;gap:5px;flex-wrap:wrap}
+.pinBar button,.pinFoot button,.scaleBar button{flex:1;justify-content:center;font-size:12px;padding:7px 8px;white-space:nowrap}
 .pinBar button:disabled,.pinFoot button:disabled{opacity:.4}
-#pinHint,.pinEmpty{margin:0;color:#aebac3;font-size:12px;line-height:1.45}
-#pinHint{color:#b4ecd7}
+#pinHint,.pinEmpty,#scaleSummary{margin:0;color:#aebac3;font-size:12px;line-height:1.45}
+#pinHint,#scaleSummary{color:#b4ecd7}
+#scaleSummary{font:12px/1.4 ui-monospace,Consolas,monospace}
+.scalePill{position:absolute;top:0;left:0;padding:2px 7px;border-radius:7px;background:#13171be0;color:#d6f5e8;border:1px solid #9ae5c855;font:600 11px/1.3 ui-monospace,Consolas,monospace;white-space:nowrap;transform-origin:top left;box-shadow:0 2px 8px #0006}
+.scalePill.scaleRef{color:#e6eff5;border-color:#8ea4b566}
 #pinList{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:42dvh;overscroll-behavior:contain;scrollbar-width:thin}
 .pinItem{background:#101418;border:1px solid #ffffff16;border-radius:10px;padding:7px 8px;display:flex;flex-direction:column;gap:5px}
 .pinItem.active{border-color:#9ae5c888;background:#162421}
 .pinHead{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .pinJump{flex:1;justify-content:flex-start;padding:3px 6px;font-size:12px;color:#b4ecd7;background:none!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pinTag{padding:2px 7px;border-radius:9px;font:600 10px/1.2 system-ui,sans-serif;background:#1f332e!important;color:#b4ecd7;flex:0 0 auto}
+.pinTag.tag-change{background:#3b2d12!important;color:#f6c453}
+.pinTag.tag-approved{background:#153624!important;color:#5cd68d}
 .pinDel{padding:2px 7px;font-size:15px;color:#aebac3;background:none!important}
 .pinItem input{width:100%;background:#1b2127;color:#eaf1f4;border:1px solid #ffffff24;border-radius:7px;padding:6px 8px;font:12px system-ui,sans-serif}
 .pinItem input:focus{outline:1px solid #9ae5c8;border-color:#9ae5c8}
@@ -189,7 +201,8 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 @media(max-width:850px){
  body.editing{--side:0px}
  #drawer{width:100%;height:45dvh;inset:auto 0 0;padding:10px 18px;border-left:0;border-top:1px solid #ffffff1a}
- .editing canvas,.editing #pinLayer{height:55dvh}
+ .editing canvas,.editing #pinLayer,.editing #scaleLayer{height:55dvh}
+ .editing #walkStick{display:none!important}
  .editing .rail{bottom:calc(45dvh + 5px)}
  .editing footer{display:none}
  .editing header{top:6px}
@@ -207,7 +220,9 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  footer{right:3%}
  header{top:max(8px,env(safe-area-inset-top));justify-content:center}
  .brand{display:none}
- nav{gap:1px;padding:3px}
+ nav{gap:1px;padding:3px;max-width:96vw;overflow-x:auto;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav button{flex-shrink:0}
  nav button,#reset,#undo,#redo{padding:8px 5px;min-height:36px}
  nav #artist,nav #navMode{padding:8px}
  .cameraPanel{top:64px;padding:10px}
@@ -226,8 +241,6 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  .rail button{padding:8px 5px}
 }
 @media(max-width:430px){
- nav{max-width:96vw;overflow-x:auto}
- nav button{flex-shrink:0}
  nav #centerView{display:none}
 }
 @media(max-width:350px){
@@ -236,8 +249,9 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 @media(max-height:480px) and (orientation:landscape){
  body.editing{--side:310px}
  .editing #drawer{inset:0 0 0 auto;width:310px;height:100dvh;padding:10px 16px;border-left:1px solid #ffffff1a;border-top:0}
- .editing canvas,.editing #pinLayer{height:100dvh;width:calc(100vw - 310px)}
+ .editing canvas,.editing #pinLayer,.editing #scaleLayer{height:100dvh;width:calc(100vw - 310px)}
  .editing header{right:calc(3% + 310px)}
+ .editing nav{max-width:100%}
  .editing .rail{bottom:5px;left:calc((100vw - 310px)/2)}
  footer{display:none}
 }
@@ -246,10 +260,11 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <body data-bevel="original">
 <canvas id="viewport" aria-label="Interactive prop. Double-tap a surface to set an orbit point. Drag to orbit, wheel to zoom, right drag to pan."></canvas>
 <div id="pinLayer" aria-label="Surface callout pins"></div>
+<div id="scaleLayer" aria-label="Scale dimensions"></div>
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b6</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b7</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -257,8 +272,9 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="focal" aria-label="Focal length" hidden aria-controls="lenses" aria-expanded="false" title="Focal length and field of view"><svg viewBox="0 0 24 24"><path d="M2 8h4l2-4h8l2 4h4v12H2Z"/><circle cx="12" cy="13" r="4.5"/><path d="M10 13a2 2 0 0 1 2-2"/></svg></button>
 <button id="saveImage" aria-label="Save image" hidden title="Save the rendered frame as a PNG"><svg viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8M13 5v2"/></svg></button>
 <button id="pinToggle" hidden aria-label="Callout pins" aria-controls="pinsPanel" aria-expanded="false" title="Surface callout pins and review notes"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span id="pinCount" hidden></span></button>
+<button id="scaleToggle" hidden aria-label="Scale and dimensions" aria-controls="scalePanel" aria-expanded="false" title="Real-world dimensions and scale reference"><svg viewBox="0 0 24 24"><path d="M3 15 15 3l6 6-12 12-6-6Z M8 10l2 2 M11 7l2 2 M14 4l2 2 M5 13l2 2"/></svg></button>
 <button id="centerView" hidden aria-label="Center view" title="Center selection or whole prop (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg></button>
-<button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="navMode" hidden aria-pressed="false" title="Switch between Prop Orbit and Set Walkthrough (WASD + drag-look)">Walk</button><button id="artist" hidden aria-expanded="false" title="Toggle lighting, materials, post and optimization">Visuals</button></nav></header>
+<button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="navMode" hidden aria-pressed="false" title="Switch to eye-height Set Walkthrough (WASD + drag-look)">Walk</button><button id="artist" hidden aria-expanded="false" title="Toggle lighting, materials, post and optimization">Visuals</button></nav></header>
 <div class="rail" id="explodeControls" hidden>
 <button id="animate" title="Play or pause separation">Play</button>
 <label><span>Explode</span><input id="spread" aria-label="Exploded view" type="range" min="0" max="100" value="0"><output id="spreadValue">0%</output></label>
@@ -286,6 +302,11 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  <p id="pinHint" hidden>Click any spot on the model to drop a pin · Drag to orbit · Esc to stop</p>
  <div id="pinList"></div>
  <div class="pinFoot"><button id="pinSheet" type="button" disabled title="Download PNG with numbered markers and note legend">Callout PNG</button><button id="pinExport" type="button" disabled>Export JSON</button><button id="pinImport" type="button">Import JSON</button><input id="pinFile" type="file" accept="application/json,.json" hidden></div>
+</div>
+<div hidden class="cameraPanel" id="scalePanel" role="region" aria-label="Scale and dimensions">
+ <div class="shotRow"><strong>Scale &amp; dimensions</strong><button id="scaleClose" type="button" aria-label="Close scale panel">×</button></div>
+ <p id="scaleSummary"></p>
+ <div class="scaleBar"><button id="scaleShow" type="button" aria-pressed="false">Dimensions</button><button id="scaleRef" type="button" aria-pressed="true">Reference</button><button id="scaleUnits" type="button" aria-pressed="false">Metric</button></div>
 </div>
 <dialog id="imageDialog" aria-labelledby="imageTitle">
  <div class="shotRow"><strong id="imageTitle">Save image</strong><button id="closeImage" aria-label="Close image">×</button></div>
@@ -944,19 +965,25 @@ function installFocal(camera){
    $(toggle.getAttribute('aria-controls')).hidden=toggle!==active;
    toggle.setAttribute('aria-expanded',toggle===active);
   }
+  if(active){
+   for(const [pId,bId] of [['pinsPanel','pinToggle'],['scalePanel','scaleToggle']]){
+    const p=$(pId);if(p&&!p.hidden){p.hidden=true;$(bId)?.setAttribute('aria-expanded',false)}
+   }
+  }
   if(active===$('focal'))refresh();
  }
  for(const toggle of panels){
   toggle.hidden=false;
   toggle.onclick=()=>show(toggle.getAttribute('aria-expanded')==='true'?null:toggle);
  }
- for(const b of buttons)b.addEventListener('click',()=>show(null));
+ $('angles').addEventListener('click',e=>{if(e.target.closest('button'))show(null)});
  document.addEventListener('pointerdown',e=>{
   if(!e.target.closest('.cameraPanel,#angleToggle,#focal'))show(null);
  });
  document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||$('imageDialog')?.open)return;
   const active=panels.find(b=>b.getAttribute('aria-expanded')==='true');
-  if(active&&e.key==='Escape'){show(null);active.focus()}
+  if(active&&e.key==='Escape'){show(null);active.focus();e.preventDefault()}
  });
  $('reset').addEventListener('click',()=>show(null));
  lens.oninput=()=>{setLens(camera,+lens.value);refresh()};
@@ -1547,7 +1574,7 @@ function createStudioFloor(B,scene,meshes,options={}){
  const fadeSize=Math.min(256,texSize);
  const radiusScale=Number.isFinite(options.radiusScale)&&options.radiusScale>0?options.radiusScale:2.2;
  const yOffset=Number.isFinite(options.yOffset)?options.yOffset:0;
- const external=options.textures||options.externalTextures||null;
+ const external=options.textures||options.externalTextures||options.floor_textures||null;
  const canvasFactory=options.createCanvas||null;
  let sourceMeshes=meshes||[],bounds=floorBounds(sourceMeshes),current='none',disc=null,fadeTex=null,disposed=false;
  const materials=new Map(),ownedTextures=[];
@@ -1581,7 +1608,11 @@ function createStudioFloor(B,scene,meshes,options={}){
  }
  function urlTex(url,cfg){
   const sampling=B.Texture?.TRILINEAR_SAMPLINGMODE??3;
-  return configTex(new B.Texture(url,scene,false,true,sampling,()=>wake(600)),cfg);
+  let woke=false;
+  const done=()=>{if(!woke){woke=true;wake(700)}};
+  const tex=new B.Texture(url,scene,false,true,sampling,done);
+  tex.onLoadObservable?.addOnce?.(done);
+  return configTex(tex,cfg);
  }
  function getFade(override){
   if(typeof override==='string'&&override)return urlTex(override,{tile:1,clamp:true,alpha:true});
@@ -1610,13 +1641,13 @@ function createStudioFloor(B,scene,meshes,options={}){
   if(B.BackgroundMaterial){
    const mat=new B.BackgroundMaterial('SetLink floor / shadow',scene);
    mat.shadowOnly=true;mat.primaryColor=new B.Color3(.02,.025,.035);
-   mat.shadowLevel=.35;mat.alpha=.52;mat.opacityFresnel=false;mat.useRGBColor=false;
+   mat.shadowLevel=mat._baseShadow=.35;mat.alpha=mat._baseAlpha=.52;mat.opacityFresnel=false;mat.useRGBColor=false;
    if(fade)mat.diffuseTexture=fade;
    mat.backFaceCulling=true;mat.zOffset=mat.zOffsetUnits=1;
    return mat;
   }
   const mat=new B.PBRMaterial('SetLink floor / shadow',scene);
-  mat.albedoColor=new B.Color3(.02,.025,.035);mat.metallic=0;mat.roughness=1;mat.alpha=.45;
+  mat.albedoColor=new B.Color3(.02,.025,.035);mat.metallic=0;mat.roughness=1;mat.alpha=mat._baseAlpha=.45;
   if(fade)mat.opacityTexture=fade;
   mat.transparencyMode=B.PBRMaterial?.PBRMATERIAL_ALPHABLEND??2;
   mat.useRadianceOverAlpha=mat.useSpecularOverAlpha=false;
@@ -1657,6 +1688,11 @@ function createStudioFloor(B,scene,meshes,options={}){
   if(!materials.has(id))materials.set(id,id==='shadow'?buildShadow():buildPBR(id));
   return materials.get(id);
  }
+ function applyShadowFade(mat,v){
+  if(!mat||current!=='shadow')return;
+  if(Number.isFinite(mat._baseAlpha))mat.alpha=mat._baseAlpha*v;
+  if(Number.isFinite(mat._baseShadow))mat.shadowLevel=mat._baseShadow*v;
+ }
  // Fade floor out smoothly as camera tilts below ground level so underside inspection stays unobstructed.
  function updateView(camera){
   if(disposed||!disc||current==='none')return 0;
@@ -1667,6 +1703,7 @@ function createStudioFloor(B,scene,meshes,options={}){
   const v=t*t*(3-2*t);
   disc.visibility=v;
   disc.isVisible=v>.005;
+  applyShadowFade(disc.material,v);
   return v;
  }
  function setPreset(id){
@@ -1678,8 +1715,10 @@ function createStudioFloor(B,scene,meshes,options={}){
    if(disc){disc.setEnabled?.(false);disc.isVisible=false}
   }else{
    const mesh=ensureDisc();
-   mesh.material=getMaterial(id);
+   const mat=getMaterial(id);
+   mesh.material=mat;
    mesh.visibility=1;
+   applyShadowFade(mat,1);
    mesh.setEnabled?.(true);mesh.isVisible=true;
    if(scene?.activeCamera)updateView(scene.activeCamera);
   }
@@ -1848,7 +1887,8 @@ function createWalkthrough(B,scene,orbit,canvas,bounds={},config={}){
  });
  const hasMotion=()=>{const k=axes();return Boolean(k.forward||k.strafe||k.vertical||Math.hypot(stick.x,stick.y)>0)};
  const isMoving=()=>!disposed&&mode==='set'&&(hasMotion()||drag!==null);
- const clearInputs=()=>{keys.clear();shift=false;drag=null;stick.x=stick.y=0;stick.pid=null;lastT=0;if(stick.knob)stick.knob.style.transform='translate(-50%,-50%)'};
+ const rel=(el,id)=>{try{if(id!=null)el?.releasePointerCapture?.(id)}catch{}};
+ const clearInputs=()=>{rel(canvas,drag?.id);rel(stick.el,stick.pid);keys.clear();shift=false;drag=null;stick.x=stick.y=0;stick.pid=null;lastT=0;if(stick.knob)stick.knob.style.transform='translate(-50%,-50%)';if(canvas?.style)canvas.style.cursor=''};
  const isCoarse=()=>touchSeen||(typeof window!=='undefined'&&window.matchMedia?.('(pointer: coarse)')?.matches)||(typeof navigator!=='undefined'&&navigator.maxTouchPoints>0);
  const syncStick=()=>{if(stick.el)stick.el.hidden=!(mode==='set'&&isCoarse())};
 
@@ -1867,10 +1907,10 @@ function createWalkthrough(B,scene,orbit,canvas,bounds={},config={}){
    const px=d>1e-4?(dx/d)*cl:0,py=d>1e-4?(dy/d)*cl:0;
    knob.style.transform=`translate(calc(-50% + ${px.toFixed(1)}px),calc(-50% + ${py.toFixed(1)}px))`;wake();
   };
-  const endStick=e=>{if(stick.pid!==e.pointerId)return;stick.pid=null;stick.x=stick.y=0;knob.style.transform='translate(-50%,-50%)';pad.releasePointerCapture?.(e.pointerId);wake()};
-  pad.addEventListener('pointerdown',e=>{if(mode!=='set'||stick.pid!==null)return;e.stopPropagation();touchSeen=true;stick.pid=e.pointerId;pad.setPointerCapture?.(e.pointerId);moveStick(e)});
-  pad.addEventListener('pointermove',e=>{if(stick.pid!==e.pointerId)return;e.stopPropagation();moveStick(e)});
-  pad.addEventListener('pointerup',endStick);pad.addEventListener('pointercancel',endStick);
+  const endStick=e=>{if(stick.pid===null||(e?.pointerId!=null&&stick.pid!==e.pointerId))return;const id=stick.pid;stick.pid=null;stick.x=stick.y=0;knob.style.transform='translate(-50%,-50%)';rel(pad,id);wake()};
+  on(pad,'pointerdown',e=>{if(mode!=='set'||stick.pid!==null)return;e.stopPropagation();touchSeen=true;stick.pid=e.pointerId;pad.setPointerCapture?.(e.pointerId);moveStick(e)});
+  on(pad,'pointermove',e=>{if(stick.pid!==e.pointerId)return;e.stopPropagation();moveStick(e)});
+  on(pad,'pointerup',endStick);on(pad,'pointercancel',endStick);on(pad,'lostpointercapture',endStick);
   document.body.appendChild(pad);stick.el=pad;stick.knob=knob;syncStick();
  }
 
@@ -1879,6 +1919,7 @@ function createWalkthrough(B,scene,orbit,canvas,bounds={},config={}){
   const target=_wMode(next);
   if(target===mode)return mode;
   if(target==='set'){
+   clearInputs();
    const pos=_wVec(null,orbit?.globalPosition||orbit?.position,[center.x,minY+eyeH,center.z]);
    const tgt=_wVec(null,orbit?.getTarget?.()||orbit?.target||center,[pos.x,pos.y,pos.z-1]);
    const ang=_wAngles(tgt.x-pos.x,tgt.y-pos.y,tgt.z-pos.z,maxP),snap=Boolean(opts?.snapEyeHeight);
@@ -1925,15 +1966,15 @@ function createWalkthrough(B,scene,orbit,canvas,bounds={},config={}){
   if(disposed||mode!=='set')return;
   if(e.pointerType==='touch'){touchSeen=true;ensureStick();syncStick()}
   if((e.pointerType!=='touch'&&e.button!==0)||drag!==null)return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas?.setPointerCapture?.(e.pointerId);wake();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY};if(canvas?.style)canvas.style.cursor='grabbing';canvas?.setPointerCapture?.(e.pointerId);wake();
  });
  on(canvas,'pointermove',e=>{
   if(!drag||drag.id!==e.pointerId||mode!=='set')return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
   state=walkStep(state,{lookX:dx,lookY:dy},0);syncWalk();wake();
  });
- const endLook=e=>{if(!drag||drag.id!==e.pointerId)return;drag=null;canvas?.releasePointerCapture?.(e.pointerId)};
- on(canvas,'pointerup',endLook);on(canvas,'pointercancel',endLook);
+ const endLook=e=>{if(!drag||(e?.pointerId!=null&&drag.id!==e.pointerId))return;const id=drag.id;drag=null;if(canvas?.style)canvas.style.cursor='';rel(canvas,id)};
+ on(canvas,'pointerup',endLook);on(canvas,'pointercancel',endLook);on(canvas,'lostpointercapture',endLook);
 
  const obs=scene?.onBeforeRenderObservable?.add?.(()=>{
   if(disposed||mode!=='set')return;
@@ -1962,15 +2003,15 @@ function createWalkthrough(B,scene,orbit,canvas,bounds={},config={}){
 // Zero-dependency Babylon.js module; tracks 3D surfaces, persists locally per
 // model fingerprint, and exports lightweight JSON or a PNG callout sheet.
 const PINS_SCHEMA=1;
+const PIN_TAG={note:['Note','#b4ecd7'],change:['Change','#f6c453'],approved:['Approved','#5cd68d']};
+const PIN_TAGS=Object.keys(PIN_TAG);
+const pinCleanTag=t=>{const s=String(t||'').trim().toLowerCase();return s==='change'||s==='approved'?s:'note'};
 
 function pinModelKey(model){
  const bytes=model instanceof Uint8Array?model:new Uint8Array(0);
  let hash=2166136261>>>0;
  const step=Math.max(1,Math.floor(bytes.length/4096));
- for(let i=0;i<bytes.length;i+=step){
-  hash^=bytes[i];
-  hash=Math.imul(hash,16777619)>>>0;
- }
+ for(let i=0;i<bytes.length;i+=step){hash^=bytes[i];hash=Math.imul(hash,16777619)>>>0}
  return 'setlink.pins.v1.'+bytes.length+'.'+hash.toString(16).padStart(8,'0');
 }
 
@@ -1982,17 +2023,11 @@ function pinCleanVec3(v,fallback=[0,0,0]){
 
 function serializePins(pins,meta={}){
  return JSON.stringify({
-  schema:PINS_SCHEMA,
-  type:'setlink-callouts',
-  created:new Date().toISOString(),
-  model:meta.model||'',
+  schema:PINS_SCHEMA,type:'setlink-callouts',created:new Date().toISOString(),model:meta.model||'',
   pins:pins.map((p,i)=>({
-   id:i+1,
-   mesh:String(p.mesh||''),
-   position:pinCleanVec3(p.position),
-   normal:pinCleanVec3(p.normal,[0,1,0]),
-   note:String(p.note||'').slice(0,300),
-   camera:p.camera||null,
+   id:i+1,mesh:String(p.mesh||''),position:pinCleanVec3(p.position),
+   normal:pinCleanVec3(p.normal,[0,1,0]),note:String(p.note||'').slice(0,300),
+   tag:pinCleanTag(p.tag),camera:p.camera||null,
   })),
  },null,2);
 }
@@ -2006,15 +2041,10 @@ function parsePins(raw){
   if(!item||typeof item!=='object'||!Array.isArray(item.position)||item.position.length<3)continue;
   const pos=pinCleanVec3(item.position,[NaN,NaN,NaN]);
   if(!pos.every(Number.isFinite))continue;
-  const norm=pinCleanVec3(item.normal,[0,1,0]);
-  const cam=item.camera&&typeof item.camera==='object'?item.camera:null;
   out.push({
-   id:out.length+1,
-   mesh:String(item.mesh||'Surface').slice(0,120),
-   position:pos,
-   normal:norm,
-   note:String(item.note||'').trim().slice(0,300),
-   camera:cam,
+   id:out.length+1,mesh:String(item.mesh||'Surface').slice(0,120),position:pos,
+   normal:pinCleanVec3(item.normal,[0,1,0]),note:String(item.note||'').trim().slice(0,300),
+   tag:pinCleanTag(item.tag),camera:item.camera&&typeof item.camera==='object'?item.camera:null,
   });
  }
  return out;
@@ -2028,24 +2058,37 @@ function projectPin(B,scene,camera,pos,normal,width,height){
  let backfacing=false;
  const camPos=camera?.globalPosition||camera?.position;
  if(camPos&&normal){
-  const dx=camPos.x-pos[0],dy=camPos.y-pos[1],dz=camPos.z-pos[2];
-  const len=Math.hypot(dx,dy,dz)||1;
+  const dx=camPos.x-pos[0],dy=camPos.y-pos[1],dz=camPos.z-pos[2],len=Math.hypot(dx,dy,dz)||1;
   backfacing=(dx*normal[0]+dy*normal[1]+dz*normal[2])/len<-0.15;
  }
  return {x:p.x,y:p.y,behind,backfacing};
 }
 
 function renderCalloutSheet(scene,canvas,pins,projected,title='SetLink Callouts'){
- const base=typeof framePNG==='function'?framePNG(scene):canvas;
+ const hasFrame=typeof framePNG==='function';
+ const base=hasFrame?framePNG(scene):canvas;
+ if(!hasFrame)scene?.render?.();
  const w=base.width||canvas.width||1280,h=base.height||canvas.height||720;
  const sx=w/Math.max(1,canvas.clientWidth||w),sy=h/Math.max(1,canvas.clientHeight||h);
- const scale=Math.max(1,Math.min(2.5,w/1100));
- const pad=Math.round(20*scale),font=Math.round(14*scale),lineH=Math.round(22*scale);
- const rows=pins.map((p,i)=>(i+1)+'. '+(p.note||'(no note)')+(p.mesh?'  ['+p.mesh+']':''));
+ const scale=Math.max(1,Math.min(2.5,w/1100)),pad=Math.round(20*scale),font=Math.round(14*scale),lineH=Math.round(22*scale);
+ const rows=pins.map((p,i)=>{
+  const t=pinCleanTag(p.tag);
+  return (i+1)+'. '+(t==='note'?'':'['+t.toUpperCase()+'] ')+(p.note||'(no note)')+(p.mesh?'  ['+p.mesh+']':'');
+ });
  const legendH=rows.length?pad*2+Math.round(24*scale)+rows.length*lineH:0;
  const sheet=document.createElement('canvas');
  sheet.width=w;sheet.height=h+legendH;
  const ctx=sheet.getContext('2d');
+ ctx.save();
+ ctx.translate(w*.5,h*.42);
+ ctx.scale(w*Math.SQRT1_2,h*.58*Math.SQRT2);
+ const bgCol=typeof document!=='undefined'&&document.body?.style?.background&&typeof $==='function'&&$('background')?.value;
+ const bg=ctx.createRadialGradient(0,0,0,0,0,1);
+ bg.addColorStop(0,bgCol||'#41484e');
+ if(!bgCol)bg.addColorStop(.7,'#1c2025');
+ bg.addColorStop(1,bgCol?'#101418':'#131619');
+ ctx.fillStyle=bg;ctx.fillRect(-1,-1,2,2);
+ ctx.restore();
  ctx.drawImage(base,0,0);
  const r=Math.round(14*scale);
  ctx.textAlign='center';ctx.textBaseline='middle';
@@ -2058,10 +2101,9 @@ function renderCalloutSheet(scene,canvas,pins,projected,title='SetLink Callouts'
   ctx.globalAlpha=pt.backfacing?.55:1;
   ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=6*scale;
   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
-  ctx.fillStyle='#b4ecd7';ctx.fill();
+  ctx.fillStyle=PIN_TAG[pinCleanTag(pins[i].tag)][1];ctx.fill();
   ctx.lineWidth=2*scale;ctx.strokeStyle='#10231e';ctx.stroke();
-  ctx.shadowBlur=0;
-  ctx.fillStyle='#10231e';ctx.font='700 '+Math.round(13*scale)+'px system-ui,sans-serif';
+  ctx.shadowBlur=0;ctx.fillStyle='#10231e';ctx.font='700 '+Math.round(13*scale)+'px system-ui,sans-serif';
   ctx.fillText(String(i+1),x,y+scale*.5);
   ctx.restore();
  }
@@ -2073,58 +2115,38 @@ function renderCalloutSheet(scene,canvas,pins,projected,title='SetLink Callouts'
   ctx.fillText(title+' · '+pins.length+' callout'+(pins.length===1?'':'s'),pad,h+pad);
   ctx.fillStyle='#e8ebed';ctx.font=font+'px system-ui,sans-serif';
   let y=h+pad+Math.round(24*scale);
-  for(const text of rows){
-   ctx.fillText(text,pad,y,w-pad*2);
-   y+=lineH;
-  }
+  for(const text of rows){ctx.fillText(text,pad,y,w-pad*2);y+=lineH}
  }
  return sheet;
 }
 
 function createCalloutPins(B,scene,camera,meshes,canvas,model,options={}){
- const storageKey=pinModelKey(model);
- const wake=ms=>scene?._setlinkWake?.(ms);
- const getCam=()=>scene.activeCamera||camera;
- const meshSet=new Set(meshes||[]);
- let pins=[],placing=false,visible=true,activeId=null,down=null;
+ const storageKey=pinModelKey(model),wake=ms=>scene?._setlinkWake?.(ms),getCam=()=>scene.activeCamera||camera;
+ const meshSet=new Set(meshes||[]),offs=[];
+ let pins=[],placing=false,visible=true,activeId=null,hoverId=null,down=null,dots=[],bubble=null;
+ const on=(t,ev,fn,cap)=>{if(t?.addEventListener){t.addEventListener(ev,fn,cap);offs.push(()=>t.removeEventListener?.(ev,fn,cap))}};
+ const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+ const tagPre=t=>t==='note'?'':'['+PIN_TAG[t][0]+'] ';
 
  const layer=$('pinLayer'),panel=$('pinsPanel'),toggle=$('pinToggle'),countEl=$('pinCount');
  const listEl=$('pinList'),placeBtn=$('pinPlace'),visBtn=$('pinVis'),clearBtn=$('pinClear');
- const exportBtn=$('pinExport'),importBtn=$('pinImport'),importInput=$('pinFile'),sheetBtn=$('pinSheet');
- const hintEl=$('pinHint');
+ const exportBtn=$('pinExport'),importBtn=$('pinImport'),importInput=$('pinFile'),sheetBtn=$('pinSheet'),hintEl=$('pinHint');
 
- function saveStore(){
-  try{localStorage.setItem(storageKey,serializePins(pins,{model:document.title}))}catch{}
- }
- function loadStore(){
-  try{
-   const raw=localStorage.getItem(storageKey);
-   if(raw)pins=parsePins(raw);
-  }catch{}
- }
+ const saveStore=()=>{try{localStorage.setItem(storageKey,serializePins(pins,{model:document.title}))}catch{}};
+ const loadStore=()=>{try{const raw=localStorage.getItem(storageKey);if(raw)pins=parsePins(raw)}catch{}};
+ const renumber=()=>pins.forEach((p,i)=>{p.id=i+1});
+ const update=()=>{saveStore();renderList();refreshOverlay();wake()};
+
  function snapshotCamera(){
   const cam=getCam();
-  if(cam===camera){
-   return {
-    kind:'orbit',
-    alpha:cam.alpha,beta:cam.beta,radius:cam.radius,fov:cam.fov,
-    target:[cam.target.x,cam.target.y,cam.target.z],
-    offset:[cam.targetScreenOffset?.x||0,cam.targetScreenOffset?.y||0],
-   };
-  }
-  return {
-   kind:'walk',
-   position:[cam.position.x,cam.position.y,cam.position.z],
-   rotation:[cam.rotation?.x||0,cam.rotation?.y||0,cam.rotation?.z||0],
-   fov:cam.fov,
-  };
+  if(cam===camera)return {kind:'orbit',alpha:cam.alpha,beta:cam.beta,radius:cam.radius,fov:cam.fov,target:[cam.target.x,cam.target.y,cam.target.z],offset:[cam.targetScreenOffset?.x||0,cam.targetScreenOffset?.y||0]};
+  return {kind:'walk',position:[cam.position.x,cam.position.y,cam.position.z],rotation:[cam.rotation?.x||0,cam.rotation?.y||0,cam.rotation?.z||0],fov:cam.fov};
  }
  function focusPin(pin){
   activeId=pin.id;
   if(pin.camera?.kind==='orbit'){
-   if(options.onOrbitRecall)options.onOrbitRecall();
-   camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=0;
-   camera.inertialPanningX=camera.inertialPanningY=0;
+   options.onOrbitRecall?.();
+   camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=camera.inertialPanningX=camera.inertialPanningY=0;
    camera.setTarget(new B.Vector3(...pinCleanVec3(pin.camera.target)));
    camera.alpha=pin.camera.alpha;camera.beta=pin.camera.beta;camera.radius=pin.camera.radius;
    if(Number.isFinite(pin.camera.fov))camera.fov=pin.camera.fov;
@@ -2133,193 +2155,142 @@ function createCalloutPins(B,scene,camera,meshes,canvas,model,options={}){
   }else if(pin.camera?.kind==='walk'&&options.onWalkRecall){
    options.onWalkRecall(pin.camera);
   }else{
-   camera.setTarget(new B.Vector3(...pin.position));
-   camera.getViewMatrix(true);
+   camera.setTarget(new B.Vector3(...pin.position));camera.getViewMatrix(true);
   }
   renderList();refreshOverlay();wake();
  }
  function setPanelOpen(open){
   if(!panel)return;
-  panel.hidden=!open;
-  toggle?.setAttribute('aria-expanded',open);
-  if(open){
-   for(const [pId,bId] of [['angles','angleToggle'],['lenses','focal']]){
-    const p=$(pId);if(p&&!p.hidden){p.hidden=true;$(bId)?.setAttribute('aria-expanded',false)}
-   }
+  panel.hidden=!open;toggle?.setAttribute('aria-expanded',open);
+  if(open)for(const [pId,bId] of [['angles','angleToggle'],['lenses','focal'],['scalePanel','scaleToggle']]){
+   const p=$(pId);if(p&&!p.hidden){p.hidden=true;$(bId)?.setAttribute('aria-expanded',false)}
   }
  }
- function setPlacing(on){
-  placing=Boolean(on);
-  if(placeBtn)placeBtn.setAttribute('aria-pressed',placing);
-  if(hintEl){
-   if(placing)hintEl.textContent='Click any spot on the model to drop a pin · Drag to orbit · Esc to stop';
-   hintEl.hidden=!placing;
-  }
-  if(canvas)canvas.style.cursor=placing?'crosshair':'';
+ function setPlacing(onFlag){
+  placing=Boolean(onFlag);
+  placeBtn?.setAttribute('aria-pressed',placing);
+  if(hintEl){if(placing)hintEl.textContent='Click any spot on the model to drop a pin · Drag to orbit · Esc to stop';hintEl.hidden=!placing}
+  if(canvas?.style)canvas.style.cursor=placing?'crosshair':'';
   document.body?.classList?.toggle('pinning',placing);
   wake();
  }
  function syncToggle(){
-  if(countEl){
-   countEl.textContent=pins.length?String(pins.length):'';
-   countEl.hidden=!pins.length;
-  }
-  if(clearBtn)clearBtn.disabled=!pins.length;
-  if(exportBtn)exportBtn.disabled=!pins.length;
-  if(sheetBtn)sheetBtn.disabled=!pins.length;
-  if(visBtn){
-   visBtn.setAttribute('aria-pressed',!visible);
-   visBtn.textContent=visible?'Hide pins':'Show pins';
-  }
+  if(countEl){countEl.textContent=pins.length?String(pins.length):'';countEl.hidden=!pins.length}
+  for(const b of [clearBtn,exportBtn,sheetBtn])if(b)b.disabled=!pins.length;
+  if(visBtn){visBtn.setAttribute('aria-pressed',!visible);visBtn.textContent=visible?'Hide pins':'Show pins'}
  }
- function renumber(){
-  pins.forEach((p,i)=>{p.id=i+1});
+ function addPin(position,normal,meshName,note='',cam=null,tag='note'){
+  const pin={id:pins.length+1,mesh:String(meshName||'Surface'),position:pinCleanVec3(position),normal:pinCleanVec3(normal,[0,1,0]),note:String(note||'').slice(0,300),tag:pinCleanTag(tag),camera:cam||snapshotCamera()};
+  pins.push(pin);activeId=pin.id;if(!visible)visible=true;
+  update();return pin;
  }
- function addPin(position,normal,meshName,note='',cam=null){
-  const pin={
-   id:pins.length+1,
-   mesh:String(meshName||'Surface'),
-   position:pinCleanVec3(position),
-   normal:pinCleanVec3(normal,[0,1,0]),
-   note:String(note||'').slice(0,300),
-   camera:cam||snapshotCamera(),
-  };
-  pins.push(pin);
-  activeId=pin.id;
-  if(!visible)visible=true;
-  saveStore();renderList();refreshOverlay();wake();
-  return pin;
+ function cycleTag(id){
+  const pin=pins.find(p=>p.id===id);
+  if(!pin)return null;
+  pin.tag=PIN_TAGS[(PIN_TAGS.indexOf(pinCleanTag(pin.tag))+1)%PIN_TAGS.length];
+  activeId=pin.id;update();return pin.tag;
  }
  function removePin(id){
-  pins=pins.filter(p=>p.id!==id);
-  renumber();
-  if(activeId===id)activeId=null;
-  saveStore();renderList();refreshOverlay();wake();
+  pins=pins.filter(p=>p.id!==id);renumber();
+  if(activeId===id)activeId=null;else if(activeId>id)activeId--;
+  if(hoverId===id)hoverId=null;else if(hoverId>id)hoverId--;
+  update();
  }
- function clear(){
-  pins=[];activeId=null;
-  saveStore();renderList();refreshOverlay();wake();
+ function clear(){pins=[];activeId=null;hoverId=null;update()}
+ function ensureBubble(){
+  if(!layer)return null;
+  if(!bubble){bubble=mk('div','pinBubble');bubble.hidden=true;layer.append(bubble)}
+  return bubble;
  }
- let dots=[];
  function syncDots(){
   if(!layer)return;
   while(dots.length>pins.length)dots.pop().remove();
   while(dots.length<pins.length){
-   const idx=dots.length;
-   const b=document.createElement('button');
+   const idx=dots.length,b=mk('button','pinDot');
    b.type='button';
-   b.className='pinDot';
-   b.onclick=e=>{
-    e.stopPropagation();
-    const pin=pins[idx];
-    if(!pin)return;
-    activeId=pin.id;
-    setPanelOpen(true);
-    renderList();refreshOverlay();
-   };
-   layer.append(b);
-   dots.push(b);
+   b.onpointerenter=()=>{const p=pins[idx];if(p){hoverId=p.id;refreshOverlay()}};
+   b.onpointerleave=()=>{hoverId=null;refreshOverlay()};
+   b.onclick=e=>{e.stopPropagation();const p=pins[idx];if(!p)return;activeId=p.id;setPanelOpen(true);renderList();refreshOverlay()};
+   layer.append(b);dots.push(b);
   }
  }
  function renderList(){
-  syncToggle();
-  syncDots();
+  syncToggle();syncDots();
   if(!listEl)return;
   listEl.replaceChildren();
-  if(!pins.length){
-   const empty=document.createElement('p');
-   empty.className='pinEmpty';
-   empty.textContent='No pins yet. Click Place pin, then click any spot on the model.';
-   listEl.append(empty);
-   return;
-  }
+  if(!pins.length){listEl.append(mk('p','pinEmpty','No pins yet. Click Place pin, then click any spot on the model.'));return}
   for(const pin of pins){
-   const row=document.createElement('div');
-   row.className='pinItem'+(pin.id===activeId?' active':'');
-   const head=document.createElement('div');
-   head.className='pinHead';
-   const jump=document.createElement('button');
-   jump.type='button';jump.className='pinJump';
-   jump.textContent='#'+pin.id+' · '+pin.mesh;
-   jump.title='Focus camera on pin #'+pin.id;
-   jump.onclick=()=>focusPin(pin);
-   const del=document.createElement('button');
-   del.type='button';del.className='pinDel';del.textContent='×';
-   del.setAttribute('aria-label','Delete pin '+pin.id);
-   del.onclick=()=>removePin(pin.id);
-   head.append(jump,del);
-   const input=document.createElement('input');
-   input.type='text';input.maxLength=300;input.value=pin.note;
-   input.placeholder='Add review note…';
+   const tag=pinCleanTag(pin.tag),row=mk('div','pinItem'+(pin.id===activeId?' active':'')),head=mk('div','pinHead');
+   const jump=mk('button','pinJump','#'+pin.id+' · '+pin.mesh);
+   jump.type='button';jump.title='Focus camera on pin #'+pin.id;jump.onclick=()=>focusPin(pin);
+   const tagBtn=mk('button','pinTag tag-'+tag,PIN_TAG[tag][0]);
+   tagBtn.type='button';tagBtn.title='Cycle status tag (Note / Change / Approved)';
+   tagBtn.setAttribute('aria-label','Status for pin '+pin.id+': '+PIN_TAG[tag][0]);
+   tagBtn.onclick=()=>cycleTag(pin.id);
+   const del=mk('button','pinDel','×');
+   del.type='button';del.setAttribute('aria-label','Delete pin '+pin.id);del.onclick=()=>removePin(pin.id);
+   head.append(jump,tagBtn,del);
+   const input=mk('input');
+   input.type='text';input.maxLength=300;input.value=pin.note;input.placeholder='Add review note…';
    input.setAttribute('aria-label','Note for pin '+pin.id);
    input.onfocus=()=>{activeId=pin.id;refreshOverlay()};
    input.oninput=()=>{pin.note=input.value;saveStore();refreshOverlay()};
-   row.append(head,input);
-   listEl.append(row);
+   row.append(head,input);listEl.append(row);
   }
  }
- function projectAll(){
-  const w=canvas?.clientWidth||1,h=canvas?.clientHeight||1,cam=getCam();
-  return pins.map(p=>projectPin(B,scene,cam,p.position,p.normal,w,h));
- }
+ const projectAll=()=>{const w=canvas?.clientWidth||1,h=canvas?.clientHeight||1,cam=getCam();return pins.map(p=>projectPin(B,scene,cam,p.position,p.normal,w,h))};
  function refreshOverlay(){
   if(!layer)return;
   if(dots.length!==pins.length)syncDots();
-  if(!visible||!pins.length){
-   for(const b of dots)b.hidden=true;
-   return;
-  }
-  const projected=projectAll();
+  if(!visible||!pins.length){for(const b of dots)b.hidden=true;if(bubble)bubble.hidden=true;return}
+  const projected=projectAll(),cw=canvas?.clientWidth||1,ch=canvas?.clientHeight||1;
   for(let i=0;i<pins.length;i++){
    const pin=pins[i],pt=projected[i],b=dots[i];
    if(!b||pt.behind){if(b)b.hidden=true;continue}
+   const tag=pinCleanTag(pin.tag);
    b.hidden=false;
-   b.className='pinDot'+(pt.backfacing?' back':'')+(pin.id===activeId?' active':'');
+   b.className='pinDot'+(tag!=='note'?' tag-'+tag:'')+(pt.backfacing?' back':'')+(pin.id===activeId?' active':'');
    b.textContent=String(pin.id);
-   b.title=pin.note?'#'+pin.id+': '+pin.note:'#'+pin.id+' · '+pin.mesh;
+   b.title=pin.note?'#'+pin.id+' '+tagPre(tag)+pin.note:'#'+pin.id+' · '+pin.mesh;
    b.style.transform='translate3d('+pt.x.toFixed(1)+'px,'+pt.y.toFixed(1)+'px,0)';
   }
+  const fid=hoverId??activeId,fi=fid!=null?pins.findIndex(p=>p.id===fid):-1;
+  const fp=fi>=0?pins[fi]:null,fpt=fi>=0?projected[fi]:null;
+  const onScreen=fpt&&!fpt.behind&&fpt.x>=-12&&fpt.x<=cw+12&&fpt.y>=-12&&fpt.y<=ch+12;
+  if(fp&&onScreen&&fp.note.trim()){
+   const el=ensureBubble();
+   if(el){
+    const tag=pinCleanTag(fp.tag),flip=fpt.x>cw*.65,by=ch>48?Math.max(24,Math.min(ch-24,fpt.y)):fpt.y;
+    el.hidden=false;
+    el.className='pinBubble'+(tag!=='note'?' tag-'+tag:'')+(flip?' flip':'');
+    el.textContent='#'+fp.id+' '+tagPre(tag)+fp.note.trim();
+    el.style.transform='translate3d('+fpt.x.toFixed(1)+'px,'+by.toFixed(1)+'px,0) translate('+(flip?'calc(-100% - 16px)':'16px')+',-50%)';
+   }
+  }else if(bubble)bubble.hidden=true;
  }
  function downloadBlob(blob,name){
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=name;a.click();
+  const url=URL.createObjectURL(blob),a=mk('a');a.href=url;a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
- function stamp(){return new Date().toISOString().slice(0,19).replace(/:/g,'-')}
+ const stamp=()=>new Date().toISOString().slice(0,19).replace(/:/g,'-');
 
- if(canvas?.addEventListener){
-  canvas.addEventListener('pointerdown',e=>{
-   down=null;
-   if(!placing||!e.isPrimary||e.button!==0)return;
-   down={id:e.pointerId,x:e.clientX,y:e.clientY};
-  },true);
-  canvas.addEventListener('pointermove',e=>{
-   if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down=null;
-  },true);
-  canvas.addEventListener('pointercancel',()=>{down=null},true);
-  canvas.addEventListener('pointerup',e=>{
-   const start=down;down=null;
-   if(!start||!placing||start.id!==e.pointerId||Math.hypot(e.clientX-start.x,e.clientY-start.y)>5)return;
-   const rect=canvas.getBoundingClientRect();
-   const hit=scene.pick(e.clientX-rect.left,e.clientY-rect.top,m=>meshSet.has(m));
-   if(!hit?.hit||!hit.pickedPoint)return;
-   e.stopImmediatePropagation();
-   const n=hit.getNormal?.(true,true)||hit.getNormal?.(true);
-   const p=hit.pickedPoint;
-   const created=addPin([p.x,p.y,p.z],n?[n.x,n.y,n.z]:[0,1,0],hit.pickedMesh?.name||'Surface');
-   const inputs=listEl?.querySelectorAll('input[type=text]');
-   inputs?.[created.id-1]?.focus();
-  },true);
- }
+ on(canvas,'pointerdown',e=>{down=null;if(placing&&e.isPrimary&&e.button===0)down={id:e.pointerId,x:e.clientX,y:e.clientY}},true);
+ on(canvas,'pointermove',e=>{if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down=null},true);
+ on(canvas,'pointercancel',()=>{down=null},true);
+ on(canvas,'pointerup',e=>{
+  const start=down;down=null;
+  if(!start||!placing||start.id!==e.pointerId||Math.hypot(e.clientX-start.x,e.clientY-start.y)>5)return;
+  const rect=canvas.getBoundingClientRect(),hit=scene.pick(e.clientX-rect.left,e.clientY-rect.top,m=>meshSet.has(m));
+  if(!hit?.hit||!hit.pickedPoint)return;
+  e.stopImmediatePropagation();
+  const n=hit.getNormal?.(true,true)||hit.getNormal?.(true),p=hit.pickedPoint;
+  const created=addPin([p.x,p.y,p.z],n?[n.x,n.y,n.z]:[0,1,0],hit.pickedMesh?.name||'Surface');
+  listEl?.querySelectorAll('input[type=text]')?.[created.id-1]?.focus();
+ },true);
 
  if(toggle&&panel){
   toggle.hidden=false;
-  toggle.onclick=()=>{
-   const open=panel.hidden;
-   setPanelOpen(open);
-   if(open){setPlacing(!pins.length);renderList()}else setPlacing(false);
-   wake();
-  };
+  toggle.onclick=()=>{const open=panel.hidden;setPanelOpen(open);if(open){setPlacing(!pins.length);renderList()}else setPlacing(false);wake()};
  }
  if($('pinClose'))$('pinClose').onclick=()=>{setPanelOpen(false);setPlacing(false)};
  if(placeBtn)placeBtn.onclick=()=>setPlacing(!placing);
@@ -2329,45 +2300,198 @@ function createCalloutPins(B,scene,camera,meshes,canvas,model,options={}){
  if(importBtn&&importInput){
   importBtn.onclick=()=>importInput.click();
   importInput.onchange=async()=>{
-   const file=importInput.files?.[0];importInput.value='';
-   if(!file)return;
-   try{
-    pins=parsePins(await file.text());
-    renumber();visible=true;activeId=pins[0]?.id||null;
-    saveStore();renderList();refreshOverlay();wake();
-   }catch{
-    if(hintEl){hintEl.textContent='Could not read that callout JSON file.';hintEl.hidden=false}
-   }
+   const file=importInput.files?.[0];importInput.value='';if(!file)return;
+   try{pins=parsePins(await file.text());renumber();visible=true;activeId=pins[0]?.id||null;hoverId=null;update()}
+   catch{if(hintEl){hintEl.textContent='Could not read that callout JSON file.';hintEl.hidden=false}}
   };
  }
  if(sheetBtn)sheetBtn.onclick=()=>{
-  const projected=projectAll();
-  const sheet=renderCalloutSheet(scene,canvas,pins,projected,document.title||'SetLink Callouts');
+  const sheet=renderCalloutSheet(scene,canvas,pins,projectAll(),document.title||'SetLink Callouts');
   sheet.toBlob(blob=>{if(blob)downloadBlob(blob,'SetLink-callouts-'+stamp()+'.png')},'image/png');
  };
- document.addEventListener?.('keydown',e=>{
-  if(e.key==='Escape'&&placing){setPlacing(false);e.preventDefault()}
+ on(document,'keydown',e=>{
+  if(e.defaultPrevented||e.key!=='Escape')return;
+  if(placing){setPlacing(false);e.preventDefault?.()}
+  else if(panel&&!panel.hidden){setPanelOpen(false);toggle?.focus?.();e.preventDefault?.()}
  });
  const obs=scene.onAfterRenderObservable?.add?.(refreshOverlay);
  loadStore();renderList();refreshOverlay();
  return {
-  isPlacing:()=>placing,
-  setPlacing,
-  close(){setPanelOpen(false);setPlacing(false)},
-  getPins:()=>pins.map(p=>({...p})),
-  addPin,
-  removePin,
-  clear,
+  isPlacing:()=>placing,setPlacing,close(){setPanelOpen(false);setPlacing(false)},
+  getPins:()=>pins.map(p=>({...p})),addPin,cycleTag,removePin,clear,
   exportJSON:()=>serializePins(pins,{model:document.title||''}),
-  importJSON:raw=>{pins=parsePins(raw);renumber();saveStore();renderList();refreshOverlay();wake();return pins.length},
+  importJSON:raw=>{pins=parsePins(raw);renumber();activeId=pins[0]?.id||null;hoverId=null;update();return pins.length},
   refreshOverlay,
-  dispose(){
-   if(obs)scene.onAfterRenderObservable?.remove?.(obs);
-   setPlacing(false);
-   dots=[];
-   if(layer)layer.replaceChildren();
-  },
+  dispose(){while(offs.length)offs.pop()();if(obs)scene.onAfterRenderObservable?.remove?.(obs);setPlacing(false);dots=[];bubble=null;hoverId=null;if(layer)layer.replaceChildren()},
  };
+}
+
+// SL-R003: Opt-in scale reference & dimensions overlay (zero GPU allocation until enabled).
+function formatDimension(m,unit='metric'){
+ if(!Number.isFinite(m))return '—';
+ const v=Math.abs(m);
+ if(unit==='imperial'){
+  const t=Math.round(v*393.7007874)/10;
+  if(t<24)return t.toFixed(1)+'"';
+  const ft=Math.floor(t/12),i=Math.round((t-ft*12)*10)/10;
+  return ft+"' "+(i%1?i.toFixed(1):i)+'"';
+ }
+ return v<.1?Math.round(v*1000)+' mm':v<2?(v*100).toFixed(1)+' cm':v.toFixed(2)+' m';
+}
+function measureBounds(ms){
+ let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity,n=0;
+ const F=Number.isFinite;
+ if(ms)for(const m of ms){
+  if(!m||m.isVisible===false||m.isEnabled?.()===false||m.metadata?.setlinkScale||m.metadata?.setlinkFloor)continue;
+  if(m.getTotalVertices&&m.getTotalVertices()<=0)continue;
+  const bb=m.getBoundingInfo?.()?.boundingBox,a=bb?.minimumWorld,b=bb?.maximumWorld;
+  if(!a||!b||!F(a.x+a.y+a.z+b.x+b.y+b.z)||a.x>b.x||a.y>b.y||a.z>b.z)continue;
+  if(a.x<x0)x0=a.x;if(a.y<y0)y0=a.y;if(a.z<z0)z0=a.z;
+  if(b.x>x1)x1=b.x;if(b.y>y1)y1=b.y;if(b.z>z1)z1=b.z;n++;
+ }
+ if(!n)return null;
+ const dx=x1-x0,dy=y1-y0,dz=z1-z0,span=Math.hypot(dx,dy,dz);
+ return F(span)&&span>1e-6?{min:{x:x0,y:y0,z:z0},max:{x:x1,y:y1,z:z1},size:[dx,dy,dz],center:[(x0+x1)*.5,(y0+y1)*.5,(z0+z1)*.5],span}:null;
+}
+function chooseScaleReference(span){
+ if(!Number.isFinite(span)||span<.8)return {kind:'bar',length:.1,metricLabel:'10 cm',imperialLabel:'3.9"'};
+ if(span<2.2)return {kind:'bar',length:.3,metricLabel:'30 cm',imperialLabel:'11.8"'};
+ return {kind:'human',height:1.73,metricLabel:'1.73 m',imperialLabel:'5\' 8"'};
+}
+function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
+ const el=id=>(typeof $==='function'?$(id):(typeof document!=='undefined'?document?.getElementById?.(id):null))||null;
+ const setA=(n,k,v)=>n?.setAttribute?.(k,String(v)),wake=ms=>scene?._setlinkWake?.(ms);
+ const bSet=(b,p,t)=>{if(b){setA(b,'aria-pressed',p);b.textContent=t}};
+ let src=meshes||[],bd=measureBounds(src),rs=bd?chooseScaleReference(bd.span):null;
+ let en=false,sRef=opt.reference!==false,u=opt.unit==='imperial'?'imperial':'metric';
+ let built=false,dirty=false,dead=false,obs=null,root=null,rNode=null,anc=null;
+ const bm=[],rm=[],mats=[],pills=[];
+ const [ly,pn,tg,cl,sh,rf,un,sm]=['Layer','Panel','Toggle','Close','Show','Ref','Units','Summary'].map(s=>el('scale'+s));
+ const fd=v=>formatDimension(v,u),rLbl=s=>u==='imperial'?s.imperialLabel:s.metricLabel;
+ const getSummary=()=>bd?'W '+fd(bd.size[0])+' × H '+fd(bd.size[1])+' × D '+fd(bd.size[2]):'';
+ function syncUI(){
+  if(sm)sm.textContent=getSummary()||'No measurable bounds';
+  bSet(sh,en,en?'Hide overlay':'Show overlay');
+  bSet(rf,sRef,(sRef?'Hide ':'Show ')+(rs?(rs.kind==='human'?'Human ':'Bar ')+rLbl(rs):'Reference'));
+  bSet(un,u==='imperial',u==='imperial'?'Imperial (ft/in)':'Metric (m/cm)');
+ }
+ const sync=()=>{syncUI();refreshOverlay()};
+ function setPanel(o){
+  if(!pn)return;pn.hidden=!o;setA(tg,'aria-expanded',o);
+  if(o)for(const [p,b] of [['angles','angleToggle'],['lenses','focal'],['pinsPanel','pinToggle']]){
+   const n=el(p);if(n&&!n.hidden){n.hidden=true;setA(el(b),'aria-expanded',false)}
+  }
+ }
+ function prep(m,p,g){
+  if(!m)return null;if(p)m.parent=p;m.isPickable=m.receiveShadows=false;m.metadata={setlinkScale:true};
+  if(g)m.renderingGroupId=g;return m;
+ }
+ function makeMat(n,em,dif,a,unlit){
+  if(!B?.StandardMaterial)return null;
+  const mat=new B.StandardMaterial(n,scene),C=B.Color3;
+  if(C){mat.emissiveColor=new C(...em);mat.diffuseColor=new C(...(dif||em));mat.specularColor=new C(0,0,0)}
+  mat.disableLighting=unlit;mat.alpha=a;mat.backFaceCulling=true;if(a<1)mat.needDepthPrePass=true;
+  mats.push(mat);return mat;
+ }
+ function drop3D(){
+  for(const m of [...bm,...rm])m.dispose?.();for(const m of mats)m.dispose?.(false,false);
+  bm.length=rm.length=mats.length=0;rNode?.dispose?.();root?.dispose?.();rNode=root=anc=null;built=dirty=false;
+ }
+ function build(){
+  if(built||!bd||!B?.MeshBuilder||!B?.Vector3)return;
+  const MB=B.MeshBuilder,C=B.Color3,T=B.TransformNode,V=(x,y,z)=>new B.Vector3(x,y,z),P='SetLink scale/';
+  const {min:{x:x0,y:y0,z:z0},max:{x:x1,y:y1,z:z1},center,span}=bd;
+  scene?.setRenderingAutoClearDepthStencil?.(1,false,false,false);
+  root=T?new T(P+'root',scene):null;rNode=T?new T(P+'ref',scene):null;
+  if(rNode&&root)rNode.parent=root;
+  const c=[0,1,2,3,4,5,6,7].map(i=>V(i&1?x1:x0,i&4?y1:y0,i&2?z1:z0)),t=Math.min(span*.025,.08);
+  const addL=(n,lines,col,a)=>{
+   const m=MB.CreateLineSystem?.(P+n,{lines},scene);if(!m)return;
+   if(C)m.color=new C(...col);m.alpha=a;bm.push(prep(m,root,1));
+  };
+  addL('box','01 13 67 45 46 57 04 15 37'.split(' ').map(e=>[c[e[0]],c[e[1]]]),[.557,.643,.71],.38);
+  addL('axes',[[c[2],c[3]],[c[2],c[6]],[c[0],c[2]],[c[2],V(x0,y0,z1+t)],[c[3],V(x1,y0,z1+t)],[c[2],V(x0-t,y0,z1)],[c[6],V(x0-t,y1,z1)],[c[0],V(x0-t,y0,z0)]],[.604,.898,.784],.92);
+  const spec=rs||chooseScaleReference(span),gap=Math.max(span*.08,spec.kind==='human'?.32:spec.length*.25);
+  let refA;
+  if(spec.kind==='bar'){
+   const L=spec.length,seg=L/5,bh=L*.045,bd2=L*.1,rx=x1+gap,rz=center[2];
+   const lm=makeMat(P+'barL',[.82,.92,.88],0,1,true),dm=makeMat(P+'barD',[.13,.16,.2],0,1,true);
+   for(let i=0;i<5;i++){
+    const b=MB.CreateBox?.(P+'bar'+i,{width:seg,height:bh,depth:bd2},scene);if(!b)continue;
+    b.position.set(rx+(i+.5)*seg,y0+bh*.5,rz);b.material=i%2?dm:lm;rm.push(prep(b,rNode));
+   }
+   refA=[rx+L*.5,y0+bh+L*.08,rz];
+  }else{
+   const H=spec.height,hx=x1+gap+.24,hz=center[2],hd=.21,fm=makeMat(P+'human',[.38,.58,.54],[.42,.52,.56],.42,false);
+   const add=(m,px,py,sx=1,sy=1,sz=1,rz=0)=>{
+    if(!m)return;m.position.set(hx+px,y0+py,hz);m.scaling?.set(sx,sy,sz);
+    if(rz&&m.rotation)m.rotation.z=rz;m.material=fm;rm.push(prep(m,rNode));
+   };
+   const cyl=(n,h,dt,db,ts)=>MB.CreateCylinder?.(P+n,{height:h,diameterTop:dt,diameterBottom:db,tessellation:ts},scene);
+   add(MB.CreateSphere?.(P+'head',{diameter:hd,segments:14},scene),0,H-hd*.5,.86,1,.92);
+   add(cyl('neck',.08,.095,.105,10),0,1.49);add(cyl('torso',.62,.4,.28,16),0,1.15,1,1,.52);
+   for(const s of [-1,1]){
+    add(cyl('leg'+(s<0?'L':'R'),.86,.145,.095,12),s*.095,.43);
+    add(cyl('arm'+(s<0?'L':'R'),.58,.085,.06,10),s*.23,1.13,1,1,1,s*-.06);
+   }
+   refA=[hx,y0+H+.1,hz];
+  }
+  anc=[[(x0+x1)*.5,y0,z1],[x0,(y0+y1)*.5,z1],[x0,y0,(z0+z1)*.5],refA];built=true;dirty=false;
+ }
+ const vis=()=>{
+  for(const m of bm){m.setEnabled?.(en);m.isVisible=en}
+  for(const m of rm){m.setEnabled?.(en&&sRef);m.isVisible=en&&sRef}
+ };
+ function refreshOverlay(){
+  if(dead||!ly)return;
+  if(!en||!bd||!anc){for(const d of pills)d.hidden=true;return}
+  if(!pills.length&&typeof document!=='undefined'&&document?.createElement){
+   for(const k of ['W','H','D','Ref']){const d=document.createElement('div');d.className='scalePill scale'+k;d.hidden=true;ly.append(d);pills.push(d)}
+  }
+  if(!pills.length||!B?.Vector3?.Project||!B?.Matrix?.Identity||!scene?.getTransformMatrix)return;
+  const w=canvas?.clientWidth||canvas?.width||1,h=canvas?.clientHeight||canvas?.height||1;
+  const vp=B.Viewport?new B.Viewport(0,0,w,h):{x:0,y:0,width:w,height:h},tm=scene.getTransformMatrix(),id=B.Matrix.Identity();
+  const spec=rs||chooseScaleReference(bd.span),lbl=['W '+fd(bd.size[0]),'H '+fd(bd.size[1]),'D '+fd(bd.size[2]),(spec.kind==='human'?'Scale ':'Bar ')+rLbl(spec)];
+  for(let i=0;i<pills.length;i++){
+   const d=pills[i];if(i===3&&!sRef){d.hidden=true;continue}
+   const a=anc[i],p=B.Vector3.Project(new B.Vector3(a[0],a[1],a[2]),id,tm,vp);
+   if(!p||!Number.isFinite(p.x+p.y+p.z)||p.z<0||p.z>1||p.x<-80||p.x>w+80||p.y<-40||p.y>h+40){d.hidden=true;continue}
+   d.hidden=false;if(d.textContent!==lbl[i])d.textContent=lbl[i];
+   d.style.transform='translate3d('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px,0)';
+  }
+ }
+ function setEnabled(on){
+  if(dead)return false;const nxt=Boolean(on),chg=nxt!==en;en=nxt;
+  if(en){if(dirty)drop3D();build();if(!obs&&scene?.onAfterRenderObservable?.add)obs=scene.onAfterRenderObservable.add(refreshOverlay)}
+  if(built)vis();sync();if(chg)wake();return en;
+ }
+ function setReference(on){
+  if(dead)return false;const nxt=Boolean(on),chg=nxt!==sRef;sRef=nxt;
+  if(built)vis();sync();if(chg&&en)wake();return sRef;
+ }
+ function setUnit(nextU){
+  if(dead)return u;const nxt=nextU==='imperial'?'imperial':'metric',chg=nxt!==u;u=nxt;
+  sync();if(chg&&en)wake();return u;
+ }
+ function updateBounds(next){
+  if(dead)return bd;
+  if(next)src=next;bd=measureBounds(src);rs=bd?chooseScaleReference(bd.span):null;
+  if(en){drop3D();build();if(built)vis();wake()}else if(built)dirty=true;
+  sync();return bd;
+ }
+ const close=()=>setPanel(false);
+ function dispose(){
+  if(dead)return;dead=true;en=false;
+  if(obs){scene?.onAfterRenderObservable?.remove?.(obs);obs=null}
+  drop3D();pills.length=0;ly?.replaceChildren?.();close();wake();
+ }
+ if(tg){tg.hidden=false;tg.onclick=()=>{if(!pn){setEnabled(!en);return}const o=pn.hidden;setPanel(o);if(o&&!en)setEnabled(true);else wake()}}
+ if(cl)cl.onclick=close;
+ if(sh)sh.onclick=()=>setEnabled(!en);
+ if(rf)rf.onclick=()=>setReference(!sRef);
+ if(un)un.onclick=()=>setUnit(u==='metric'?'imperial':'metric');
+ syncUI();if(opt.enabled)setEnabled(true);
+ return {updateBounds,setEnabled,isEnabled:()=>en,setUnit,getUnit:()=>u,setReference,close,refreshOverlay,getSummary,dispose};
 }
 
 /* Session-only edits. Original assignments define groups, even after isolation. */
@@ -3254,7 +3378,13 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  }
  $('artist').onclick=()=>drawer($('drawer').hidden);
  $('close').onclick=()=>drawer(false);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden){if(sampling)sampleMode(false);else drawer(false)}});
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.defaultPrevented||$('drawer').hidden||$('imageDialog')?.open||
+     e.target?.matches?.('input,select,textarea,[contenteditable]'))return;
+  if(sampling){sampleMode(false);e.preventDefault();return}
+  if(document.body.classList.contains('pinning')||document.querySelector('.cameraPanel:not([hidden])'))return;
+  drawer(false);e.preventDefault();
+ });
  for(const button of document.querySelectorAll('button:not([title])')){
   button.title=button.getAttribute('aria-label')||button.textContent.trim();
  }
@@ -3329,7 +3459,7 @@ async function openScene(){
  const light=new B.DirectionalLight('Soft key',new B.Vector3(-1,-2,-1),scene);
  light.intensity=1.25;
  function exposure(){const v=Number($('ev').value);img.exposure=1.1*2**v;$('value').textContent=v.toFixed(1)+' EV';wakeRender()}
- let artistState,clearPoint,explodeState,walk,pins,syncNavMode=()=>{};
+ let artistState,clearPoint,explodeState,walk,pins,scaleOverlay,syncNavMode=()=>{};
  function pose(name){
   if(walk?.getMode?.()==='set'){walk.setMode('prop');syncNavMode()}
   artistState?.resetInspection();
@@ -3348,7 +3478,7 @@ async function openScene(){
  buttons.forEach(b=>b.onclick=()=>pose(b.dataset.view));
  canvas.onpointerdown=()=>{select('');wakeRender()};canvas.onwheel=()=>{select('');wakeRender()};
  $('reset').onclick=()=>{camera.fov=.58;pose('CORNER')};
- window.addEventListener('resize',()=>{engine.resize();const b=buttons.find(b=>b.ariaPressed==='true');if(b&&walk?.getMode?.()!=='set')pose(b.dataset.view);pins?.refreshOverlay?.();wakeRender()});
+ window.addEventListener('resize',()=>{engine.resize();const b=buttons.find(b=>b.ariaPressed==='true');if(b&&walk?.getMode?.()!=='set')pose(b.dataset.view);pins?.refreshOverlay?.();scaleOverlay?.refreshOverlay?.();wakeRender()});
  $('reset').click();
  const scale=demo?1:span;
  const shadows=propShadows(B,scene,light,meshes,center,scale);
@@ -3365,7 +3495,8 @@ async function openScene(){
  syncNavMode=()=>{
   const walking=walk.getMode()==='set';
   $('navMode').setAttribute('aria-pressed',walking);
-  $('navMode').textContent=walking?'Orbit':'Walk';
+  $('navMode').textContent='Walk';
+  $('navMode').title=walking?'Walk mode active (click to return to Orbit)':'Switch to eye-height Set Walkthrough (WASD + drag-look)';
   $('hint').textContent=walking?walkHint:orbitHint;
  };
  $('navMode').hidden=false;
@@ -3383,6 +3514,7 @@ async function openScene(){
    }
   }
  });
+ scaleOverlay=createScaleOverlay(B,scene,camera,meshes,canvas);
  for(const cam of extractSceneCameras(B,{cameras:assetCameras},span,cfg)){
   const b=document.createElement('button');
   b.type='button';b.className='sceneCam';b.dataset.camera=cam.id;
@@ -3407,18 +3539,28 @@ async function openScene(){
   wakeRender();
  };
  function setCleanUI(on){
-  if(on&&!$('drawer').hidden)$('close').click();
-  if(on)pins?.close?.();
+  if(on){
+   if(!$('drawer').hidden)$('close').click();
+   pins?.close?.();
+   scaleOverlay?.close?.();
+   for(const [pId,bId] of [['angles','angleToggle'],['lenses','focal']]){
+    const p=$(pId);if(p&&!p.hidden){p.hidden=true;$(bId)?.setAttribute('aria-expanded',false)}
+   }
+  }
   document.body.classList.toggle('clean-ui',on);
   wakeRender();
  }
  $('showUI').onclick=()=>setCleanUI(false);
  const angleKeys={'1':'CORNER','2':'FRONT','3':'PROFILE','4':'BACK'};
  document.addEventListener('keydown',event=>{
-  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||
+  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||$('imageDialog')?.open||
      event.target.matches('input,select,textarea,[contenteditable]'))return;
   const key=event.key.toLowerCase();
-  if(key==='escape'&&document.body.classList.contains('clean-ui')){setCleanUI(false);return}
+  if(key==='escape'){
+   if(!$('scalePanel').hidden){scaleOverlay?.close?.();event.preventDefault();return}
+   if(document.body.classList.contains('clean-ui')){setCleanUI(false);event.preventDefault();return}
+   return;
+  }
   if(key==='f')$('centerView').click();
   else if(key==='r')$('reset').click();
   else if(key==='h')setCleanUI(!document.body.classList.contains('clean-ui'));
