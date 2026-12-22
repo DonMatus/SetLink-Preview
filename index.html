@@ -273,7 +273,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b10</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b11</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -490,9 +490,9 @@ function cameraPositions(B,center,general=false){
  // Prop 04 points down world -Z. Blender's named cameras are angled renders.
  const at=(x,y,z)=>center.add(new B.Vector3(x,y,z));
  if(general)return new Map([['FRONT',at(0,0,5)],['PROFILE',at(5,0,0)],
-                 ['BACK',at(0,0,-5)],['CORNER',at(3,.65,-3)]]);
+                 ['BACK',at(0,0,-5)],['CORNER',at(3.25,1.05,-2.8)]]);
  return new Map([['FRONT',at(0,0,-5)],['PROFILE',at(5,0,0)],
-                 ['BACK',at(0,0,5)],['CORNER',at(3,.65,-3)]]);
+                 ['BACK',at(0,0,5)],['CORNER',at(3.25,1.05,-2.8)]]);
 }
 function previewGlass(meshes){
  // Prop 04 has a rectangular pane on only one side of the magazine.
@@ -3051,7 +3051,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  img.colorCurves=curves;
  const rig=studioRig(B,scene,key,fill,meshes,center,demo,scale);
  if(!demo)$('rig').querySelector('[data-rig="Scene"]').remove();
- const original = {world:"studio", shadows:true, env:1, angle:0, rig:'Original',style:'Soft',...rig.profiles.Original,occlusion:scene.getEngine().getCaps().textureFloatRender&&!bakedContacts(model)?1.63:0,warmth:0,sharpness:0,vignette:0,grain:0,contrast:1, saturation:0, bg:'#23292f', ev:.9, floor:studioFloor?.getPreset?.()||'none'};
+ const original = {world:"studio", shadows:true, env:1, angle:0, rig:'Original',style:'Soft',...rig.profiles.Original,occlusion:scene.getEngine().getCaps().textureFloatRender&&!bakedContacts(model)?1.55:0,warmth:0,sharpness:.06,vignette:.58,grain:0,contrast:1, saturation:0, bg:'#23292f', ev:.9, floor:studioFloor?.getPreset?.()||'none'};
  let settings={...original}, selected=null, comparing=false;
  const controls={};
  function slider(where,id,name,min,max,step,update) {
@@ -3659,7 +3659,23 @@ async function openScene(){
   camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=0;
   camera.inertialPanningX=camera.inertialPanningY=0;
   camera.setTarget(center.clone());camera.setPosition(pos);
-  camera.radius=fitDistance(B,meshes,center,pos,camera.fov,engine.getAspectRatio(camera));
+  camera.radius=fitDistance(B,meshes,center,pos,camera.fov,engine.getAspectRatio(camera))*(name==='CORNER'?.9:1);
+  if(name==='CORNER'){
+   camera.getViewMatrix(true);
+   const vp=camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight());
+   const xf=scene.getTransformMatrix();
+   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+   for(const m of meshes)for(const pt of m.getBoundingInfo().boundingBox.vectorsWorld){
+    const p=B.Vector3.Project(pt,B.Matrix.IdentityReadOnly,xf,vp);
+    if(p.x<x0)x0=p.x;if(p.x>x1)x1=p.x;if(p.y<y0)y0=p.y;if(p.y>y1)y1=p.y;
+   }
+   if(x1>x0&&y1>y0&&vp.height>0){
+    const dx=((x0+x1)*.5-vp.width*.5)/vp.height,dy=((y0+y1)*.5-vp.height*.52)/vp.height;
+    const spanY=2*camera.radius*Math.tan(camera.fov*.5);
+    camera.targetScreenOffset.set(-dx*spanY,dy*spanY);
+    camera.getViewMatrix(true);
+   }
+  }
   select(name);
   wakeRender();
  }

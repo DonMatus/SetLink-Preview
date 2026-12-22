@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b10",
+  "version": "0.22.3-milestone-b11",
   "source_branch": "main",
-  "source_commit": "a7eb5b0",
+  "source_commit": "7d235d7",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 Actor Height Presets & Ghosted CC0 Human Hand Scale Reference",
-  "summary": "Built from unified SetLink main (a7eb5b0). Adds one-click Actor Height presets (5' 4\" / 1.63 m, 5' 8\" / 1.73 m, 6' 0\" / 1.83 m) for the ghosted CC0 human plus a ghosted CC0 Human Hand (19 cm / 7.5\", hand_cc0.glb, 342 KB geometry-only) reference for handheld props. Preserves f430477 Prop 04 AO (1.63/max 3) & Bloom (3.0/max 5) defaults and cabin/.",
-  "review": "Open the Ruler panel to toggle 5' 4\" / 5' 8\" / 6' 0\" on the CC0 human or switch Reference to Hand (19 cm / 7.5\") to judge handheld grip scale beside Prop 04."
+  "title": "Prop 04 \u00b7 Centered Hero Framing & Approved Post Defaults",
+  "summary": "Sets Sean's approved Prop 04 opening defaults: centered hero 3/4 framing (at(3.25,1.05,-2.8), 0.9x fit, exact viewport centering), Ambient occlusion 1.55 (max 3), Sharpness 0.06, Vignette 0.58, Bloom 3.00 (max 5), and High Fine edges AA on desktop. Preserves actor height presets, ghosted CC0 human & hand, 2K ambientCG floors, and cabin/.",
+  "review": "Load the page or press R to verify Prop 04 opens dead-center at Sean's hero 3/4 angle with AO 1.55, Sharpness 0.06, Vignette 0.58, and Bloom 3.00."
 }
