@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b8",
+  "version": "0.22.3-milestone-b9",
   "source_branch": "feat/viewer-milestone-b",
-  "source_commit": "b0b0399",
+  "source_commit": "19c07df",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 Scale Silhouette Offset, Clamped Pills & Pin Bubble Polish",
-  "summary": "Offsets 1.73m scale silhouette cleanly beside the asset with subtler 0.28 opacity, clamps scale pills inside the viewport, widens floating pinBubble, and guards Escape repeat.",
-  "review": "Check Ruler overlay silhouette spacing + Scale 1.73 m pill visibility and full floating pin note bubble."
+  "title": "Prop 04 \u00b7 CC0 Ghosted Human Scale Figure & Director Scale Calibration",
+  "summary": "Replaces procedural mannequin with a sleek CC0 anatomical standing human (human_cc0.glb, 357 KB geometry-only) rendered with a translucent Fresnel ghosting shader, plus Reference picker (Auto/Human/30 cm/10 cm/None) and Director real-world scale calibration (longest-side input + logarithmic scale slider + localStorage persistence). Preserves f430477 Prop 04 AO/Bloom defaults and cabin/.",
+  "review": "Open the Ruler panel to inspect the Fresnel-ghosted anatomical human figure, switch references, and dial Prop 04's real-world size via Longest (cm/in) or the Scale slider."
 }

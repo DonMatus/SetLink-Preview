@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src blob:">
-<title>SetLink · Prop 04 · Scale, Pins & Studio Polish</title>
+<title>SetLink · Prop 04 · Ghosted Human Scale & Director Calibration</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#e8ebed;background:radial-gradient(ellipse at 50% 42%,#41484e,#1c2025 70%,#131619);font:14px system-ui;overflow:hidden}
@@ -77,11 +77,19 @@ body.clean-ui header,body.clean-ui footer,body.clean-ui .rail,body.clean-ui .cam
 #pinToggle,#scaleToggle{position:relative;color:#a4e6cd}
 #pinCount{position:absolute;top:2px;right:2px;min-width:15px;height:15px;padding:0 4px;border-radius:9px;background:#b4ecd7;color:#10231e;font:700 10px/15px ui-monospace,monospace;text-align:center}
 #pinsPanel{width:min(360px,94vw);display:flex;flex-direction:column;gap:8px;max-height:72dvh}
-#scalePanel{width:min(310px,92vw);display:flex;flex-direction:column;gap:8px}
+#scalePanel{width:min(324px,92vw);display:flex;flex-direction:column;gap:8px}
 #pinClose,#scaleClose{font-size:20px;padding:2px 9px}
 .pinBar,.pinFoot,.scaleBar{display:flex;gap:5px;flex-wrap:wrap}
 .pinBar button,.pinFoot button,.scaleBar button{flex:1;justify-content:center;font-size:12px;padding:7px 8px;white-space:nowrap}
-.pinBar button:disabled,.pinFoot button:disabled{opacity:.4}
+.pinBar button:disabled,.pinFoot button:disabled,#scaleReset:disabled{opacity:.4}
+.scaleRow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.scaleRow label{padding:0;gap:5px;white-space:nowrap;font-size:12px;color:#c3cdd2}
+#scaleRefType,#scaleTarget{background:#232a30;color:#eaf1f4;border:1px solid #ffffff24;border-radius:7px;padding:5px 8px;font:12px system-ui,sans-serif}
+#scaleRefType{flex:1;min-width:0}
+#scaleTarget{width:92px;text-align:right;font-family:ui-monospace,Consolas,monospace}
+#scaleSlider{flex:1;min-width:72px;width:auto}
+#scaleMult{color:#b4ecd7;min-width:40px;font:11px ui-monospace,monospace}
+#scaleReset{padding:5px 8px;font-size:11px;flex:0 0 auto}
 #pinHint,.pinEmpty,#scaleSummary{margin:0;color:#aebac3;font-size:12px;line-height:1.45}
 #pinHint,#scaleSummary{color:#b4ecd7}
 #scaleSummary{font:12px/1.4 ui-monospace,Consolas,monospace}
@@ -264,7 +272,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b8</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b9</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -306,7 +314,10 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <div hidden class="cameraPanel" id="scalePanel" role="region" aria-label="Scale and dimensions">
  <div class="shotRow"><strong>Scale &amp; dimensions</strong><button id="scaleClose" type="button" aria-label="Close scale panel">×</button></div>
  <p id="scaleSummary"></p>
- <div class="scaleBar"><button id="scaleShow" type="button" aria-pressed="false">Dimensions</button><button id="scaleRef" type="button" aria-pressed="true">Reference</button><button id="scaleUnits" type="button" aria-pressed="false">Metric</button></div>
+ <div class="scaleBar"><button id="scaleShow" type="button" aria-pressed="false">Dimensions</button><button id="scaleUnits" type="button" aria-pressed="false">Metric</button></div>
+ <div class="scaleRow"><label for="scaleRefType">Reference</label><select id="scaleRefType" aria-label="Scale reference object"><option value="auto">Auto</option><option value="human">Human (5' 8")</option><option value="bar30">Studio bar (30 cm)</option><option value="bar10">Tabletop bar (10 cm)</option><option value="none">None</option></select></div>
+ <div class="scaleRow"><label for="scaleTarget">Longest (<span id="scaleUnitLabel">cm</span>)</label><input id="scaleTarget" type="number" step="any" min="0.1" aria-label="Set real-world longest dimension"></div>
+ <div class="scaleRow"><label for="scaleSlider">Scale <output id="scaleMult">1.00×</output></label><input id="scaleSlider" type="range" min="-200" max="100" step="1" value="0" aria-label="Director scale calibration"><button id="scaleReset" type="button" disabled>1×</button></div>
 </div>
 <dialog id="imageDialog" aria-labelledby="imageTitle">
  <div class="shotRow"><strong id="imageTitle">Save image</strong><button id="closeImage" aria-label="Close image">×</button></div>
@@ -451,7 +462,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <script src="babylonjs.loaders.min.js"></script>
 <script>
 const demo=false;
-const viewerConfig={"schema":1,"mode":"prop","default_floor":"shadow","eye_height":1.73,"materials_editing":true,"review":{"kind":"PROP","material_edits":true},"floor_textures":{"worn_metal":{"albedo":"floors/metal046b_color_2k.jpg","metallicRoughness":"floors/metal046b_orm_2k.jpg","normal":"floors/metal046b_normal_2k.jpg","tile":2.2,"bumpLevel":0.45,"color":[0.92,0.94,0.98],"envIntensity":1.15},"studio_concrete":{"albedo":"floors/concrete036_color_2k.jpg","metallicRoughness":"floors/concrete036_orm_2k.jpg","normal":"floors/concrete036_normal_2k.jpg","tile":2.4,"bumpLevel":0.35,"color":[0.42,0.44,0.48],"envIntensity":0.95},"matte_white":{"albedo":"floors/concrete046_color_2k.jpg","metallicRoughness":"floors/concrete046_orm_2k.jpg","normal":"floors/concrete046_normal_2k.jpg","tile":2.5,"bumpLevel":0.14,"color":[0.98,0.98,0.97],"envIntensity":0.85}},"cameras":[]};
+const viewerConfig={"schema":1,"mode":"prop","default_floor":"shadow","eye_height":1.73,"materials_editing":true,"review":{"kind":"PROP","material_edits":true},"scale_human":"scale/human_cc0.glb","floor_textures":{"worn_metal":{"albedo":"floors/metal046b_color_2k.jpg","metallicRoughness":"floors/metal046b_orm_2k.jpg","normal":"floors/metal046b_normal_2k.jpg","tile":2.2,"bumpLevel":0.45,"color":[0.92,0.94,0.98],"envIntensity":1.15},"studio_concrete":{"albedo":"floors/concrete036_color_2k.jpg","metallicRoughness":"floors/concrete036_orm_2k.jpg","normal":"floors/concrete036_normal_2k.jpg","tile":2.4,"bumpLevel":0.35,"color":[0.42,0.44,0.48],"envIntensity":0.95},"matte_white":{"albedo":"floors/concrete046_color_2k.jpg","metallicRoughness":"floors/concrete046_orm_2k.jpg","normal":"floors/concrete046_normal_2k.jpg","tile":2.5,"bumpLevel":0.14,"color":[0.98,0.98,0.97],"envIntensity":0.85}},"cameras":[]};
 const $=id=>document.getElementById(id), canvas=$('viewport'), buttons=[...document.querySelectorAll('[data-view]')];
 const bytes=str=>Uint8Array.fromBase64 ? Uint8Array.fromBase64(str) : Uint8Array.from(atob(str), c=>c.charCodeAt(0));
 function select(view){buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));$('angles')?.querySelectorAll('.sceneCam').forEach(b=>b.setAttribute('aria-pressed','false'))}
@@ -2327,6 +2338,8 @@ function createCalloutPins(B,scene,camera,meshes,canvas,model,options={}){
 }
 
 // SL-R003: Opt-in scale reference & dimensions overlay (zero GPU allocation until enabled).
+// Supports director real-world scale calibration, selectable references (CC0 ghosted human
+// or 10/30 cm studio bars), metric/imperial units, and per-model localStorage persistence.
 function formatDimension(m,unit='metric'){
  if(!Number.isFinite(m))return '—';
  const v=Math.abs(m);
@@ -2358,24 +2371,69 @@ function chooseScaleReference(span){
  if(span<2.2)return {kind:'bar',length:.3,metricLabel:'30 cm',imperialLabel:'11.8"'};
  return {kind:'human',height:1.73,metricLabel:'1.73 m',imperialLabel:'5\' 8"'};
 }
+function resolveScaleReference(span,mode='auto'){
+ if(mode==='none')return null;
+ if(mode==='human')return {kind:'human',height:1.73,metricLabel:'1.73 m',imperialLabel:'5\' 8"'};
+ if(mode==='bar30')return {kind:'bar',length:.3,metricLabel:'30 cm',imperialLabel:'11.8"'};
+ if(mode==='bar10')return {kind:'bar',length:.1,metricLabel:'10 cm',imperialLabel:'3.9"'};
+ return chooseScaleReference(span);
+}
+function scaleModelKey(model){
+ const bytes=model instanceof Uint8Array?model:new Uint8Array(0);
+ if(!bytes.length)return '';
+ let hash=2166136261>>>0;
+ const step=Math.max(1,Math.floor(bytes.length/4096));
+ for(let i=0;i<bytes.length;i+=step){hash^=bytes[i];hash=Math.imul(hash,16777619)>>>0}
+ return 'setlink.scale.v1.'+bytes.length+'.'+hash.toString(16).padStart(8,'0');
+}
 function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
  const el=id=>(typeof $==='function'?$(id):(typeof document!=='undefined'?document?.getElementById?.(id):null))||null;
  const setA=(n,k,v)=>n?.setAttribute?.(k,String(v)),wake=ms=>scene?._setlinkWake?.(ms);
  const bSet=(b,p,t)=>{if(b){setA(b,'aria-pressed',p);b.textContent=t}};
- let src=meshes||[],bd=measureBounds(src),rs=bd?chooseScaleReference(bd.span):null;
- let en=false,sRef=opt.reference!==false,u=opt.unit==='imperial'?'imperial':'metric';
- let built=false,dirty=false,dead=false,obs=null,root=null,rNode=null,anc=null;
- const bm=[],rm=[],mats=[],pills=[];
+ const clampScale=v=>Number.isFinite(v)&&v>0?Math.min(10,Math.max(.01,v)):1;
+ const cleanMode=m=>['auto','human','bar30','bar10','none'].includes(m)?m:'auto';
+ const storeKey=opt.model?scaleModelKey(opt.model):'';
+ let src=meshes||[],bd=measureBounds(src);
+ let sf=clampScale(opt.scaleFactor??1),refMode=cleanMode(opt.reference===false?'none':(opt.refMode||'auto'));
+ let en=false,sRef=refMode!=='none',u=opt.unit==='imperial'?'imperial':'metric';
+ let built=false,dirty=false,dead=false,obs=null,root=null,barNode=null,humNode=null,anc=null,refA=null;
+ let humLoading=false,humLoaded=false,ghostMat=null;
+ const bm=[],barMs=[],humMs=[],mats=[],pills=[];
  const [ly,pn,tg,cl,sh,rf,un,sm]=['Layer','Panel','Toggle','Close','Show','Ref','Units','Summary'].map(s=>el('scale'+s));
+ const [rfSel,tgtIn,uLbl,slIn,multEl,rstBtn]=['RefType','Target','UnitLabel','Slider','Mult','Reset'].map(s=>el('scale'+s));
  const fd=v=>formatDimension(v,u),rLbl=s=>u==='imperial'?s.imperialLabel:s.metricLabel;
- const getSummary=()=>bd?'W '+fd(bd.size[0])+' × H '+fd(bd.size[1])+' × D '+fd(bd.size[2]):'';
+ const rawMax=()=>bd?Math.max(bd.size[0],bd.size[1],bd.size[2]):0;
+ const activeSpec=()=>!sRef||!bd?null:resolveScaleReference(bd.span*sf,refMode);
+ const getSummary=()=>bd?'W '+fd(bd.size[0]*sf)+' × H '+fd(bd.size[1]*sf)+' × D '+fd(bd.size[2]*sf):'';
+ function loadStore(){
+  if(!storeKey||typeof localStorage==='undefined')return;
+  try{
+   const d=JSON.parse(localStorage.getItem(storeKey)||'null');
+   if(!d||typeof d!=='object')return;
+   if(Number.isFinite(d.scale))sf=clampScale(d.scale);
+   if(d.refMode){refMode=cleanMode(d.refMode);sRef=refMode!=='none'}
+  }catch{}
+ }
+ function saveStore(){
+  if(!storeKey||typeof localStorage==='undefined')return;
+  try{localStorage.setItem(storeKey,JSON.stringify({scale:+sf.toFixed(5),refMode}))}catch{}
+ }
  function syncUI(){
+  const spec=activeSpec();
   if(sm)sm.textContent=getSummary()||'No measurable bounds';
   bSet(sh,en,en?'Hide overlay':'Show overlay');
-  bSet(rf,sRef,(sRef?'Hide ':'Show ')+(rs?(rs.kind==='human'?'Human ':'Bar ')+rLbl(rs):'Reference'));
+  bSet(rf,sRef,(sRef?'Hide ':'Show ')+(spec?(spec.kind==='human'?'Human ':'Bar ')+rLbl(spec):'Reference'));
   bSet(un,u==='imperial',u==='imperial'?'Imperial (ft/in)':'Metric (m/cm)');
+  if(rfSel)rfSel.value=sRef?refMode:'none';
+  if(uLbl)uLbl.textContent=u==='imperial'?'in':'cm';
+  if(tgtIn&&bd){
+   const cur=rawMax()*sf*(u==='imperial'?39.37007874:100);
+   if(typeof document==='undefined'||document.activeElement!==tgtIn)tgtIn.value=cur<10?cur.toFixed(2):cur.toFixed(1);
+  }
+  if(slIn)slIn.value=String(Math.round(Math.log10(sf)*100));
+  if(multEl)multEl.textContent=(sf<.1?sf.toFixed(3):sf.toFixed(2))+'×';
+  if(rstBtn)rstBtn.disabled=Math.abs(sf-1)<1e-3;
  }
- const sync=()=>{syncUI();refreshOverlay()};
  function setPanel(o){
   if(!pn)return;pn.hidden=!o;setA(tg,'aria-expanded',o);
   if(o)for(const [p,b] of [['angles','angleToggle'],['lenses','focal'],['pinsPanel','pinToggle']]){
@@ -2393,17 +2451,93 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   mat.disableLighting=unlit;mat.alpha=a;mat.backFaceCulling=true;if(a<1)mat.needDepthPrePass=true;
   mats.push(mat);return mat;
  }
+ function makeGhostMat(n){
+  const mat=makeMat(n,[.26,.54,.48],[.34,.56,.54],.26,false);
+  if(!mat)return null;
+  const C=B.Color3,FP=B.FresnelParameters;
+  if(C)mat.specularColor=new C(.7,.94,.88);
+  mat.specularPower=32;
+  if(FP){
+   const ef=new FP();ef.bias=.08;ef.power=2.2;
+   if(C){ef.leftColor=new C(.58,.96,.84);ef.rightColor=new C(.06,.16,.15)}
+   mat.emissiveFresnelParameters=ef;
+   const of=new FP();of.bias=.16;of.power=1.8;
+   if(C){of.leftColor=C.White();of.rightColor=new C(.22,.22,.22)}
+   mat.opacityFresnelParameters=of;
+  }
+  return mat;
+ }
  function drop3D(){
-  for(const m of [...bm,...rm])m.dispose?.();for(const m of mats)m.dispose?.(false,false);
-  bm.length=rm.length=mats.length=0;rNode?.dispose?.();root?.dispose?.();rNode=root=anc=null;built=dirty=false;
+  for(const m of [...bm,...barMs,...humMs])m.dispose?.();
+  for(const m of mats)m.dispose?.(false,false);
+  bm.length=barMs.length=humMs.length=mats.length=0;
+  barNode?.dispose?.();humNode?.dispose?.();root?.dispose?.();
+  barNode=humNode=root=anc=refA=ghostMat=null;built=dirty=humLoading=humLoaded=false;
+ }
+ function buildFallbackHuman(P){
+  if(!B?.MeshBuilder||!humNode)return;
+  const MB=B.MeshBuilder,H=1.73,fm=ghostMat;
+  const add=(m,px,py,sx=1,sy=1,sz=1,rz=0)=>{
+   if(!m)return;m.position.set(px/H,py/H,0);m.scaling?.set(sx/H,sy/H,sz/H);
+   if(rz&&m.rotation)m.rotation.z=rz;m.material=fm;humMs.push(prep(m,humNode));
+  };
+  const cyl=(n,h,dt,db,ts)=>MB.CreateCylinder?.(P+n,{height:h,diameterTop:dt,diameterBottom:db,tessellation:ts},scene);
+  add(MB.CreateSphere?.(P+'head',{diameter:.21,segments:14},scene),0,H-.105,.86,1,.92);
+  add(cyl('neck',.08,.095,.105,10),0,1.49);add(cyl('torso',.62,.4,.28,16),0,1.15,1,1,.52);
+  for(const s of [-1,1]){
+   add(cyl('leg'+(s<0?'L':'R'),.86,.145,.095,12),s*.095,.43);
+   add(cyl('arm'+(s<0?'L':'R'),.58,.085,.06,10),s*.23,1.13,1,1,1,s*-.06);
+  }
+ }
+ async function loadHumanAsset(){
+  if(dead||!opt.humanUrl||humLoading||humLoaded||!B?.SceneLoader?.ImportMeshAsync||typeof fetch!=='function')return;
+  humLoading=true;
+  try{
+   const resp=await fetch(opt.humanUrl,{cache:'force-cache'});
+   if(!resp.ok||dead)return;
+   const data=new Uint8Array(await resp.arrayBuffer());
+   if(dead||!humNode)return;
+   const res=await B.SceneLoader.ImportMeshAsync('','',data,scene,null,'.glb');
+   if(dead||!humNode){for(const m of res.meshes||[])m.dispose?.();return}
+   const loaded=(res.meshes||[]).filter(m=>m.getTotalVertices?.()>0);
+   if(!loaded.length)return;
+   for(const old of humMs)old.dispose?.();
+   humMs.length=0;
+   for(const m of loaded){
+    m.material?.dispose?.(false,false);
+    m.material=ghostMat;
+    humMs.push(prep(m,humNode));
+   }
+   for(const m of res.meshes||[])if(!loaded.includes(m))m.dispose?.();
+   humLoaded=true;applyRefTransform();vis();wake(500);
+  }catch{}finally{humLoading=false}
+ }
+ function applyRefTransform(){
+  if(!bd||!built)return;
+  const {min:{x:x0,y:y0,z:z0},max:{x:x1,y:y1,z:z1},center,span}=bd;
+  const spec=activeSpec();
+  if(!spec){refA=null;anc=[[(x0+x1)*.5,y0,z1],[x0,(y0+y1)*.5,z1],[x0,y0,(z0+z1)*.5],null];return}
+  if(spec.kind==='bar'){
+   const L=spec.length/sf,gap=Math.max(span*.08,L*.2),rx=x1+gap,rz=center[2];
+   if(barNode){barNode.position?.set(rx,y0,rz);barNode.scaling?.set(L,L,L)}
+   refA=[rx+L*.5,y0+L*.12,rz];
+  }else{
+   const H=spec.height/sf,gap=Math.max(span*.08,H*.18);
+   const hx=x1+gap+H*.16,hz=z1+Math.min(Math.max(span*.12,H*.12),H*.5);
+   if(humNode){humNode.position?.set(hx,y0,hz);humNode.scaling?.set(H,H,H);if(humNode.rotation)humNode.rotation.y=-.45}
+   refA=[hx,y0+H*.92,hz];
+   if(en&&opt.humanUrl&&!humLoaded&&!humLoading)loadHumanAsset();
+  }
+  anc=[[(x0+x1)*.5,y0,z1],[x0,(y0+y1)*.5,z1],[x0,y0,(z0+z1)*.5],refA];
  }
  function build(){
   if(built||!bd||!B?.MeshBuilder||!B?.Vector3)return;
   const MB=B.MeshBuilder,C=B.Color3,T=B.TransformNode,V=(x,y,z)=>new B.Vector3(x,y,z),P='SetLink scale/';
-  const {min:{x:x0,y:y0,z:z0},max:{x:x1,y:y1,z:z1},center,span}=bd;
+  const {min:{x:x0,y:y0,z:z0},max:{x:x1,y:y1,z:z1},span}=bd;
   scene?.setRenderingAutoClearDepthStencil?.(1,false,false,false);
-  root=T?new T(P+'root',scene):null;rNode=T?new T(P+'ref',scene):null;
-  if(rNode&&root)rNode.parent=root;
+  root=T?new T(P+'root',scene):null;
+  barNode=T?new T(P+'bar',scene):null;humNode=T?new T(P+'human',scene):null;
+  if(barNode&&root)barNode.parent=root;if(humNode&&root)humNode.parent=root;
   const c=[0,1,2,3,4,5,6,7].map(i=>V(i&1?x1:x0,i&4?y1:y0,i&2?z1:z0)),t=Math.min(span*.025,.08);
   const addL=(n,lines,col,a)=>{
    const m=MB.CreateLineSystem?.(P+n,{lines},scene);if(!m)return;
@@ -2411,36 +2545,21 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   };
   addL('box','01 13 67 45 46 57 04 15 37'.split(' ').map(e=>[c[e[0]],c[e[1]]]),[.557,.643,.71],.38);
   addL('axes',[[c[2],c[3]],[c[2],c[6]],[c[0],c[2]],[c[2],V(x0,y0,z1+t)],[c[3],V(x1,y0,z1+t)],[c[2],V(x0-t,y0,z1)],[c[6],V(x0-t,y1,z1)],[c[0],V(x0-t,y0,z0)]],[.604,.898,.784],.92);
-  const spec=rs||chooseScaleReference(span),gap=Math.max(span*.08,spec.kind==='human'?.32:spec.length*.25);
-  let refA;
-  if(spec.kind==='bar'){
-   const L=spec.length,seg=L/5,bh=L*.045,bd2=L*.1,rx=x1+gap,rz=center[2];
-   const lm=makeMat(P+'barL',[.82,.92,.88],0,1,true),dm=makeMat(P+'barD',[.13,.16,.2],0,1,true);
-   for(let i=0;i<5;i++){
-    const b=MB.CreateBox?.(P+'bar'+i,{width:seg,height:bh,depth:bd2},scene);if(!b)continue;
-    b.position.set(rx+(i+.5)*seg,y0+bh*.5,rz);b.material=i%2?dm:lm;rm.push(prep(b,rNode));
-   }
-   refA=[rx+L*.5,y0+bh+L*.08,rz];
-  }else{
-   const H=spec.height,hx=x1+gap+.28,hz=z1+Math.min(span*.12,.45),hd=.21,fm=makeMat(P+'human',[.38,.58,.54],[.42,.52,.56],.28,false);
-   const add=(m,px,py,sx=1,sy=1,sz=1,rz=0)=>{
-    if(!m)return;m.position.set(hx+px,y0+py,hz);m.scaling?.set(sx,sy,sz);
-    if(rz&&m.rotation)m.rotation.z=rz;m.material=fm;rm.push(prep(m,rNode));
-   };
-   const cyl=(n,h,dt,db,ts)=>MB.CreateCylinder?.(P+n,{height:h,diameterTop:dt,diameterBottom:db,tessellation:ts},scene);
-   add(MB.CreateSphere?.(P+'head',{diameter:hd,segments:14},scene),0,H-hd*.5,.86,1,.92);
-   add(cyl('neck',.08,.095,.105,10),0,1.49);add(cyl('torso',.62,.4,.28,16),0,1.15,1,1,.52);
-   for(const s of [-1,1]){
-    add(cyl('leg'+(s<0?'L':'R'),.86,.145,.095,12),s*.095,.43);
-    add(cyl('arm'+(s<0?'L':'R'),.58,.085,.06,10),s*.23,1.13,1,1,1,s*-.06);
-   }
-   refA=[hx,y0+H*.92,hz];
+  const lm=makeMat(P+'barL',[.82,.92,.88],0,1,true),dm=makeMat(P+'barD',[.13,.16,.2],0,1,true);
+  for(let i=0;i<5;i++){
+   const b=MB.CreateBox?.(P+'bar'+i,{width:.2,height:.045,depth:.1},scene);if(!b)continue;
+   b.position.set((i+.5)*.2,.0225,0);b.material=i%2?dm:lm;barMs.push(prep(b,barNode));
   }
-  anc=[[(x0+x1)*.5,y0,z1],[x0,(y0+y1)*.5,z1],[x0,y0,(z0+z1)*.5],refA];built=true;dirty=false;
+  ghostMat=makeGhostMat(P+'ghost');
+  buildFallbackHuman(P);
+  built=true;dirty=false;
+  applyRefTransform();
  }
  const vis=()=>{
+  const spec=activeSpec(),showBar=en&&spec?.kind==='bar',showHum=en&&spec?.kind==='human';
   for(const m of bm){m.setEnabled?.(en);m.isVisible=en}
-  for(const m of rm){m.setEnabled?.(en&&sRef);m.isVisible=en&&sRef}
+  for(const m of barMs){m.setEnabled?.(showBar);m.isVisible=showBar}
+  for(const m of humMs){m.setEnabled?.(showHum);m.isVisible=showHum}
  };
  function refreshOverlay(){
   if(dead||!ly)return;
@@ -2451,24 +2570,44 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   if(!pills.length||!B?.Vector3?.Project||!B?.Matrix?.Identity||!scene?.getTransformMatrix)return;
   const w=canvas?.clientWidth||canvas?.width||1,h=canvas?.clientHeight||canvas?.height||1;
   const vp=B.Viewport?new B.Viewport(0,0,w,h):{x:0,y:0,width:w,height:h},tm=scene.getTransformMatrix(),id=B.Matrix.Identity();
-  const spec=rs||chooseScaleReference(bd.span),lbl=['W '+fd(bd.size[0]),'H '+fd(bd.size[1]),'D '+fd(bd.size[2]),(spec.kind==='human'?'Scale ':'Bar ')+rLbl(spec)];
+  const spec=activeSpec(),lbl=['W '+fd(bd.size[0]*sf),'H '+fd(bd.size[1]*sf),'D '+fd(bd.size[2]*sf),spec?(spec.kind==='human'?'Scale ':'Bar ')+rLbl(spec):''];
   for(let i=0;i<pills.length;i++){
-   const d=pills[i];if(i===3&&!sRef){d.hidden=true;continue}
-   const a=anc[i],p=B.Vector3.Project(new B.Vector3(a[0],a[1],a[2]),id,tm,vp);
+   const d=pills[i],a=anc[i];
+   if(i===3&&(!spec||!a)){d.hidden=true;continue}
+   if(!a){d.hidden=true;continue}
+   const p=B.Vector3.Project(new B.Vector3(a[0],a[1],a[2]),id,tm,vp);
    if(!p||!Number.isFinite(p.x+p.y+p.z)||p.z<0||p.z>1||p.x<-80||p.x>w+80||p.y<-40||p.y>h+40){d.hidden=true;continue}
    const px=w>120?Math.max(8,Math.min(w-96,p.x)):p.x,py=h>56?Math.max(16,Math.min(h-28,p.y)):p.y;
    d.hidden=false;if(d.textContent!==lbl[i])d.textContent=lbl[i];
    d.style.transform='translate3d('+px.toFixed(1)+'px,'+py.toFixed(1)+'px,0)';
   }
  }
+ const sync=()=>{syncUI();refreshOverlay()};
  function setEnabled(on){
   if(dead)return false;const nxt=Boolean(on),chg=nxt!==en;en=nxt;
-  if(en){if(dirty)drop3D();build();if(!obs&&scene?.onAfterRenderObservable?.add)obs=scene.onAfterRenderObservable.add(refreshOverlay)}
+  if(en){if(dirty)drop3D();build();applyRefTransform();if(!obs&&scene?.onAfterRenderObservable?.add)obs=scene.onAfterRenderObservable.add(refreshOverlay)}
   if(built)vis();sync();if(chg)wake();return en;
  }
  function setReference(on){
   if(dead)return false;const nxt=Boolean(on),chg=nxt!==sRef;sRef=nxt;
-  if(built)vis();sync();if(chg&&en)wake();return sRef;
+  if(sRef&&refMode==='none')refMode='auto';
+  if(built){applyRefTransform();vis()}
+  saveStore();sync();if(chg&&en)wake();return sRef;
+ }
+ function setRefMode(mode){
+  if(dead)return refMode;const nxt=cleanMode(mode);
+  refMode=nxt;sRef=nxt!=='none';
+  if(built){applyRefTransform();vis()}
+  saveStore();sync();if(en)wake();return refMode;
+ }
+ function setScaleFactor(factor){
+  if(dead)return sf;const nxt=clampScale(factor),chg=Math.abs(nxt-sf)>1e-6;sf=nxt;
+  if(built){applyRefTransform();vis()}
+  saveStore();sync();if(chg&&en)wake();return sf;
+ }
+ function setTargetLongest(meters){
+  const m=rawMax();if(!m||!Number.isFinite(meters)||meters<=0)return sf;
+  return setScaleFactor(meters/m);
  }
  function setUnit(nextU){
   if(dead)return u;const nxt=nextU==='imperial'?'imperial':'metric',chg=nxt!==u;u=nxt;
@@ -2476,7 +2615,7 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
  }
  function updateBounds(next){
   if(dead)return bd;
-  if(next)src=next;bd=measureBounds(src);rs=bd?chooseScaleReference(bd.span):null;
+  if(next)src=next;bd=measureBounds(src);
   if(en){drop3D();build();if(built)vis();wake()}else if(built)dirty=true;
   sync();return bd;
  }
@@ -2486,13 +2625,27 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   if(obs){scene?.onAfterRenderObservable?.remove?.(obs);obs=null}
   drop3D();pills.length=0;ly?.replaceChildren?.();close();wake();
  }
+ loadStore();
  if(tg){tg.hidden=false;tg.onclick=()=>{if(!pn){setEnabled(!en);return}const o=pn.hidden;setPanel(o);if(o&&!en)setEnabled(true);else wake()}}
  if(cl)cl.onclick=close;
  if(sh)sh.onclick=()=>setEnabled(!en);
  if(rf)rf.onclick=()=>setReference(!sRef);
+ if(rfSel)rfSel.onchange=()=>setRefMode(rfSel.value);
  if(un)un.onclick=()=>setUnit(u==='metric'?'imperial':'metric');
+ if(slIn)slIn.oninput=()=>setScaleFactor(10**(Number(slIn.value)/100));
+ if(tgtIn)tgtIn.onchange=()=>{
+  const v=Number(tgtIn.value);
+  if(Number.isFinite(v)&&v>0)setTargetLongest(u==='imperial'?v/39.37007874:v/100);
+  else syncUI();
+ };
+ if(rstBtn)rstBtn.onclick=()=>setScaleFactor(1);
  syncUI();if(opt.enabled)setEnabled(true);
- return {updateBounds,setEnabled,isEnabled:()=>en,setUnit,getUnit:()=>u,setReference,close,refreshOverlay,getSummary,dispose};
+ return {
+  updateBounds,setEnabled,isEnabled:()=>en,setUnit,getUnit:()=>u,
+  setReference,setRefMode,getRefMode:()=>refMode,
+  setScaleFactor,getScaleFactor:()=>sf,setTargetLongest,
+  close,refreshOverlay,getSummary,dispose,
+ };
 }
 
 /* Session-only edits. Original assignments define groups, even after isolation. */
@@ -3515,7 +3668,7 @@ async function openScene(){
    }
   }
  });
- scaleOverlay=createScaleOverlay(B,scene,camera,meshes,canvas);
+ scaleOverlay=createScaleOverlay(B,scene,camera,meshes,canvas,{model,humanUrl:cfg?.scale_human||null});
  for(const cam of extractSceneCameras(B,{cameras:assetCameras},span,cfg)){
   const b=document.createElement('button');
   b.type='button';b.className='sceneCam';b.dataset.camera=cam.id;
