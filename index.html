@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src blob:">
-<title>SetLink · Prop 04 · Live Review</title>
+<title>SetLink · Prop 04</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#e8ebed;background:radial-gradient(ellipse at 50% 42%,#41484e,#1c2025 70%,#131619);font:14px system-ui;overflow:hidden}
@@ -229,14 +229,17 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  footer{left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));justify-content:center;text-align:center}
  footer #hint{display:block;font-size:12px;color:#c7d1d9}
  footer #stats{display:none}
- header{top:max(8px,env(safe-area-inset-top));justify-content:center}
- .brand{display:none}
- nav{gap:1px;padding:3px;max-width:96vw;overflow-x:auto;scrollbar-width:none}
+ header{top:max(8px,env(safe-area-inset-top));flex-direction:column;align-items:stretch;gap:6px}
+ .brand{display:flex;align-self:flex-start;font-size:13px;gap:6px;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .brand svg{width:18px;flex-shrink:0}
+ .brand small{display:inline;font-size:11px;opacity:.75;overflow:hidden;text-overflow:ellipsis}
+ .editing .brand{display:none}
+ nav{align-self:center;gap:1px;padding:3px;max-width:96vw;overflow-x:auto;scrollbar-width:none}
  nav::-webkit-scrollbar{display:none}
  nav button{flex-shrink:0}
  nav button,#reset,#undo,#redo{padding:8px 5px;min-height:36px}
  nav #artist,nav #navMode{padding:8px}
- .cameraPanel{top:64px;padding:10px}
+ .cameraPanel{top:86px;padding:10px}
 }
 @media(max-width:540px){
  #explodeControls label span{display:none}
@@ -275,7 +278,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b14</small></div>
+<header data-version="0.22.3-milestone-b15"><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg><span id="brandTitle">SetLink</span> <small id="brandMeta"> / WEB · 0.22.3-milestone-b15</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -466,7 +469,16 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <script src="babylonjs.loaders.min.js"></script>
 <script>
 const demo=false;
-const viewerConfig={"schema":1,"mode":"prop","default_floor":"shadow","eye_height":1.73,"materials_editing":true,"review":{"kind":"PROP","material_edits":true},"scale_human":"scale/human_cc0.glb","floor_textures":{"worn_metal":{"albedo":"floors/metal046b_color_2k.jpg","metallicRoughness":"floors/metal046b_orm_2k.jpg","normal":"floors/metal046b_normal_2k.jpg","tile":2.2,"bumpLevel":0.45,"color":[0.92,0.94,0.98],"envIntensity":1.15},"studio_concrete":{"albedo":"floors/concrete036_color_2k.jpg","metallicRoughness":"floors/concrete036_orm_2k.jpg","normal":"floors/concrete036_normal_2k.jpg","tile":2.4,"bumpLevel":0.35,"color":[0.42,0.44,0.48],"envIntensity":0.95},"matte_white":{"albedo":"floors/concrete046_color_2k.jpg","metallicRoughness":"floors/concrete046_orm_2k.jpg","normal":"floors/concrete046_normal_2k.jpg","tile":2.5,"bumpLevel":0.14,"color":[0.98,0.98,0.97],"envIntensity":0.85}},"cameras":[],"scale_hand":"scale/hand_cc0.glb"};
+const viewerConfig={"schema":1,"mode":"prop","default_floor":"shadow","eye_height":1.73,"materials_editing":true,"review":{"kind":"PROP","material_edits":true},"scale_human":"scale/human_cc0.glb","floor_textures":{"worn_metal":{"albedo":"floors/metal046b_color_2k.jpg","metallicRoughness":"floors/metal046b_orm_2k.jpg","normal":"floors/metal046b_normal_2k.jpg","tile":2.2,"bumpLevel":0.45,"color":[0.92,0.94,0.98],"envIntensity":1.15},"studio_concrete":{"albedo":"floors/concrete036_color_2k.jpg","metallicRoughness":"floors/concrete036_orm_2k.jpg","normal":"floors/concrete036_normal_2k.jpg","tile":2.4,"bumpLevel":0.35,"color":[0.42,0.44,0.48],"envIntensity":0.95},"matte_white":{"albedo":"floors/concrete046_color_2k.jpg","metallicRoughness":"floors/concrete046_orm_2k.jpg","normal":"floors/concrete046_normal_2k.jpg","tile":2.5,"bumpLevel":0.14,"color":[0.98,0.98,0.97],"envIntensity":0.85}},"cameras":[],"scale_hand":"scale/hand_cc0.glb","title":"Prop 04","project":"SetLink"};
+(()=>{
+ const t=String(viewerConfig?.title||viewerConfig?.file||'').trim();
+ const p=String(viewerConfig?.project||'').trim();
+ if(!t&&!p)return;
+ const bt=document.getElementById('brandTitle'),bm=document.getElementById('brandMeta');
+ if(bt)bt.textContent=t||p;
+ if(bm)bm.textContent=t&&p?(' / '+p):' / SetLink';
+ document.title=(t?t+(p?' · '+p:''):p)+' · SetLink';
+})();
 const $=id=>document.getElementById(id), canvas=$('viewport'), buttons=[...document.querySelectorAll('[data-view]')];
 const bytes=str=>Uint8Array.fromBase64 ? Uint8Array.fromBase64(str) : Uint8Array.from(atob(str), c=>c.charCodeAt(0));
 function select(view){buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));$('angles')?.querySelectorAll('.sceneCam').forEach(b=>b.setAttribute('aria-pressed','false'))}

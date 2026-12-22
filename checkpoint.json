@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b14",
+  "version": "0.22.3-milestone-b15",
   "source_branch": "main",
-  "source_commit": "011db08",
+  "source_commit": "a5f99ce",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 Faster Mobile Touch Orbit, Exact Centering & High Mobile AA",
-  "summary": "Increases mobile touch orbit speed (~2x quicker: angularSensibilityX=480, Y=520 on pointer:coarse touchscreens while leaving desktop unchanged). Preserves exact 3-pass centering on desktop & mobile, mobile High Fine edges AA, mobile bottom hint ('Click and drag to rotate \u00b7 Pinch to zoom'), Sean's Post defaults (AO 1.55, Sharpness 0.06, Vignette 0.58, Bloom 3.0), and cabin/.",
-  "review": "Open on desktop or phone to verify Prop 04 is dead-center, mobile AA defaults to High \u00b7 Fine edges, and mobile shows 'Click and drag to rotate \u00b7 Pinch to zoom' at the bottom."
+  "title": "Prop 04 \u00b7 Top-Left Title & Project Slate + Mobile Touch & Centering Polish",
+  "summary": "Displays asset Title / Project ('Prop 04 / SetLink') in the top-left on both desktop and mobile (wired end-to-end from new Blender sidebar Project & Title export fields with automatic .blend filename fallback). Preserves ~2x quicker mobile touch orbit, exact 3-pass centering on desktop & mobile, mobile High Fine edges AA, mobile bottom hint, Sean's Post defaults (AO 1.55, Sharpness 0.06, Vignette 0.58, Bloom 3.0), and cabin/.",
+  "review": "Check top-left 'Prop 04 / SetLink' on both desktop and mobile, dead-center framing, faster mobile touch rotate, High Fine edges AA, and bottom hint."
 }
