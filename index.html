@@ -275,7 +275,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b12</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b13</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -3665,7 +3665,7 @@ async function openScene(){
   camera.radius=fitDistance(B,meshes,center,pos,camera.fov,aspect)*(name==='CORNER'?(aspect<1?.96:.9):1);
   if(name==='CORNER'){
    const vp=camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight());
-   for(let pass=0;pass<2;pass++){
+   for(let pass=0;pass<3;pass++){
     const xf=camera.getViewMatrix(true).multiply(camera.getProjectionMatrix(true));
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
     for(const m of meshes)for(const pt of m.getBoundingInfo().boundingBox.vectorsWorld){
@@ -3675,8 +3675,8 @@ async function openScene(){
     if(!(x1>x0&&y1>y0&&vp.height>0))break;
     const dx=((x0+x1)*.5-vp.width*.5)/vp.height,dy=((y0+y1)*.5-vp.height*.5)/vp.height;
     const spanY=2*camera.radius*Math.tan(camera.fov*.5);
-    camera.targetScreenOffset.x+=dx*spanY;
-    camera.targetScreenOffset.y-=dy*spanY;
+    camera.targetScreenOffset.x-=dx*spanY;
+    camera.targetScreenOffset.y+=dy*spanY;
    }
    camera.getViewMatrix(true);
   }
