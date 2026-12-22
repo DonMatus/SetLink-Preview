@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b11",
+  "version": "0.22.3-milestone-b12",
   "source_branch": "main",
-  "source_commit": "7d235d7",
+  "source_commit": "e0294d7",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 Centered Hero Framing & Approved Post Defaults",
-  "summary": "Sets Sean's approved Prop 04 opening defaults: centered hero 3/4 framing (at(3.25,1.05,-2.8), 0.9x fit, exact viewport centering), Ambient occlusion 1.55 (max 3), Sharpness 0.06, Vignette 0.58, Bloom 3.00 (max 5), and High Fine edges AA on desktop. Preserves actor height presets, ghosted CC0 human & hand, 2K ambientCG floors, and cabin/.",
-  "review": "Load the page or press R to verify Prop 04 opens dead-center at Sean's hero 3/4 angle with AO 1.55, Sharpness 0.06, Vignette 0.58, and Bloom 3.00."
+  "title": "Prop 04 \u00b7 Mobile High AA, Exact Centering & Mobile Bottom Hint",
+  "summary": "Defaults mobile anti-aliasing to High (Fine edges), fixes 2-pass viewport centering so Prop 04 lands dead-center on both desktop and portrait mobile phones, and displays 'Click and drag to rotate \u00b7 Pinch to zoom' centered at the bottom on mobile. Preserves Sean's approved Post defaults (AO 1.55/max 3, Sharpness 0.06, Vignette 0.58, Bloom 3.0/max 5) and cabin/.",
+  "review": "Open on desktop or phone to verify Prop 04 is dead-center, mobile AA defaults to High \u00b7 Fine edges, and mobile shows 'Click and drag to rotate \u00b7 Pinch to zoom' at the bottom."
 }

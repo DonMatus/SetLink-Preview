@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src blob:">
-<title>SetLink · Prop 04 · Actor Heights & Ghosted Hand Scale</title>
+<title>SetLink · Prop 04 · Live Review</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#e8ebed;background:radial-gradient(ellipse at 50% 42%,#41484e,#1c2025 70%,#131619);font:14px system-ui;overflow:hidden}
@@ -26,7 +26,7 @@ input{width:96px;accent-color:#a4e6cd}output{font:12px monospace;min-width:36px}
 #pivotBadge{position:fixed;top:88px;left:50%;transform:translateX(-50%);background:#18342f;color:#b4ecd7;border:1px solid #80dbb966;font-size:12px;gap:10px}
 #status{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#15191c;padding:18px 24px;border-radius:14px;max-width:88vw}
 #still{position:fixed;inset:12% 5%;width:90%;height:70%;object-fit:contain;pointer-events:none}
-@media(max-width:740px),(max-height:550px){header{top:8px}.brand small,footer span:first-child{display:none}button{padding:8px;font-size:12px}.rail{bottom:12px}input{width:68px}footer{bottom:8px;justify-content:center}.brand{font-size:15px}.brand svg{width:22px}label{padding:0 4px;gap:4px}.rail button svg{display:none}}
+@media(max-width:740px),(max-height:550px){header{top:8px}.brand small{display:none}button{padding:8px;font-size:12px}.rail{bottom:12px}input{width:68px}footer{bottom:8px;justify-content:center}.brand{font-size:15px}.brand svg{width:22px}label{padding:0 4px;gap:4px}.rail button svg{display:none}}
 [hidden]{display:none!important}
 #focal{color:#a4e6cd}
 #reset{padding-right:5px}
@@ -204,7 +204,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  .editing .rail button,.rail button{padding:8px;font-size:12px}
 }
 @media(max-width:950px),(max-height:620px){
- footer{display:none}
+ #stats{display:none}
  #reviewStats{display:block}
 }
 @media(max-width:850px){
@@ -226,7 +226,9 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  #drawer .tabs button{padding-inline:2px}
 }
 @media(max-width:740px),(max-height:550px){
- footer{right:3%}
+ footer{left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));justify-content:center;text-align:center}
+ footer #hint{display:block;font-size:12px;color:#c7d1d9}
+ footer #stats{display:none}
  header{top:max(8px,env(safe-area-inset-top));justify-content:center}
  .brand{display:none}
  nav{gap:1px;padding:3px;max-width:96vw;overflow-x:auto;scrollbar-width:none}
@@ -273,7 +275,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b11</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b12</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -566,7 +568,7 @@ function renderScheduler(camera,isAnimating=()=>false,settleMs=450){
  return {wake,shouldRender,consumeResume,get idle(){return idle}};
 }
 // Finishing adjustments share one pass, bypassed at zero settings.
-function defaultAA(portable){return portable?'auto':'high'}
+function defaultAA(){return 'high'}
 
 // Convert the supersampled frame back to the displayed pixel footprint.
 function finishPixel(size,hardwareScale){return 1/(size*hardwareScale)}
@@ -3659,22 +3661,24 @@ async function openScene(){
   camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=0;
   camera.inertialPanningX=camera.inertialPanningY=0;
   camera.setTarget(center.clone());camera.setPosition(pos);
-  camera.radius=fitDistance(B,meshes,center,pos,camera.fov,engine.getAspectRatio(camera))*(name==='CORNER'?.9:1);
+  const aspect=engine.getAspectRatio(camera);
+  camera.radius=fitDistance(B,meshes,center,pos,camera.fov,aspect)*(name==='CORNER'?(aspect<1?.96:.9):1);
   if(name==='CORNER'){
-   camera.getViewMatrix(true);
    const vp=camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight());
-   const xf=scene.getTransformMatrix();
-   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-   for(const m of meshes)for(const pt of m.getBoundingInfo().boundingBox.vectorsWorld){
-    const p=B.Vector3.Project(pt,B.Matrix.IdentityReadOnly,xf,vp);
-    if(p.x<x0)x0=p.x;if(p.x>x1)x1=p.x;if(p.y<y0)y0=p.y;if(p.y>y1)y1=p.y;
-   }
-   if(x1>x0&&y1>y0&&vp.height>0){
-    const dx=((x0+x1)*.5-vp.width*.5)/vp.height,dy=((y0+y1)*.5-vp.height*.52)/vp.height;
+   for(let pass=0;pass<2;pass++){
+    const xf=camera.getViewMatrix(true).multiply(camera.getProjectionMatrix(true));
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const m of meshes)for(const pt of m.getBoundingInfo().boundingBox.vectorsWorld){
+     const p=B.Vector3.Project(pt,B.Matrix.IdentityReadOnly,xf,vp);
+     if(p.x<x0)x0=p.x;if(p.x>x1)x1=p.x;if(p.y<y0)y0=p.y;if(p.y>y1)y1=p.y;
+    }
+    if(!(x1>x0&&y1>y0&&vp.height>0))break;
+    const dx=((x0+x1)*.5-vp.width*.5)/vp.height,dy=((y0+y1)*.5-vp.height*.5)/vp.height;
     const spanY=2*camera.radius*Math.tan(camera.fov*.5);
-    camera.targetScreenOffset.set(-dx*spanY,dy*spanY);
-    camera.getViewMatrix(true);
+    camera.targetScreenOffset.x+=dx*spanY;
+    camera.targetScreenOffset.y-=dy*spanY;
    }
+   camera.getViewMatrix(true);
   }
   select(name);
   wakeRender();
@@ -3682,7 +3686,7 @@ async function openScene(){
  buttons.forEach(b=>b.onclick=()=>pose(b.dataset.view));
  canvas.onpointerdown=()=>{select('');wakeRender()};canvas.onwheel=()=>{select('');wakeRender()};
  $('reset').onclick=()=>{camera.fov=.58;pose('CORNER')};
- window.addEventListener('resize',()=>{engine.resize();const b=buttons.find(b=>b.ariaPressed==='true');if(b&&walk?.getMode?.()!=='set')pose(b.dataset.view);pins?.refreshOverlay?.();scaleOverlay?.refreshOverlay?.();wakeRender()});
+ window.addEventListener('resize',()=>{engine.resize();const b=buttons.find(b=>b.ariaPressed==='true');if(b&&walk?.getMode?.()!=='set')pose(b.dataset.view);syncNavMode();pins?.refreshOverlay?.();scaleOverlay?.refreshOverlay?.();wakeRender()});
  $('reset').click();
  const scale=demo?1:span;
  const shadows=propShadows(B,scene,light,meshes,center,scale);
@@ -3695,13 +3699,15 @@ async function openScene(){
  clearPoint=orbitPicking(scene,meshes,orbit);
  walk=createWalkthrough(B,scene,camera,canvas,{min,max,center,span},walkCfg);
  const orbitHint=$('hint').textContent;
+ const mobileHint='Click and drag to rotate · Pinch to zoom';
+ const getOrbitHint=()=>((portable||(typeof matchMedia==='function'&&matchMedia('(max-width: 740px)').matches))?mobileHint:orbitHint);
  const walkHint=cfg?.mode==='set'&&cfg?.controls_hint?cfg.controls_hint:'WASD / Arrows to walk · Drag to look · Q/E height · Shift sprint · R reset · H hide UI';
  syncNavMode=()=>{
   const walking=walk.getMode()==='set';
   $('navMode').setAttribute('aria-pressed',walking);
   $('navMode').textContent='Walk';
   $('navMode').title=walking?'Walk mode active (click to return to Orbit)':'Switch to eye-height Set Walkthrough (WASD + drag-look)';
-  $('hint').textContent=walking?walkHint:orbitHint;
+  $('hint').textContent=walking?walkHint:getOrbitHint();
  };
  $('navMode').hidden=false;
  $('navMode').onclick=()=>{walk.setMode(walk.getMode()==='set'?'prop':'set');syncNavMode();wakeRender()};
