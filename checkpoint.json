@@ -1,0 +1,9 @@
+{
+  "version": "0.22.3-pr3",
+  "source_branch": "feat/viewer-presentation-ux",
+  "source_commit": "0c348a1",
+  "date": "2026-12-21",
+  "title": "Prop 04 \u00b7 PR #3 Viewer Milestone A Preview",
+  "summary": "Presentation Mode (H / hide Undo+Redo until editing), mobile #reset fix, landscape phone drawer, laptop Shift+drag pan, 1-4/R/H shortcuts, and render-on-demand.",
+  "review": "Check Idle readout when still, Shift+drag pan, 1-4/R/H keys, mobile Reset icon, and landscape phone drawer."
+}

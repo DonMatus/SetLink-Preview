@@ -1,0 +1,2390 @@
+<!doctype html>
+<html lang="en"><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src blob:">
+<title>SetLink · Prop 04 · PR #3 Preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e8ebed;background:radial-gradient(ellipse at 50% 42%,#41484e,#1c2025 70%,#131619);font:14px system-ui;overflow:hidden}
+canvas{width:100vw;height:100dvh;display:block;outline:none;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,footer,nav,.rail,.brand{display:flex;align-items:center;gap:12px}
+header,footer{position:fixed;left:3%;right:3%;justify-content:space-between;pointer-events:none}
+header{top:24px}footer{bottom:22px;color:#b5bfc7;font-size:12px}
+.brand{font-size:19px;font-weight:640;letter-spacing:-.6px}
+svg{width:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+.brand svg{color:#9ae5c8;width:30px}
+small{font:12px ui-monospace,Consolas,monospace;color:#bec9cc;letter-spacing:.04em}
+nav,.rail{pointer-events:auto;background:#171b20ed;border:1px solid #ffffff21;border-radius:14px;padding:5px;gap:4px}
+button{background:none;border:none;color:#d6dcdf;font:inherit;padding:9px 14px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:7px}
+button:hover{background:#ffffff18}
+button[aria-pressed=true]{background:#b4ecd7;color:#10231e}
+.rail{position:fixed;bottom:62px;left:50%;transform:translateX(-50%);white-space:nowrap}
+label{display:flex;align-items:center;gap:10px;padding:0 12px;color:#c3cdd2;font-size:13px}
+input{width:96px;accent-color:#a4e6cd}output{font:12px monospace;min-width:36px}
+#stats{font:12px monospace;color:#a4e6cd}
+#pivotBadge{position:fixed;top:88px;left:50%;transform:translateX(-50%);background:#18342f;color:#b4ecd7;border:1px solid #80dbb966;font-size:12px;gap:10px}
+#status{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#15191c;padding:18px 24px;border-radius:14px;max-width:88vw}
+#still{position:fixed;inset:12% 5%;width:90%;height:70%;object-fit:contain;pointer-events:none}
+@media(max-width:740px),(max-height:550px){header{top:8px}.brand small,footer span:first-child{display:none}button{padding:8px;font-size:12px}.rail{bottom:12px}input{width:68px}footer{bottom:8px;justify-content:center}.brand{font-size:15px}.brand svg{width:22px}label{padding:0 4px;gap:4px}.rail button svg{display:none}}
+[hidden]{display:none!important}
+#focal{color:#a4e6cd}
+#reset{padding-right:5px}
+#angleToggle{padding-inline:4px;margin-left:-3px}
+#angleToggle svg{width:17px}
+nav button[aria-expanded=true]{background:#30433e}
+.cameraPanel{position:fixed;z-index:2;right:calc(3% + var(--side));top:84px;width:min(344px,94vw);background:#171c21f7;border:1px solid #ffffff28;border-radius:14px;padding:12px;box-shadow:0 10px 30px #0003}
+.shotRow,#presets,#angles{display:flex;align-items:center;gap:5px;justify-content:space-between}
+#presets button,#angles button{font-size:13px;flex:1;justify-content:center;padding:9px 4px;white-space:nowrap}
+.cameraPanel button:not([aria-pressed=true]){background:#ffffff0b}
+.cameraPanel button:hover{outline:1px solid #93e5cc}
+#lensRow{margin-top:14px}
+#lensRow label{padding:0}
+#lensRow input{flex:1;min-width:48px}
+#lensValue{min-width:100px;text-align:right}
+body{--side:0px}
+body.editing{--side:328px}
+canvas{width:calc(100vw - var(--side))}
+header,footer{right:calc(3% + var(--side))}
+.rail,#status{left:calc((100% - var(--side))/2)}
+#artist{color:#a4e6cd}
+#mainControls{left:auto;right:3%;transform:none;width:auto;bottom:max(20px,env(safe-area-inset-bottom))}
+#mainControls:has(#explode[hidden]){display:none}
+.editing #mainControls{display:none}
+footer{right:calc(3% + var(--side) + 116px);bottom:37px}
+#imageDialog{width:min(520px,92vw);color:#eaf1f4;background:#171c21;border:1px solid #ffffff28;border-radius:18px}
+#imageDialog::backdrop{background:#05090da0}
+#imagePreview{display:block;width:100%;max-height:50dvh;object-fit:contain}
+#imageInfo{color:#bec9cc;line-height:1.5}
+#downloadImage{display:inline-block;background:#b4ecd7;color:#10231e;padding:10px 15px;border-radius:8px;text-decoration:none}
+#saveNotice{position:fixed;bottom:72px;right:3%;background:#171c21;padding:12px;border-radius:9px}
+#showUI{position:fixed;top:16px;right:3%;z-index:3;background:#171b20d9;color:#b4ecd7;border:1px solid #ffffff24;border-radius:12px;padding:7px 12px;font-size:12px;opacity:.55;transition:opacity .18s}
+#showUI:hover,#showUI:focus-visible{opacity:1}
+body:not(.clean-ui) #showUI{display:none}
+body.clean-ui header,body.clean-ui footer,body.clean-ui .rail,body.clean-ui .cameraPanel,body.clean-ui #pivotBadge{display:none!important}
+body:not(.editing):not(.has-history) #undo,body:not(.editing):not(.has-history) #redo{display:none}
+#undo,#redo{flex-direction:column;gap:1px;padding:3px 8px;min-height:34px;color:#b4ecd7}
+#undo span,#redo span{font:11px/12px ui-monospace,monospace}
+#undo:disabled,#redo:disabled{opacity:.4}
+nav svg,#reset svg{display:block;width:20px;height:20px;stroke-linecap:round;stroke-linejoin:round}
+nav button,#reset{padding:8px}
+nav #artist{padding:9px 12px;background:#ffffff0d;border:1px solid #ffffff20}
+nav #artist:hover,#drawer #saveLook:hover{background:#ffffff20}
+#artist[aria-expanded=true]{background:#30433e}
+#drawer{position:fixed;inset:0 0 0 auto;width:var(--side);padding:18px 20px;overflow:auto;background:#171c21;border-left:1px solid #ffffff1a;color-scheme:dark}
+#drawer .heading,.tabs,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.heading{font-size:18px}#close{font-size:23px;padding:3px 10px}
+.tabs,.actions{margin:16px 0}
+.tabs{background:#0f1317;border-radius:12px;padding:4px}
+.tabs button,.actions button{justify-content:center;flex:auto}
+.actions button,#restore{font-size:13px;border:1px solid #ffffff28;padding:9px}
+#compare{color:#a4e6cd}#compare[aria-pressed=true]{color:#10231e}
+#drawer fieldset{border:0;padding:0;margin:0;min-width:0}
+#drawer fieldset:disabled{opacity:.5}
+#drawer small{font-size:11px;letter-spacing:.12em}
+#drawer .sectionTitle{display:block;border-top:1px solid #ffffff21;padding-top:14px;margin-top:12px}
+#drawer .tabs button{font-size:12px;padding:9px 4px;white-space:nowrap}
+#drawer .tabs{gap:2px}
+#balance,#rig{display:flex;gap:2px;background:#101418;padding:3px;border-radius:10px;margin:10px 0 5px}
+#balance button,#rig button{font-size:12px;padding:9px 3px;justify-content:center;flex:1}
+#balance button[aria-pressed=true]{background:#334e49;color:#b4ecd7}
+#drawer select{font:inherit;color:#eaf1f4;width:100%;background:#272e34;border:1px solid #ffffff24;border-radius:9px;padding:10px;margin:8px 0}
+#drawer label{padding:0;min-height:39px;justify-content:space-between;gap:8px}
+#drawer output{text-align:right;color:#b4ecd7;min-width:39px}
+#drawer input[type=range]{margin-left:auto;width:113px}
+#drawer input[type=color]{background:none;height:29px;border:1px solid #66717a;border-radius:6px;padding:1px}
+#drawer p{color:#aebac3;font-size:12px;line-height:1.55;margin:10px 0}
+#surface{display:block;overflow-wrap:anywhere;margin:16px 0 6px}
+#drawer #scope{justify-content:start;color:#b4ecd7}
+#shared{width:auto;margin:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.pick button,#saveGroup,#whole{border:1px solid #ffffff25;font-size:13px;padding:7px 11px}
+#whole,#saveGroup{margin-top:8px;color:#a4e6cd}
+#drawer button:disabled{opacity:.45}
+#mixed{color:#b4ecd7}
+.colorRow{display:flex;align-items:center;gap:10px}
+.colorRow label{flex:1}
+#sample{border:1px solid #ffffff29;font-size:12px;padding:6px 9px}
+#sample svg{width:16px}
+#resetFinish{color:#a4e6cd;font-size:13px;padding:6px 0}
+#drawer #sampleNote{color:#a4e6cd}
+#emitList,#glow{padding:0 0 10px;margin-bottom:10px;border-bottom:1px solid #ffffff1a}
+#emitList button,#glowReset{color:#a4e6cd;padding:7px 0;font-size:13px;text-align:left}
+#glow input[type=color]{margin-left:auto}
+#previousView,#addGlow{color:#a4e6cd;margin:4px 0 10px;border:1px solid #ffffff25;font-size:13px}
+#blueGlow{background:#244698;color:white}
+#glow .pick{margin:10px 0 4px}
+#glow #powerValue{min-width:45px}
+#explode,#done{color:#a4e6cd}
+#animate{background:#b4ecd7;color:#10231e;min-width:76px;justify-content:center}
+#spread{width:clamp(98px,19vw,250px)}
+#assemble:disabled{opacity:.45}
+#costPanel{display:flex;flex-direction:column;max-height:calc(100dvh - 167px)}
+#costTotal{font-size:21px;font-weight:550;letter-spacing:-.4px;margin-top:6px}
+#drawer #costNote{margin:4px 0 8px}
+.costControls,.costControls label{display:flex;align-items:center;justify-content:space-between}
+#drawer #costFocus{width:100px;padding:6px 8px;margin:0}
+#costClear,#costBack{font-size:13px;color:#a4e6cd}
+#costClear:disabled{opacity:.5}
+#costBack{padding:8px 0}
+#costList{overflow:auto;min-height:110px;overscroll-behavior:contain;margin-top:6px;scrollbar-width:thin}
+#costList button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;padding:10px 8px;gap:4px 8px;font-size:13px;border-top:1px solid #ffffff12}
+#costList span:first-child{overflow-wrap:anywhere}
+#costList span:nth-child(2){color:#a4e6cd;font:12px monospace}
+#costList span:last-child{grid-column:1/-1;color:#aebac3;font-size:11px}
+#costList button[aria-pressed=true]{background:#25453e;color:white;box-shadow:inset 3px 0 #a4e6cd}
+#textureCheck{margin-top:6px;background:#101418;border-radius:10px;padding:10px;font-size:12px}
+#quality{display:flex;gap:4px;margin-top:8px}
+#quality button{padding:8px 3px;flex:1;justify-content:center;font-size:12px;background-color:#ffffff0d}
+#quality button[aria-pressed=true]{background:#b4ecd7}
+#drawer #mapNote{font-size:12px;margin:6px 0 0}
+#lookHeader,#lookList{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#lookHeader{justify-content:space-between}
+#drawer #saveLook{color:#a4e6cd;border:1px solid #ffffff30;background:#ffffff0b;border-radius:10px;padding:8px 12px}
+#drawer #lookList button{display:flex;align-items:center;border:1px solid #ffffff30;border-radius:10px;padding:8px 10px;gap:3px}
+#drawer #lookList button[aria-pressed=true]{background:#b4ecd7;color:#10231e}
+#lookList i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px #8888}
+#reviewStats{display:none;font:12px monospace;color:#a4e6cd;margin-bottom:10px}
+@media(max-width:1250px){
+ .editing footer{display:none}
+ .editing #reviewStats{display:block}
+}
+@media(max-width:1100px){
+ .editing .brand,.editing #hint{display:none}
+ .editing header{justify-content:center}
+}
+@media(max-width:980px){
+ .editing .rail button,.rail button{padding:8px;font-size:12px}
+}
+@media(max-width:950px),(max-height:620px){
+ footer{display:none}
+ #reviewStats{display:block}
+}
+@media(max-width:850px){
+ body.editing{--side:0px}
+ #drawer{width:100%;height:45dvh;inset:auto 0 0;padding:10px 18px;border-left:0;border-top:1px solid #ffffff1a}
+ .editing canvas{height:55dvh}
+ .editing .rail{bottom:calc(45dvh + 5px)}
+ .editing footer{display:none}
+ .editing header{top:6px}
+ .editing .brand{display:none}
+ .editing nav{margin:auto}
+ #drawer input[type=range]{width:48%}
+}
+@media(max-width:850px),(max-height:540px){
+ #costPanel{max-height:none}
+ #costList{overflow:visible}
+ #drawer .tabs{margin:8px 0}
+ #drawer .tabs button{padding-inline:2px}
+}
+@media(max-width:740px),(max-height:550px){
+ footer{right:3%}
+ header{top:max(8px,env(safe-area-inset-top));justify-content:center}
+ .brand{display:none}
+ nav{gap:1px;padding:3px}
+ nav button,#reset,#undo,#redo{padding:8px 5px;min-height:36px}
+ nav #artist{padding:8px}
+ .cameraPanel{top:64px;padding:10px}
+}
+@media(max-width:540px){
+ #explodeControls label span{display:none}
+ #explodeControls{max-width:98vw}
+ #explodeControls button{padding:8px 5px}
+ #animate{min-width:51px}
+ #spread{width:clamp(50px,20vw,96px)}
+}
+@media(max-width:470px){
+ .rail{gap:1px;font-size:12px}
+ .rail input{width:53px}
+ .rail label{font-size:11px}
+ .rail button{padding:8px 5px}
+}
+@media(max-width:430px){
+ nav{max-width:96vw;overflow-x:auto}
+ nav button{flex-shrink:0}
+ nav #centerView{display:none}
+}
+@media(max-width:350px){
+ nav button,#reset,#undo,#redo{padding-inline:3px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ body.editing{--side:310px}
+ .editing #drawer{inset:0 0 0 auto;width:310px;height:100dvh;padding:10px 16px;border-left:1px solid #ffffff1a;border-top:0}
+ .editing canvas{height:100dvh;width:calc(100vw - 310px)}
+ .editing header{right:calc(3% + 310px)}
+ .editing .rail{bottom:5px;left:calc((100vw - 310px)/2)}
+ footer{display:none}
+}
+
+</style>
+<body data-bevel="original">
+<canvas id="viewport" aria-label="Interactive prop. Double-tap a surface to set an orbit point. Drag to orbit, wheel to zoom, right drag to pan."></canvas>
+<button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
+<button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
+<img hidden id="still" alt="Blender reference render">
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / PREVIEW · PR #3 (0.22.3+UX)</small></div>
+<nav aria-label="Editing and camera">
+<button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
+<button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
+<button id="angleToggle" hidden aria-label="Camera angles" title="Camera angles" aria-controls="angles" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+<button id="focal" aria-label="Focal length" hidden aria-controls="lenses" aria-expanded="false" title="Focal length and field of view"><svg viewBox="0 0 24 24"><path d="M2 8h4l2-4h8l2 4h4v12H2Z"/><circle cx="12" cy="13" r="4.5"/><path d="M10 13a2 2 0 0 1 2-2"/></svg></button>
+<button id="saveImage" aria-label="Save image" hidden title="Save the rendered frame as a PNG"><svg viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8M13 5v2"/></svg></button>
+<button id="centerView" hidden aria-label="Center view" title="Center selection or whole prop (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg></button>
+<button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="artist" hidden aria-expanded="false" title="Toggle lighting, materials, post and optimization">Visuals</button></nav></header>
+<div class="rail" id="explodeControls" hidden>
+<button id="animate" title="Play or pause separation">Play</button>
+<label><span>Explode</span><input id="spread" aria-label="Exploded view" type="range" min="0" max="100" value="0"><output id="spreadValue">0%</output></label>
+<button id="assemble" title="Immediately return all parts to their original positions">Assemble</button>
+<button id="done" title="Keep this layout and show the other controls">Done</button>
+</div>
+<div class="rail" id="mainControls">
+<button id="explode" hidden title="Separate the prop into visual groups">Explode</button>
+
+</div>
+<div hidden class="cameraPanel" id="angles" role="group" aria-label="Camera angles"><button data-view="FRONT">Front</button><button data-view="PROFILE">Profile</button><button data-view="BACK">Back</button>
+<button data-view="CORNER" aria-pressed="true" title="Front three-quarter view">¾ view</button>
+</div>
+<div hidden class="cameraPanel" id="lenses" role="group" aria-label="Focal length">
+ <div id="presets"></div>
+ <div class="shotRow" id="lensRow">
+  <label for="lens">FOV</label>
+  <input type="range" id="lens" min="18" max="120" step="1" aria-label="Lens in millimeters" title="Scroll or drag to change perspective while keeping the subject framed">
+  <output id="lensValue" for="lens"></output>
+ </div>
+</div>
+<dialog id="imageDialog" aria-labelledby="imageTitle">
+ <div class="shotRow"><strong id="imageTitle">Save image</strong><button id="closeImage" aria-label="Close image">×</button></div>
+ <img id="imagePreview" alt="PNG preview">
+ <p id="imageInfo"></p>
+ <a id="downloadImage">Download PNG</a>
+</dialog>
+<div hidden id="saveNotice" role="status"></div>
+<aside id="drawer" hidden aria-label="Visuals">
+ <div class="heading"><strong>Visuals</strong><button id="close" aria-label="Close visuals">×</button></div>
+ <div class="tabs"><button id="lightsTab" title="Adjust light direction, intensity and environment">Lighting</button><button id="partsTab" title="Edit surfaces and switch material looks">Materials</button><button id="postTab" title="Post-processing">Post</button><button id="costTab" title="Inspect geometry and texture costs">Optimize</button></div>
+ <fieldset id="tools">
+  <section id="lightsPanel">
+   <label>Exposure<input id="ev" type="range" min="-2" max="2" step=".1" value="0"><output id="value">0 EV</output></label>
+   <small>LIGHTING RIG</small>
+   <div id="rig" role="group" aria-label="Lighting rig">
+    <button data-rig="Original" title="Original viewer lighting">Original</button>
+    <button data-rig="Scene" title="Approximate the two Blender area lights">Scene</button>
+    <button data-rig="Three" title="Key, fill and rim lights">3-point</button>
+    <button data-rig="Four" title="Add a warm lower edge light">4-point</button>
+   </div>
+   <div id="balance" role="group" aria-label="Studio style" hidden>
+    <button title="Broad, neutral lighting">Soft</button>
+    <button title="Stronger key, fill and rim">Bright</button>
+    <button title="Warm side light and cool rim">Dramatic</button>
+   </div>
+   <p id="sceneNote" hidden>Two warm rim lights approximate the Blender area lights.</p>
+   <div id="lights"></div>
+   <label title="Solid parts block the key light and cast shadows on each other. Ambient occlusion is separate.">Shadows<input type="checkbox" id="shadows" checked></label>
+   <small class="sectionTitle">ENVIRONMENT</small>
+   <select id="environment" aria-label="Environment" title="Change reflections and ambient light without changing exposure">
+    <option value="studio">Studio</option>
+    
+    
+    <option value="outdoor">Meadow · Trees and grass</option>
+    <option value="sunny">Sunny hills · Kloofendal</option>
+    <option value="overcast">Overcast · Approaching storm</option>
+    <option value="dusk">Dusk · Venice</option>
+   </select>
+   <span id="worldStatus" role="status"></span>
+   <div id="worldControls"></div>
+   <label>Backdrop<input type="color" id="background"></label>
+  </section>
+  <section id="postPanel" hidden>
+   <small>IMAGE</small>
+   <label for="aa">Anti-aliasing</label>
+   <select id="aa" title="Smooth model and selection edges. Higher settings use more GPU power.">
+    <option value="auto" selected>Auto</option>
+    <option value="off">Off</option>
+    <option value="light">Light · FXAA</option>
+    <option value="balanced">Balanced</option>
+    <option value="high">High · Fine edges</option>
+   </select>
+   <p id="aaStatus"></p>
+   <div id="imageControls"></div>
+   <small class="sectionTitle">FINISH</small>
+   <div id="finishControls"></div>
+   <button id="resetFinish" title="Restore default ambient occlusion and clear warmth, sharpness, vignette and grain">Reset finish</button>
+   <small class="sectionTitle">EMISSION</small>
+   <div id="glowStrength"></div>
+   <p>Bloom adds a halo around visible emitters. Adjust each source in Materials.</p>
+  </section>
+  <section id="partsPanel" hidden>
+   <div id="lookHeader"><small>MATERIAL LOOKS</small><button type="button" id="saveLook" title="Save all current surface edits as a new look for this session">+ Add look</button></div>
+   <div id="lookList" role="group" aria-label="Material looks"></div>
+   <p>Edit surfaces, then add a look. Reloading clears looks.</p>
+   <div id="emitList" hidden><small>EMISSION</small></div>
+   <button id="previousView" hidden>↶ Previous view</button>
+   <label>Normal maps<input type="checkbox" id="normals" checked></label>
+   <small>SURFACES BY MATERIAL</small>
+   <select id="parts" aria-label="Select a surface"><option disabled selected>Choose a surface…</option></select>
+   <p>Double-click to pick behind. Shift-click or Add to select more. Right-click empty space to clear.</p>
+   <div class="pick"><button id="selectAll" title="Select every surface in the model">Select all</button><button id="add" aria-pressed="false">+ Add</button><button id="clear">Clear</button><button id="recall" hidden>Recall group</button></div>
+   <div id="material" hidden>
+    <strong id="surface" aria-live="polite"></strong>
+    <button id="addGlow" hidden>+ Add emission</button>
+    <div id="glow" hidden>
+     <div class="pick"><button id="blueGlow" title="Apply a bright blue emission">Bright blue</button><button id="muteGlow" title="Mute emission on selected surfaces">Turn off</button></div>
+     <label>Emission color<input id="glowColor" type="color"></label>
+     <label>Strength<input id="power" type="range" min="0" max="1000" step="1"><output id="powerValue"></output></label>
+     <div id="spillControl" hidden></div>
+     <p><span id="spillHint" hidden>Light spill colors nearby metal. </span>Adjust bloom in Post-processing.</p>
+     <button id="glowReset">Reset emission</button>
+    </div>
+    <button id="whole" hidden>Include entire object</button>
+    <button id="saveGroup" hidden title="Keep one selection until you reload">Keep group</button>
+    <p id="mixed" hidden>Values show the last pick. Only the setting you change applies to the group.</p>
+    <label id="scope"><input type="checkbox" id="shared"><span id="count"></span></label>
+    <div class="colorRow"><label>Base color<input id="color" type="color"></label>
+     <button id="sample" aria-pressed="false" title="Copy another surface’s base color without changing its lighting or texture">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 4-4a3 3 0 0 1 4 4l-4 4M10 4l10 10M12 6 3 15l-1 6 6-1 9-9"/></svg>Pick color
+     </button>
+    </div>
+    <p id="sampleNote" role="status" hidden>Click a color source on the model or choose it above. Esc cancels.</p>
+    <div id="finish"></div>
+    <p id="roughNote"></p>
+    <button id="restoreMap" hidden>Restore roughness map</button>
+    <button id="restore">Reset selected finish</button>
+   </div>
+  </section>
+  <section id="costPanel" hidden>
+   <div id="reviewStats" title="Model size, load time and current frame rate"></div>
+   <small>LOADED MODEL · PREVIEW ONLY</small>
+   <select id="costMode" aria-label="Rank by">
+    <option value="objects">Objects · Triangles</option>
+    <option value="images">Textures · Memory</option>
+    <option value="materials">Materials · Draw calls</option>
+   </select>
+   <strong id="costTotal"></strong>
+   <p id="costNote"></p>
+   <div class="costControls">
+    <label>Focus<select id="costFocus" title="Move the camera when you select a row">
+     <option value="off">Off</option><option value="smooth">Smooth</option><option value="instant">Instant</option>
+    </select></label>
+    <button id="costClear" title="Clear the inspection selection" disabled>Clear</button>
+   </div>
+   <button id="costBack" hidden>Return to previous view</button>
+   <div id="textureCheck" hidden>
+    <strong id="mapLabel"></strong>
+    <div id="quality"><button id="fullMap" title="Restore the full texture resolution">Original</button><button id="halfMap" title="Preview the next smaller texture level">Half</button></div>
+    <p id="mapNote" role="status"></p>
+   </div>
+   <div id="costList"></div>
+  </section>
+ </fieldset>
+ <div class="actions" id="editActions"><button id="compare">Compare original</button><button id="resetAll" title="Restore Original lighting and all original materials">Reset edits</button></div>
+ <p id="editNote">Preview only · Reloading clears edits</p>
+</aside>
+
+<footer><span id="hint">Drag to orbit · Double-click to set orbit point · Right-drag or Shift-drag to pan · F center · R reset · H hide UI</span><span id="stats">Preview</span></footer>
+<div id="status" role="status">Preparing studio…</div>
+<script>const started=performance.now()</script>
+<script src="babylon.js"></script>
+<script src="babylonjs.loaders.min.js"></script>
+<script>
+const demo=false;
+const $=id=>document.getElementById(id), canvas=$('viewport'), buttons=[...document.querySelectorAll('[data-view]')];
+const bytes=str=>Uint8Array.fromBase64 ? Uint8Array.fromBase64(str) : Uint8Array.from(atob(str), c=>c.charCodeAt(0));
+function select(view){buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view))}
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('hint').textContent='Use F11 for browser fullscreen'}};
+function fallback(error){
+ console.error(error);
+ if(!demo){
+  $('mainControls').hidden=true;
+  for(const b of buttons)b.hidden=true;
+  $('status').textContent='Cannot open local preview · '+String(error.message||error).slice(0,140);
+  return;
+ }
+ $('status').hidden=true;
+ $('still').hidden=false;
+ $('mainControls').hidden=$('explodeControls').hidden=true;
+ for(const b of buttons)if(['CORNER','PROFILE'].includes(b.dataset.view))$('full').before(b);
+ $('stats').textContent='Still images only · Open in a WebGL 2 browser';
+ $('hint').textContent='3D unavailable · '+String(error.message||error).slice(0,90);
+ buttons.forEach(b=>b.onclick=()=>{select(b.dataset.view);$('still').src='../glass/gui9-'+(b.dataset.view==='CORNER'?'FRONT':'PROFILE')+'.png'});
+ buttons.find(b=>b.dataset.view==='CORNER').click();
+}
+function cameraPositions(B,center,general=false){
+ // Prop 04 points down world -Z. Blender's named cameras are angled renders.
+ const at=(x,y,z)=>center.add(new B.Vector3(x,y,z));
+ if(general)return new Map([['FRONT',at(0,0,5)],['PROFILE',at(5,0,0)],
+                 ['BACK',at(0,0,-5)],['CORNER',at(.676,.322,-.737)]]);
+ return new Map([['FRONT',at(0,0,-5)],['PROFILE',at(5,0,0)],
+                 ['BACK',at(0,0,5)],['CORNER',at(3,.65,-3)]]);
+}
+function previewGlass(meshes){
+ // Prop 04 has a rectangular pane on only one side of the magazine.
+ const pane=meshes.find(m=>m.name==='Plane.008');
+ const magazine=pane.getScene().getTransformNodeByName('Box.018');
+ const axis=magazine.getAbsolutePosition().x;
+ const opposite=pane.clone('Opposite window',pane.parent,true);
+ opposite.position.x+=2*(axis-pane.getBoundingInfo().boundingBox.centerWorld.x);
+ opposite.computeWorldMatrix(true);
+ meshes.push(opposite);
+}
+function fitDistance(B,meshes,center,pos,fov,aspect){
+ const back=pos.subtract(center).normalize();
+ const right=B.Vector3.Cross(B.Vector3.Up(),back).normalize();
+ const up=B.Vector3.Cross(back,right);
+ const slope=Math.tan(fov/2), dot=B.Vector3.Dot;
+ let distance=0;
+ for(const mesh of meshes)for(const point of mesh.getBoundingInfo().boundingBox.vectorsWorld){
+  const d=point.subtract(center);
+  distance=Math.max(distance,dot(d,back)+Math.max(Math.abs(dot(d,right))/(aspect*.85),Math.abs(dot(d,up))/.64)/slope);
+ }
+ return distance;
+}
+async function importPreview(B,scene,model,general){
+ // Independent meshes allow one occurrence of a linked material to be edited.
+ const plugins=B.SceneLoader.OnPluginActivatedObservable;
+ const observer=general&&plugins.add(plugin=>{
+  if(plugin.name==='gltf')plugin.createInstances=false;
+ });
+ try{
+  const asset=await B.SceneLoader.ImportMeshAsync('','',model,scene,null,'.glb');
+  if(general)for(const light of asset.lights||[])light.setEnabled(false);
+  const meshes=asset.meshes.filter(m=>m.getTotalVertices()&&m.isEnabled()&&m.isVisible);
+  if(!meshes.length)throw Error('No visible mesh geometry');
+  for(const m of meshes){
+   m.computeWorldMatrix(true);
+   if(!m.material?.albedoColor||!m.material.clearCoat)throw Error('Expected glTF PBR surfaces');
+  }
+  if(!general)previewGlass(meshes);
+  const visible=new Set(meshes);
+  const {min,max}=scene.getWorldExtends(m=>visible.has(m));
+  const center=min.add(max).scale(.5),span=max.subtract(min).length();
+  if(!Number.isFinite(span)||span<=0)throw Error('Invalid model bounds');
+  return {meshes,center,span};
+ }finally{if(observer)plugins.remove(observer)}
+}
+const photoMaps={"mono": "mono.hdr", "outdoor": "outdoor.hdr", "sunny": "sunny.hdr", "overcast": "overcast.hdr", "dusk": "dusk.hdr"};
+function cameraMoving(camera){
+ return Math.abs(camera.inertialAlphaOffset||0)>1e-6||Math.abs(camera.inertialBetaOffset||0)>1e-6||
+  Math.abs(camera.inertialRadiusOffset||0)>1e-6||Math.abs(camera.inertialPanningX||0)>1e-6||
+  Math.abs(camera.inertialPanningY||0)>1e-6;
+}
+function renderScheduler(camera,isAnimating=()=>false,settleMs=450){
+ let dirty=true,awakeUntil=0,idle=false;
+ function wake(now,ms=settleMs){
+  dirty=true;
+  if(ms>0)awakeUntil=Math.max(awakeUntil,now+ms);
+ }
+ function shouldRender(now){
+  const active=dirty||now<awakeUntil||isAnimating()||cameraMoving(camera);
+  if(!active){idle=true;return false}
+  dirty=false;
+  return true;
+ }
+ function consumeResume(){
+  const resumed=idle;
+  idle=false;
+  return resumed;
+ }
+ return {wake,shouldRender,consumeResume,get idle(){return idle}};
+}
+// Finishing adjustments share one pass, bypassed at zero settings.
+function defaultAA(portable){return portable?'auto':'high'}
+
+// Convert the supersampled frame back to the displayed pixel footprint.
+function finishPixel(size,hardwareScale){return 1/(size*hardwareScale)}
+
+function finishingPass(B,scene){
+ const camera=scene.activeCamera,engine=scene.getEngine();
+ let pass=null,attached=false,values,depth=null,amount=0,style;
+ function create(){
+  B.Effect.ShadersStore.setlinkFinishPixelShader=`
+   precision highp float;
+   varying vec2 vUV;
+   uniform sampler2D textureSampler;
+   uniform sampler2D depthSampler;
+   uniform vec2 pixel;
+   uniform vec4 backdrop;
+   // Match the CSS and PNG gradients before applying full-frame grain.
+   vec3 backgroundAt(vec2 uv){
+    float r=min(1.,length((uv-vec2(.5,.58))/vec2(.707107,.820244)));
+    if(backdrop.a>.5)return mix(backdrop.rgb,vec3(16.,20.,24.)/255.,r);
+    vec3 mid=vec3(28.,32.,37.);
+    return (r<.7?mix(vec3(65.,72.,78.),mid,r/.7):mix(mid,vec3(19.,22.,25.),(r-.7)/.3))/255.;
+   }
+   uniform vec2 contact;
+   uniform vec4 adjustments;
+   // Opposing slopes cancel on a plane. Ignore distant layers and empty sky.
+   float horizon(vec2 delta,float z,float reach){
+    float other=texture2D(depthSampler,vUV+delta).r;
+    float slope=(z-other)/reach;
+    return slope*inversesqrt(1.+slope*slope)*(1.-smoothstep(2.,6.,abs(slope)));
+   }
+   float cavity(vec2 delta,float z,float reach){
+    return max(0.,horizon(delta,z,reach)+horizon(-delta,z,reach)-.05);
+   }
+   float ringAO(float radius,float z){
+    vec2 d=pixel*radius;
+    float reach=max(1.e-7,z*d.y*contact.y);
+    return cavity(vec2(d.x,0.),z,reach)+cavity(vec2(0.,d.y),z,reach)
+          +cavity(.707107*d,z,reach)+cavity(.707107*vec2(d.x,-d.y),z,reach);
+   }
+   float grainAt(vec2 cell){
+    vec3 p=fract(cell.xyx*vec3(.1031,.1030,.0973));
+    p+=dot(p,p.yzx+33.33);
+    return fract((p.x+p.y)*p.z)-.5;
+   }
+   void main(){
+    vec4 base=texture2D(textureSampler,vUV);
+    vec3 rgb=base.rgb;
+    if(adjustments.y>0.){
+     vec2 dx=vec2(1.25*pixel.x,0.),dy=vec2(0.,1.25*pixel.y);
+     vec4 avg=.25*(texture2D(textureSampler,vUV+dx)+texture2D(textureSampler,vUV-dx)
+                    +texture2D(textureSampler,vUV+dy)+texture2D(textureSampler,vUV-dy));
+     // Combine fine texture and wider local contrast. Limit strong edges
+     // and skip transparent boundaries to avoid bright silhouette halos.
+     vec2 a=1.6*(dx+dy),b=1.6*(dx-dy);
+     vec4 wide=.25*(texture2D(textureSampler,vUV+a)+texture2D(textureSampler,vUV-a)
+                    +texture2D(textureSampler,vUV+b)+texture2D(textureSampler,vUV-b));
+     float solid=smoothstep(.96,1.,min(base.a,min(avg.a,wide.a)));
+     vec3 detail=rgb-mix(avg.rgb,wide.rgb,.35);
+     float amount=adjustments.y*(1.8+2.2*adjustments.y);
+     rgb+=clamp(detail*amount,vec3(-.12),vec3(.12))*solid;
+    }
+    if(contact.x>0. && base.a>.99){
+     float z=texture2D(depthSampler,vUV).r;
+     if(z<.999){
+      float ao=.55*ringAO(3.,z)+.45*ringAO(9.,z);
+      rgb*=1.-contact.x*min(.32,.145*ao);
+     }
+    }
+    rgb*=exp2(vec3(.32,.025,-.38)*adjustments.x);
+    if(adjustments.w>0.){
+     rgb+=backgroundAt(vUV)*(1.-base.a);
+     base.a=1.;
+     vec2 pos=vUV/pixel;
+     float noise=grainAt(floor(pos))+.55*grainAt(floor(pos*.58)+17.);
+     rgb+=noise*adjustments.w*(.22+.21*adjustments.w);
+    }
+    vec2 d=vUV*2.-1.;
+    float shade=.82*adjustments.z*smoothstep(.16,1.95,dot(d,d));
+    // Composite black over the transparent canvas, including the CSS backdrop.
+    gl_FragColor=vec4(clamp(rgb,0.,1.)*(1.-shade),base.a+(1.-base.a)*shade);
+   }`;
+  const p=new B.PostProcess('SetLink finish','setlinkFinish',['adjustments','pixel','backdrop','contact'],['depthSampler'],1,null,
+   B.Texture.BILINEAR_SAMPLINGMODE,engine);
+  p.onApply=effect=>{
+   effect.setFloat4('adjustments',...values);
+   effect.setFloat2('contact',amount,2*Math.tan(camera.fov/2));
+   if(depth)effect.setTexture('depthSampler',depth.getDepthMap());
+   if(values[3]>0){
+    const bg=style.bg||'#23292f';
+    const color=B.Color3.FromHexString(bg);
+    effect.setFloat4('backdrop',color.r,color.g,color.b,bg==='#23292f'?0:1);
+   }
+   const scale=engine.getHardwareScalingLevel();
+   effect.setFloat2('pixel',finishPixel(p.width,scale),finishPixel(p.height,scale));
+  };
+  return p;
+ }
+ return (settings,enabled)=>{
+  style=settings;
+  values=[settings.warmth,settings.sharpness,settings.vignette,settings.grain];
+  amount=enabled?(settings.occlusion||0):0;
+  if(amount&&!depth){
+   // Request full-size linear float depth. Never sample packed 8-bit depth.
+   depth=scene.enableDepthRenderer(camera,false,true,B.Texture.NEAREST_SAMPLINGMODE);
+  }else if(!amount&&depth){
+   scene.disableDepthRenderer(camera);
+   depth=null;
+  }
+  const apply=enabled&&(amount>0||values.some(Boolean));
+  if(apply===attached)return;
+  if(apply){pass??=create();camera.attachPostProcess(pass)}
+  else camera.detachPostProcess(pass);
+  attached=apply;
+ };
+}
+
+// Baseline costs for the loaded model, independent of temporary finish edits.
+// Babylon 9.40 gives glTF image references a shared URL ending in #imageN.
+// Different GPU formats or sampler copies may change actual allocations.
+function imageBytes(width,height,mips){
+ let bytes=0;
+ while(width&&height){
+  bytes+=4*width*height;
+  if(!mips||width===1&&height===1)break;
+  width=Math.max(1,Math.floor(width/2));
+  height=Math.max(1,Math.floor(height/2));
+ }
+ return bytes;
+}
+
+function inspectAssets(meshes,source,sizes=[]){
+ const objects=new Map(),images=new Map(),materials=new Map();
+ function row(table,key,name){
+  if(!table.has(key))table.set(key,{name,parts:[],tris:0,draws:0,bytes:0});
+  return table.get(key);
+ }
+ for(const m of meshes){
+  // A multi-material glTF node has one child per primitive. Keep real
+  // child objects independent even when they have the same name.
+  const paths=m._internalMetadata?.gltf?.pointers||[];
+  const split=m.parent&&paths.some(p=>p.startsWith('/meshes/'))&&!paths.some(p=>p.startsWith('/nodes/'));
+  const node=split?m.parent:m,mat=source.get(m);
+  const object=row(objects,node,node.name||'Object '+(objects.size+1));
+  const material=row(materials,mat,mat.name||'Material '+(materials.size+1));
+  const tris=Math.floor((m.getTotalIndices()||m.getTotalVertices())/3);
+  for(const item of [object,material]){
+   item.parts.push(m);item.tris+=tris;item.draws+=m.subMeshes.length;
+  }
+  const maps=new Set();
+  for(const texture of mat.getActiveTextures()){
+   if(texture.isCube||texture.isRenderTarget)continue;
+   const key=texture.url||texture.getInternalTexture()||texture;
+   maps.add(key);
+   const {width,height}=texture.getSize();
+   const image=row(images,key,'Map '+(images.size+1));
+   const role=texture.name?.match(/\(([^()]+)\)$/)?.[1]||'Texture';
+   image.roles??=new Set();
+   image.roles.add(role);
+   image.width=width;image.height=height;
+   image.url=texture.url;
+   const id=texture.url?.match(/#image(\d+)$/)?.[1];
+   image.encoded=sizes[id];
+   image.bytes=Math.max(image.bytes,imageBytes(width,height,!texture.noMipmap));
+   if(image.parts.at(-1)!==m)image.parts.push(m);
+  }
+  material.maps=maps.size;
+  material.blend=mat.needAlphaBlendingForMesh(m);
+  material.coat=mat.clearCoat?.isEnabled;
+ }
+ const rank=(table,key)=>[...table.values()].sort((a,b)=>b[key]-a[key]||b.tris-a.tris);
+ return {objects:rank(objects,'tris'),images:rank(images,'bytes'),materials:rank(materials,'draws')};
+}
+
+function inspectorCamera(camera){
+ let saved=null;
+ function capture(){
+  return {target:camera.target.clone(),offset:camera.targetScreenOffset.clone(),
+   alpha:camera.alpha,beta:camera.beta,radius:camera.radius,fov:camera.fov};
+ }
+ function stop(){
+  camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=0;
+  camera.inertialPanningX=camera.inertialPanningY=0;
+ }
+ return {
+  remember(){stop();saved??=capture();return capture()},
+  restore(){
+   if(!saved)return;
+   stop();
+   camera.target.copyFrom(saved.target);
+   camera.targetScreenOffset.copyFrom(saved.offset);
+   for(const k of ['alpha','beta','radius','fov'])camera[k]=saved[k];
+   camera.getViewMatrix(true);
+   saved=null;
+  },
+  forget(){saved=null}
+ };
+}
+
+function createInspector(B,scene,meshes,source,mark,model){
+ const camera=scene.activeCamera,history=inspectorCamera(camera);
+ const mode=$('costMode'),focus=$('costFocus'),back=$('costBack'),list=$('costList');
+ const number=n=>n.toLocaleString('en-US');
+ const memory=n=>n?(n<104858?Math.ceil(n/1024)+' KiB':(n/1048576).toFixed(1)+' MiB'):'Unknown';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let data,active=null,flight=null,focused=false;
+ function interrupt(){flight=null}
+ for(const type of ['pointerdown','wheel','keydown'])document.addEventListener(type,interrupt,true);
+ scene.onBeforeRenderObservable.add(()=>{
+  if(!flight)return;
+  const {start,from,target,radius}=flight;
+  const t=Math.min(1,(performance.now()-start)/400),u=t*t*(3-2*t);
+  B.Vector3.LerpToRef(from.target,target,u,camera.target);
+  camera.targetScreenOffset.copyFrom(from.offset).scaleInPlace(1-u);
+  camera.radius=from.radius+(radius-from.radius)*u;
+  camera.getViewMatrix(true);
+  if(t===1)flight=null;
+ });
+ function release(restore=true){
+  interrupt();focused=false;
+  if(restore)history.restore();else history.forget();
+  back.hidden=true;
+ }
+ function frame(){
+  if(!active||focus.value==='off'){release();return}
+  const from=history.remember();
+  focused=true;
+  $('centerView').click();
+  back.hidden=false;
+  if(focus.value==='smooth'&&!reduced.matches)
+   flight={from,target:camera.target.clone(),radius:camera.radius,start:performance.now()};
+ }
+ let undo=null;
+ function original(){
+  undo?.();undo=null;
+  $('fullMap').setAttribute('aria-pressed',true);
+  $('halfMap').setAttribute('aria-pressed',false);
+  $('mapNote').textContent='Zoom in to compare. Preview keeps the original loaded.';
+ }
+ function compareMap(){
+  original();
+  const visible=mode.value==='images'&&active?.url&&Math.max(active.width,active.height)>1;
+  $('textureCheck').hidden=!visible;
+  if(!visible)return;
+  const w=Math.max(1,active.width>>1),h=Math.max(1,active.height>>1);
+  $('mapLabel').textContent=active.name+' · '+[...active.roles].join(' / ');
+  $('fullMap').textContent='Original · '+active.width+' px';
+  $('halfMap').textContent='Half · '+w+' px';
+  $('halfMap').onclick=()=>{
+   if(undo)return;
+   undo=previewMip(scene.getEngine(),active);
+   if(!undo){
+    $('mapNote').textContent='Preview needs WebGL 2 and an active map with mipmaps.';
+    return;
+   }
+   $('fullMap').setAttribute('aria-pressed',false);
+   $('halfMap').setAttribute('aria-pressed',true);
+   $('mapNote').textContent=w+' × '+h+' · '+memory(imageBytes(w,h,true))+' projected. Original stays loaded.';
+  };
+ }
+ $('fullMap').onclick=original;
+ scene.getEngine().onContextRestoredObservable.add(original);
+ function clear(){
+  release();active=null;compareMap();
+  list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed',false);
+  $('costClear').disabled=true;
+  mark();
+ }
+ back.onclick=()=>release();
+ $('costClear').onclick=clear;
+ focus.onchange=frame;
+ function describe(item){
+  if(mode.value==='images')return [item.name+' · '+[...item.roles].join(' / '),memory(item.bytes),
+   item.width+' × '+item.height+' · '+item.parts.length+' surface'+(item.parts.length===1?'':'s')+(item.encoded?' · '+number(Math.round(item.encoded/1000))+' KB in GLB':'')];
+  if(mode.value==='materials')return [item.name,item.draws+' draw'+(item.draws===1?'':'s'),
+   [number(item.tris)+' tris',item.maps+' map'+(item.maps===1?'':'s'),item.blend?'Blended':'',item.coat?'Clearcoat':''].filter(Boolean).join(' · ')];
+  return [item.name,number(item.tris)+' tris',item.draws+' base draw'+(item.draws===1?'':'s')];
+ }
+ function draw(){
+  data??=inspectAssets(meshes,source,embeddedImages(model));
+  const items=data[mode.value];
+  const sum=k=>items.reduce((n,item)=>n+item[k],0);
+  const [total,caption]={
+   objects:[number(sum('tris'))+' triangles','Objects ranked by triangles in the loaded model.'],
+   images:[memory(sum('bytes'))+' GPU estimate','RGBA8 with mipmaps. Shared images count once. Select a map to compare detail.'],
+   materials:[sum('draws')+' estimated draws','One base draw per surface. Excludes shadows and extra passes. Ties sorted by triangles.']
+  }[mode.value];
+  $('costTotal').textContent=total;
+  $('costNote').textContent=items.length?caption:'No material textures in this model.';
+  list.replaceChildren();
+  for(const item of items){
+   const [name,cost,detail]=describe(item);
+   const button=document.createElement('button');
+   button.setAttribute('aria-pressed',false);
+   button.title='Highlight '+name;
+   for(const text of [name,cost,detail]){
+    const span=document.createElement('span');span.textContent=text;button.append(span);
+   }
+   button.onclick=()=>{
+    if(active===item){clear();return}
+    list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed',false);
+    button.setAttribute('aria-pressed',true);
+    active=item;$('costClear').disabled=false;
+    compareMap();mark();frame();
+   };
+   list.append(button);
+  }
+ }
+ mode.onchange=()=>{clear();draw()};
+ return {draw,clear,release,targets:()=>active?.parts||[],orbit:()=>focused?active.parts:[],moving:()=>!!flight};
+}
+
+// Read actual encoded bytes, independent of the texture Babylon uploaded.
+function modelDocument(model){
+ const view=new DataView(model.buffer,model.byteOffset,model.byteLength);
+ const length=view.getUint32(12,true);
+ return JSON.parse(new TextDecoder().decode(model.subarray(20,20+length)));
+}
+function bakedContacts(model){
+ const doc=modelDocument(model);
+ return doc.materials?.some(m=>{
+  const tex=doc.textures?.[m.occlusionTexture?.index];
+  return /^SetLinkAO(?:[.]\d+)?$/.test(doc.images?.[tex?.source]?.name||'');
+ })||false;
+}
+function embeddedImages(model){
+ const doc=modelDocument(model);
+ return (doc.images||[]).map(image=>doc.bufferViews?.[image.bufferView]?.byteLength);
+}
+
+// Preview the existing next mip level. Preserve Babylon's current binding
+// and restore the exact original level when switching rows or leaving.
+function previewMip(engine,item){
+ const gl=engine._gl;
+ if(!gl||engine.webGLVersion<2||gl.isContextLost())return null;
+ const handles=new Set();
+ for(const m of item.parts)for(const t of m.material.getActiveTextures()){
+  if(t.url!==item.url)continue;
+  const internal=t.getInternalTexture();
+  const handle=internal?._hardwareTexture?.underlyingResource;
+  if(!handle||!internal.generateMipMaps||!gl.isTexture(handle))return null;
+  handles.add(handle);
+ }
+ if(!handles.size)return null;
+ const target=gl.TEXTURE_2D,level=gl.TEXTURE_BASE_LEVEL;
+ function set(value){
+  if(gl.isContextLost())return false;
+  const bound=gl.getParameter(gl.TEXTURE_BINDING_2D);
+  try{
+   for(const handle of handles){
+    if(!gl.isTexture(handle))continue;
+    gl.bindTexture(target,handle);
+    gl.texParameteri(target,level,value);
+    if(gl.getTexParameter(target,level)!==value)return false;
+   }
+   return true;
+  }finally{gl.bindTexture(target,bound)}
+ }
+ const bound=gl.getParameter(gl.TEXTURE_BINDING_2D);
+ try{
+  for(const handle of handles){
+   gl.bindTexture(target,handle);
+   if(gl.getTexParameter(target,level)!==0)return null;
+  }
+ }finally{gl.bindTexture(target,bound)}
+ if(!set(1)){set(0);return null}
+ return ()=>set(0);
+}
+
+// Vertical FOV using the height of a 36 x 24 mm frame.
+function lensMM(fov){return Math.round(12/Math.tan(fov/2))}
+function setLens(camera,mm){
+ const fov=2*Math.atan(12/mm);
+ const distance=camera.radius*Math.tan(camera.fov/2)/Math.tan(fov/2);
+ camera.radius=Math.min(camera.upperRadiusLimit,Math.max(camera.lowerRadiusLimit,distance));
+ camera.fov=fov;
+ camera.getViewMatrix(true);
+}
+
+function installFocal(camera){
+ const lens=$('lens'),presets=$('presets');
+ const panels=[$('angleToggle'),$('focal')];
+ function refresh(){
+  const mm=lensMM(camera.fov);
+  lens.value=mm;
+  $('lensValue').textContent=mm+' mm · '+Math.round(camera.fov*180/Math.PI)+'°';
+  for(const button of presets.children)button.setAttribute('aria-pressed',+button.value===mm);
+ }
+ function show(active){
+  for(const toggle of panels){
+   $(toggle.getAttribute('aria-controls')).hidden=toggle!==active;
+   toggle.setAttribute('aria-expanded',toggle===active);
+  }
+  if(active===$('focal'))refresh();
+ }
+ for(const toggle of panels){
+  toggle.hidden=false;
+  toggle.onclick=()=>show(toggle.getAttribute('aria-expanded')==='true'?null:toggle);
+ }
+ for(const b of buttons)b.addEventListener('click',()=>show(null));
+ document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.cameraPanel,#angleToggle,#focal'))show(null);
+ });
+ document.addEventListener('keydown',e=>{
+  const active=panels.find(b=>b.getAttribute('aria-expanded')==='true');
+  if(active&&e.key==='Escape'){show(null);active.focus()}
+ });
+ $('reset').addEventListener('click',()=>show(null));
+ lens.oninput=()=>{setLens(camera,+lens.value);refresh()};
+ lens.addEventListener('wheel',event=>{
+  if(event.ctrlKey||!event.deltaY)return;
+  event.preventDefault();
+  lens.value=+lens.value-Math.sign(event.deltaY)*(event.shiftKey?5:1);
+  lens.oninput();
+ },{passive:false});
+ for(const mm of [18,24,35,50,85,120]){
+  const b=document.createElement('button');
+  b.value=mm;b.textContent=mm;b.title=mm+' mm';
+  b.setAttribute('aria-label',b.title);
+  b.onclick=()=>{lens.value=mm;lens.oninput()};
+  presets.append(b);
+ }
+}
+
+// Copy the rendered frame immediately while WebGL's drawing buffer is valid.
+// The viewer backdrop is CSS, so composite it behind the transparent pixels.
+function framePNG(scene){
+ const frame=document.createElement('canvas');
+ frame.width=canvas.width;frame.height=canvas.height;
+ const ctx=frame.getContext('2d'),w=frame.width,h=frame.height;
+ const custom=document.body.style.background;
+ ctx.save();
+ ctx.translate(w*.5,h*.42);
+ ctx.scale(w*Math.SQRT1_2,h*.58*Math.SQRT2);
+ const bg=ctx.createRadialGradient(0,0,0,0,0,1);
+ bg.addColorStop(0,custom?$('background').value:'#41484e');
+ if(!custom)bg.addColorStop(.7,'#1c2025');
+ bg.addColorStop(1,custom?'#101418':'#131619');
+ ctx.fillStyle=bg;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ scene.render();
+ ctx.drawImage(canvas,0,0);
+ return frame;
+}
+
+function installImageSave(scene){
+ const save=$('saveImage'),dialog=$('imageDialog'),link=$('downloadImage'),notice=$('saveNotice');
+ let timer;
+ function report(text){
+  clearTimeout(timer);notice.textContent=text;notice.hidden=false;
+  timer=setTimeout(()=>notice.hidden=true,4500);
+ }
+ $('closeImage').onclick=()=>dialog.close();
+ dialog.onclose=()=>{
+  URL.revokeObjectURL(link.href);
+  link.removeAttribute('href');$('imagePreview').removeAttribute('src');
+ };
+ save.hidden=false;
+ save.onclick=async()=>{
+  save.disabled=true;
+  notice.hidden=true;
+  try{
+   const name='SetLink-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.png';
+   const frame=framePNG(scene);
+   let handle;
+   if(window.showSaveFilePicker){
+    try{
+     handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'PNG image',accept:{'image/png':['.png']}}]});
+    }catch(error){if(error.name==='AbortError')return}
+   }
+   const png=await new Promise(resolve=>frame.toBlob(resolve,'image/png'));
+   if(!png)throw Error('PNG unavailable');
+   let message='Your browser controls the download location. On mobile, you can also press and hold the preview.';
+   if(handle){
+    try{
+     const file=await handle.createWritable();
+     await file.write(png);await file.close();
+     report('Saved '+handle.name);return;
+    }catch{message='Could not write to that location. Try downloading the PNG instead.'}
+   }
+   link.download=name;
+   $('imagePreview').src=link.href=URL.createObjectURL(png);
+   $('imageInfo').textContent=frame.width+' × '+frame.height+' px. '+message;
+   dialog.showModal();
+  }catch{report('Could not capture image. Try a smaller window.')}
+  finally{save.disabled=false}
+ };
+}
+
+// Track 80% of the pointer travel at the orbit plane, even at close zoom.
+function configurePan(camera,canvas,onPan){
+ camera.panningInertia=0;
+ function scalePan(){
+  const height=2*camera.radius*Math.tan(camera.fov/2);
+  camera.panningSensibility=Math.max(1,canvas.clientHeight)/(.8*height);
+ }
+ scalePan();
+ camera.onViewMatrixChangedObservable.add(scalePan);
+ if(typeof canvas?.addEventListener!=='function')return;
+ let drag=null;
+ canvas.addEventListener('pointerdown',e=>{
+  const drawer=typeof document!=='undefined'&&document.getElementById('drawer');
+  if(!e.isPrimary||e.button!==0||!e.shiftKey||(drawer&&!drawer.hidden))return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+  canvas.setPointerCapture?.(e.pointerId);
+  e.stopImmediatePropagation();
+ },true);
+ canvas.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.x=e.clientX;drag.y=e.clientY;
+  const height=2*camera.radius*Math.tan(camera.fov/2);
+  const scale=(.8*height)/Math.max(1,canvas.clientHeight);
+  camera.targetScreenOffset.x-=dx*scale;
+  camera.targetScreenOffset.y+=dy*scale;
+  camera.getViewMatrix(true);
+  onPan?.();
+  e.stopImmediatePropagation();
+ },true);
+ function endDrag(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  drag=null;
+  canvas.releasePointerCapture?.(e.pointerId);
+  e.stopImmediatePropagation();
+ }
+ canvas.addEventListener('pointerup',endDrag,true);
+ canvas.addEventListener('pointercancel',endDrag,true);
+}
+
+// Keep the image stationary when switching pivots. Pan moves the image in
+// camera space, leaving the next orbit anchored to the visible selection.
+function lockOrbit(B,camera,meshes,artistState){
+ let point=null;
+ function frame(parts){
+  const items=parts.length?parts:meshes;
+  const first=items[0].getBoundingInfo().boundingBox;
+  const lo=first.minimumWorld.clone(),hi=first.maximumWorld.clone();
+  for(const m of items){
+   const box=m.getBoundingInfo().boundingBox;
+   lo.minimizeInPlace(box.minimumWorld);
+   hi.maximizeInPlace(box.maximumWorld);
+  }
+  return {items,pivot:lo.add(hi).scale(.5)};
+ }
+ function lock(){
+  if(artistState.inspectorMoving?.())return;
+  const parts=artistState.orbitParts();
+  const pivot=point??(parts===null?artistState.focusTarget():frame(parts).pivot);
+  if(camera.target.equalsWithEpsilon(pivot,1e-7))return;
+  const p=B.Vector3.TransformCoordinates(pivot,camera.getViewMatrix(true));
+  camera.target.copyFrom(pivot);
+  camera.radius=Math.max(camera.lowerRadiusLimit||.01,-p.z);
+  camera.targetScreenOffset.set(p.x,p.y);
+  camera.getViewMatrix(true);
+ }
+ function stopMotion(){
+  camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=0;
+  camera.inertialPanningX=camera.inertialPanningY=0;
+ }
+ function pin(hit){
+  stopMotion();
+  point=hit.clone();
+  lock();
+  camera.targetScreenOffset.set(0,0);
+  camera.getViewMatrix(true);
+ }
+ function centerView(aspect){
+  point=null;
+  const {items,pivot}=frame(artistState.orbitParts()||[]);
+  stopMotion();
+  camera.targetScreenOffset.set(0,0);
+  camera.target.copyFrom(pivot);
+  camera.getViewMatrix(true);
+  camera.radius=Math.max(camera.lowerRadiusLimit||.01,fitDistance(B,items,pivot,camera.position,camera.fov,aspect));
+  camera.getViewMatrix(true);
+ }
+ camera.onAfterCheckInputsObservable.add(lock);
+ return {centerView,pin,clearPoint(){point=null}};
+}
+
+// A double tap in the viewer picks a surface point. Materials keeps its
+// separate double-click gesture for cycling through stacked surfaces.
+function orbitPicking(scene,meshes,orbit){
+ const badge=$('pivotBadge');
+ let down=null,last=null;
+ function clear(){
+  down=last=null;
+  orbit.clearPoint();
+  badge.hidden=true;
+ }
+ badge.onclick=()=>$('centerView').click();
+ $('artist').addEventListener('click',clear,true);
+ $('explode').addEventListener('click',clear,true);
+ $('spread').addEventListener('input',clear,true);
+ for(const id of ['assemble','animate'])$(id).addEventListener('click',clear,true);
+ canvas.addEventListener('pointerdown',e=>{
+  if(!$('drawer').hidden||e.button!==0||!e.isPrimary){down=last=null;return}
+  down={id:e.pointerId,x:e.clientX,y:e.clientY};
+ },true);
+ canvas.addEventListener('pointermove',e=>{
+  if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down=last=null;
+ },true);
+ canvas.addEventListener('pointercancel',()=>{down=last=null},true);
+ canvas.addEventListener('pointerup',e=>{
+  const start=down;
+  down=null;
+  if(!start||!$('drawer').hidden||start.id!==e.pointerId||e.button!==0||
+     Math.hypot(e.clientX-start.x,e.clientY-start.y)>6)return;
+  const pair=last&&last.kind===e.pointerType&&e.timeStamp-last.time<400&&
+    Math.hypot(e.clientX-last.x,e.clientY-last.y)<(e.pointerType==='touch'?22:7);
+  last=pair?null:{kind:e.pointerType,x:e.clientX,y:e.clientY,time:e.timeStamp};
+  if(!pair)return;
+  const rect=canvas.getBoundingClientRect();
+  const hit=scene.pick(e.clientX-rect.left,e.clientY-rect.top,m=>meshes.includes(m));
+  if(!hit?.pickedPoint){$('centerView').click();return}
+  orbit.pin(hit.pickedPoint);
+  badge.hidden=false;
+  select('');
+ },true);
+ return clear;
+}
+
+// Presentation offsets for Prop 04 in world coordinates. Each entry moves as one unit.
+function explodedLayout(B,meshes){
+ const layout=[
+  [[0,0,0],['Box.017','Cube.110','Cube.114']],
+  [[-.16,.69,-.21],['Cube.056','Cube.105','Cube.112','Cube.115','Cube.041']],
+  [[0,.56,.02],['Box.019','BaseSection1.004','BaseSection1.005','Cube.116']],
+  [[.16,.56,.35],['BaseSection3.002','Cube.109','Desirefx_me_Body209.002','Cylinder.025']],
+  [[0,0,.86],['Box.016','Box.020']],
+  [[0,0,-1.07],['Cylinder.030','Cube.104','Cube.113','Cube.108']],
+  [[0,-.79,-.86],['Box.015','Cube.103','Cube.106','Cube.111','Desirefx_me_Body1545']],
+  [[0,-.98,.48],['Box.018','Cube.107','Box.021']],
+  // Fan out from the magazine on opposite sides. Longitudinal spacing
+  // keeps the two rows and panes distinguishable in the side camera.
+  [[-.86,-.98,.48-.88],['Opposite window']],
+  [[-.40,-.98,.48-.56],['Tank Shell (bullet).006']],
+  [[.40,-.98,.48+.56],['Tank Shell (bullet).005']],
+  [[.86,-.98,.48+.88],['Plane.008']]
+ ];
+ const roots=new Map();
+ for(const mesh of meshes){
+  let root=mesh;
+  while(root.parent&&root.parent.name!=='__root__')root=root.parent;
+  roots.set(root.name,root);
+ }
+ const moves=[];
+ for(const [offset,names] of layout){
+  for(const name of names){
+   const node=roots.get(name);
+   if(!node)throw Error('Missing preview part '+name);
+   roots.delete(name);
+   const delta=B.Vector3.FromArray(offset);
+   const local=node.parent?B.Vector3.TransformNormal(delta,node.parent.getWorldMatrix().clone().invert()):delta;
+   moves.push({node,base:node.position.clone(),local});
+  }
+ }
+ if(roots.size)throw Error('Unexpected preview parts');
+ return amount=>{
+  for(const {node,base,local} of moves){
+   node.position.copyFrom(base);
+   if(amount)node.position.addInPlace(local.scale(amount));
+  }
+  for(const mesh of meshes)mesh.computeWorldMatrix(true);
+ };
+}
+
+function explodeMotion(apply){
+ let amount=0, motion=null;
+ function seek(value){
+  motion=null;
+  amount=Math.min(1,Math.max(0,value));
+  apply(amount);
+ }
+ function play(to,now){
+  if(to===amount)return;
+  motion={from:amount,to,start:now,duration:Math.max(260,1550*Math.abs(to-amount))};
+ }
+ function tick(now){
+  if(!motion)return;
+  const {from,to,start,duration}=motion;
+  const t=Math.max(0,(now-start)/duration);
+  if(t>=1)return seek(to);
+  amount=from+(to-from)*t*t*(3-2*t);
+  apply(amount);
+ }
+ return {seek,play,tick,pause(){motion=null},get active(){return !!motion},get value(){return amount}};
+}
+
+function inspectCorner(B,camera){
+ const target=new B.Vector3(.026,.743,49.173);
+ moveOrbit(camera,target,target.add(new B.Vector3(-.36,.095,-1).scale(.43)));
+}
+
+function installExplode(B,scene,meshes,camera,center,artistState){
+ const move=explodedLayout(B,meshes);
+ const engine=scene.getEngine();
+ const rail=$('explodeControls'), open=$('explode'), slide=$('spread');
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ function sync(){
+  const percent=Math.round(motion.value*100);
+  slide.value=percent;
+  $('spreadValue').textContent=percent+'%';
+  $('animate').textContent=motion.active?'Pause':motion.value===1?'Return':'Play';
+  $('assemble').disabled=motion.value===0&&!motion.active;
+  open.textContent=percent?'Explode '+percent+'%':'Explode';
+ }
+ const motion=explodeMotion(value=>{
+  move(value);
+  artistState.moved();
+  // Keep the orbit direction while fitting the current silhouette.
+  camera.inertialPanningX=camera.inertialPanningY=camera.inertialRadiusOffset=0;
+  const alpha=camera.alpha, beta=camera.beta;
+  camera.targetScreenOffset.set(0,0);
+  camera.setTarget(center.clone());
+  camera.alpha=alpha;camera.beta=beta;
+  camera.getViewMatrix(true);
+  camera.radius=fitDistance(B,meshes,center,camera.position,camera.fov,engine.getAspectRatio(camera));
+  camera.getViewMatrix(true);
+  sync();
+ });
+ function stop(){motion.pause();sync()}
+ function run(to){
+  if(reduced.matches)motion.seek(to);
+  else motion.play(to,performance.now());
+  sync();
+ }
+ function show(visible){
+  rail.hidden=!visible;
+  $('mainControls').hidden=visible;
+  if(!visible)stop();
+ }
+ open.onclick=()=>{
+  artistState.leaveFocus();
+  if(camera.radius<.6) $('reset').click();
+  show(true);
+  if(motion.value===0)run(1);
+  sync();
+ };
+ $('animate').onclick=()=>motion.active?stop():run(motion.value===1?0:1);
+ $('assemble').onclick=()=>motion.seek(0);
+ $('done').onclick=()=>show(false);
+ slide.oninput=()=>motion.seek(+slide.value/100);
+ slide.onpointerdown=stop;
+ canvas.addEventListener('pointerdown',stop);
+ canvas.addEventListener('wheel',stop);
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!rail.hidden)show(false);
+ });
+ if(document.body.dataset.bevel==='test'){
+  select('');
+  inspectCorner(B,camera);
+ }
+ const emitList=$('emitList');
+ emitList.addEventListener('click',()=>show(false),true);
+ scene.onBeforeRenderObservable.add(()=>motion.tick(performance.now()));
+ open.hidden=false;
+ sync();
+ return {active:()=>motion.active};
+}
+
+// Directions point from the subject toward each light. Keep the studio
+// fixed around Prop 04 so orbiting reveals different reflections.
+function studioRig(B,scene,key,ambient,meshes,center,demo=true,scale=1){
+ const fill=new B.DirectionalLight('Studio fill',B.Vector3.Down(),scene);
+ const rim=new B.DirectionalLight('Back rim',B.Vector3.Down(),scene);
+ const edge=new B.DirectionalLight('Lower edge',B.Vector3.Down(),scene);
+ const originalRadius=key.radius;
+ const white=[1,1,1],warm=[1,.976,.826];
+ const styles={
+  Soft:{key:3.5,fill:2.5,rim:3,edge:1.5},
+  Bright:{key:6,fill:4,rim:6,edge:3},
+  Dramatic:{key:5,fill:.25,rim:8,edge:2}
+ };
+ const profiles={
+  Original:{key:1.25,fill:0,rim:0,edge:0},
+  Scene:{key:2.4,fill:1.6,rim:0,edge:0},
+  Three:{...styles.Soft},Four:{...styles.Soft}
+ };
+ const sources=demo&&['RRIM LIOGHT','RRIM LIOGHT.002'].map(name=>{
+  const node=scene.getTransformNodeByName(name);
+  node.computeWorldMatrix(true);
+  return node.getAbsolutePosition().subtract(center).normalize().asArray();
+ });
+ // Reserve the fifth light slot for local emission spill in the four-point rig.
+ for(const m of meshes)m.material.maxSimultaneousLights=5;
+ function aim(light,from,color,strength,radius){
+  light.direction.copyFromFloats(...from).normalize().scaleInPlace(-1);
+  light.diffuse.copyFromFloats(...color);
+  light.specular.copyFrom(light.diffuse);
+  light.radius=radius;
+  light.intensity=strength;
+ }
+ function update(s){
+  const original=s.rig==='Original',three=s.rig==='Three',four=s.rig==='Four';
+  ambient.setEnabled(false);
+  fill.setEnabled(true);
+  rim.setEnabled(three||four);
+  edge.setEnabled(four);
+  if(original){
+   // Broad studio fill gives metals a reflection as well as diffuse lift.
+   aim(fill,[.9,.28,1],white,s.fill,.52);
+   key.radius=originalRadius;
+   return;
+  }
+  if(s.rig==='Scene'){
+   // Approximate the two large Blender emitters with broad directional lights.
+   aim(key,sources[0],warm,s.key,.36);
+   aim(fill,sources[1],warm,s.fill,.28);
+  }else{
+   const dramatic=s.style==='Dramatic',soft=s.style==='Soft';
+   aim(key,dramatic?[.22,.48,-1]:soft?[1,.85,-.38]:[1,.42,-.85],
+       dramatic?[1,.62,.34]:white,s.key,soft?.38:.12);
+   aim(fill,[.9,.28,1],dramatic?[.38,.53,1]:[.78,.89,1],s.fill,soft?.52:.26);
+   aim(rim,dramatic?[-1,.48,.42]:[-.92,.72,.84],
+       dramatic?[.18,.47,1]:[.74,.9,1],s.rim,.18);
+   aim(edge,[.32,-1,-.52],dramatic?[1,.33,.12]:[1,.81,.6],s.edge,.25);
+  }
+  key.position.copyFrom(center.subtract(key.direction.scale(5*scale)));
+  key.forceProjectionMatrixCompute();
+ }
+ return {update,styles,profiles};
+}
+
+function propShadows(B,scene,key,meshes,center,scale=1){
+ const engine=scene.getEngine();
+ const small=engine.getRenderWidth()<900 || engine.getRenderHeight()<540;
+ const shadows=new B.ShadowGenerator(small?1024:2048,key);
+ key.shadowMinZ=.1*scale;
+ key.shadowMaxZ=10*scale;
+ key.shadowOrthoScale=.08;
+ key.autoUpdateExtends=true;
+ shadows.bias=.00018;
+ shadows.normalBias=.0015*scale;
+ if(engine.webGLVersion>=2){
+  shadows.usePercentageCloserFiltering=true;
+  shadows.filteringQuality=B.ShadowGenerator.QUALITY_MEDIUM;
+ }else shadows.usePoissonSampling=true;
+ const solid=meshes.filter(m=>!m.material.needAlphaBlendingForMesh(m));
+ for(const mesh of solid){
+  mesh.receiveShadows=true;
+  shadows.addShadowCaster(mesh,false);
+ }
+ function update(s){
+  const angle=s.angle*Math.PI/180;
+  // Bright-source positions measured in each equirectangular panorama.
+  const hotspot={sunny:[.600,.232],outdoor:[.407,.113],dusk:[.600,.480],overcast:[.599,.396],mono:[.647,.361]}[s.world];
+  const elevation=hotspot?Math.max(.14,(.5-hotspot[1])*Math.PI):Math.atan(Math.SQRT2);
+  const yaw=angle+(hotspot?(hotspot[0]-.5)*Math.PI*2:Math.PI/4);
+  const h=Math.cos(elevation);
+  key.direction.set(-h*Math.cos(yaw),-Math.sin(elevation),-h*Math.sin(yaw));
+  key.position.copyFrom(center.subtract(key.direction.scale(5*scale)));
+  key.diffuse.copyFromFloats(...({dusk:[1,.52,.31],sunny:[1,.93,.78],overcast:[.84,.91,1]}[s.world]||[1,1,1]));
+  key.specular.copyFrom(key.diffuse);
+  key.shadowEnabled=s.shadows;
+  shadows.setDarkness(s.world==='overcast'?.58:.12);
+  key.forceProjectionMatrixCompute();
+ }
+ return {update,shadows,refit:()=>key.forceProjectionMatrixCompute()};
+}
+
+/* Session-only edits. Original assignments define groups, even after isolation. */
+function editHistory(capture,restore,limit=50){
+ const past=[],future=[];
+ let gesture=null;
+ function end(){gesture=null}
+ function record(control=null){
+  if(control&&gesture===control)return;
+  gesture=control;
+  past.push(capture());
+  if(past.length>limit)past.shift();
+  future.length=0;
+ }
+ function step(redo){
+  end();
+  const from=redo?future:past,to=redo?past:future;
+  if(!from.length)return;
+  to.push(capture());
+  restore(from.pop());
+ }
+ return {record,end,step,get undo(){return past.length},get redo(){return future.length}};
+}
+function finishEditor(B, meshes) {
+ const medians = new Map(Object.entries({}));
+ const source = new Map(meshes.map(m => [m, m.material]));
+ const copies = new Map(), edits = new Map();
+ let comparing = false;
+ function group(mesh) {
+  return meshes.filter(m => source.get(m) === source.get(mesh));
+ }
+ function values(mesh) {
+  const mat = source.get(mesh);
+  return {emission:mat.emissiveColor, strength:mat.emissiveIntensity, color:mat.albedoColor, brightness:1, metallic:mat.metallic??1, roughness:medians.get(mat.name)??mat.roughness??1,
+          coat:mat.clearCoat.isEnabled ? mat.clearCoat.intensity : 0, ...edits.get(mesh)};
+ }
+ function refresh(mesh) {
+  const original = source.get(mesh);
+  if (comparing || !edits.has(mesh)) {
+   mesh.material = original;
+   return;
+  }
+  if (!copies.has(mesh)) {
+   const copy = original.clone('Preview / '+mesh.name);
+   if (!copy) throw Error('Cannot isolate '+mesh.name);
+   copies.set(mesh, copy);
+  }
+  const mat = copies.get(mesh), v = values(mesh);
+  mat.emissiveColor=v.emission.clone();
+  mat.emissiveIntensity=v.strength;
+  mat.albedoColor = v.color.scale(v.brightness);
+  mat.metallic = v.metallic;
+  const override=edits.get(mesh).roughness!==undefined;
+  mat.useRoughnessFromMetallicTextureGreen=!override && original.useRoughnessFromMetallicTextureGreen;
+  mat.useRoughnessFromMetallicTextureAlpha=!override && original.useRoughnessFromMetallicTextureAlpha;
+  mat.roughness=override ? v.roughness : original.roughness;
+  mat.clearCoat.isEnabled = v.coat>0;
+  mat.clearCoat.intensity = v.coat;
+  mesh.material = mat;
+ }
+ function change(mesh, shared, patch) {
+  for (const m of shared ? group(mesh) : [mesh]) {
+   if (patch) {
+    const next={...edits.get(m), ...patch};
+    for(const key of Object.keys(next))if(next[key]===null)delete next[key];
+    if(Object.keys(next).length)edits.set(m,next);
+    else edits.delete(m);
+   }
+   else edits.delete(m);
+   refresh(m);
+  }
+ }
+ function compare(enabled) {
+  comparing = enabled;
+  meshes.forEach(refresh);
+ }
+ function reset() {
+  edits.clear();
+  compare(false);
+ }
+ // Edits are replaced on change. Copy the mutable Babylon colors as well.
+ function copyPatch(patch){
+  const copy={...patch};
+  for(const key of ['color','emission'])if(copy[key])copy[key]=copy[key].clone();
+  return copy;
+ }
+ function snapshot(){
+  return new Map(Array.from(edits,([mesh,patch])=>[mesh,copyPatch(patch)]));
+ }
+ function restoreLook(look){
+  edits.clear();
+  for(const [mesh,patch] of look)edits.set(mesh,copyPatch(patch));
+  meshes.forEach(refresh);
+ }
+ return {snapshot,restoreLook,values, change, compare, reset, group, source, overridden:m=>edits.get(m)?.roughness!==undefined};
+}
+
+function selection(editor) {
+ const picked=new Set();
+ let saved=[];
+ function pick(mesh,add=false){
+  if(!add)picked.clear();
+  if(add && picked.has(mesh))picked.delete(mesh);
+  else picked.add(mesh);
+ }
+ function selectAll(){
+  const active=[...picked].at(-1);
+  for(const m of editor.source.keys())picked.add(m);
+  if(active){picked.delete(active);picked.add(active)}
+ }
+ function targets(shared){
+  if(shared && picked.size===1)return editor.group(picked.values().next().value);
+  return [...picked];
+ }
+ function apply(patch,shared=false){
+  for(const m of targets(shared))editor.change(m,false,patch);
+ }
+ function keep(){saved=[...picked]}
+ function recall(){picked.clear();for(const m of saved)picked.add(m)}
+ return {picked,pick,selectAll,targets,apply,keep,recall};
+}
+
+function setLighting(scene, key, fill, img, s) {
+ scene.environmentIntensity=s.env;
+ scene.environmentTexture.rotationY=s.angle*Math.PI/180;
+ key.intensity=s.key;
+ fill.intensity=s.fill;
+ img.contrast=s.contrast;
+ img.colorCurves.globalSaturation=s.saturation;
+ img.colorCurvesEnabled=s.saturation!==0;
+}
+
+function emits(mat){
+ return !!mat.emissiveTexture || (mat.emissiveIntensity>0 && mat.emissiveColor.asArray().some(x=>x>0));
+}
+
+// Spatial bins for this fixture's long Z axis. Retain actual object families within bins.
+function surfaceList(meshes,editor,demo=true){
+ if(!demo){
+  const sections=new Map();
+  for(const mesh of meshes){
+   const material=editor.source.get(mesh);
+   if(!sections.has(material))sections.set(material,[]);
+   sections.get(material).push(mesh);
+  }
+  return Array.from(sections,([mat,parts])=>[mat.name||'Material',parts]);
+ }
+ const groups=new Map();
+ for(const m of meshes){
+  let root=m;
+  while(root.parent&&root.parent.name!=='__root__')root=root.parent;
+  if(!groups.has(root))groups.set(root,[]);
+  groups.get(root).push(m);
+ }
+ const box=m=>m.getBoundingInfo().boundingBox;
+ const min=Math.min(...meshes.map(m=>box(m).minimumWorld.z));
+ const max=Math.max(...meshes.map(m=>box(m).maximumWorld.z));
+ const span=max-min;
+ const bottom=Math.min(...meshes.map(m=>box(m).minimumWorld.y));
+ const height=Math.max(...meshes.map(m=>box(m).maximumWorld.y))-bottom;
+ const glass=meshes.find(m=>editor.source.get(m).alpha<1||editor.source.get(m).useAlphaFromAlbedoTexture);
+ const sections=new Map(['Front','Lower front','Body','Window area','Top','Rear'].map(s=>[s,[]]));
+ const families=[...groups.values()].map(parts=>{
+  const anchor=parts.reduce((a,b)=>box(a).extendSizeWorld.length()>box(b).extendSizeWorld.length()?a:b);
+  const center=box(anchor).centerWorld;
+  const z=(center.z-min)/span;
+  const section=glass&&center.subtract(box(glass).centerWorld).length()<span*.085?'Window area':
+   (center.y-bottom)/height>.85?'Top':
+   z<.42?((center.y-bottom)/height<.40?'Lower front':'Front'):z>.70?'Rear':'Body';
+  return {section,z,parts};
+ });
+ for(const f of families.sort((a,b)=>a.z-b.z))sections.get(f.section).push(...f.parts);
+ return sections;
+}
+
+function silhouette(B,scene){
+ const layer=new B.SelectionOutlineLayer('Selection',scene,{
+  mainTextureRatio:1, useDepthOcclusion:false,
+  outlineMethod:B.Constants.OUTLINELAYER_SAMPLING_OCTADIRECTIONAL
+ });
+ layer.outlineColor=B.Color3.FromHexString('#5affb3');
+ layer.outlineThickness=1;
+ return meshes=>{
+  layer.clearSelection();
+  // One mask ID gives the entire group a common contour.
+  if(meshes.length)layer.addSelection(meshes);
+  return layer;
+ };
+}
+
+function edgeBudget(mode,width,height,maxSamples,maxSize){
+ const high=mode==='high', enhanced=high||mode==='balanced';
+ const scale=enhanced?Math.max(1,Math.min(high?1.75:1.25,
+  Math.sqrt((high?5000000:2500000)/Math.max(1,width*height)),
+  maxSize/Math.max(1,width,height))):1;
+ return {scale,samples:enhanced?Math.min(maxSamples,high?4:2):1};
+}
+
+// Two sustained windows per change. Never retry a costly tier after backing off.
+function autoEdges(portable){
+ const tiers=['light','balanced','high'];
+ let index=portable?0:1, ceiling=portable?1:2;
+ let elapsed=-2000, frames=0, streak=0;
+ return ms=>{
+  if(ms<=0||ms>1000){elapsed=-2000;frames=streak=0}
+  else if(elapsed<0)elapsed=Math.min(0,elapsed+ms);
+  else {elapsed+=ms;frames++}
+  if(elapsed>=1500){
+   const fps=1000*frames/elapsed;
+   const direction=fps<(portable?27:44)&&index>0?-1:fps>=56&&index<ceiling?1:0;
+   streak=direction*streak>0?streak+direction:direction;
+   elapsed=frames=0;
+   if(Math.abs(streak)>=2){
+    index+=direction;
+    if(direction<0)ceiling=index;
+    elapsed=-2000;
+    streak=0;
+   }
+  }
+  return tiers[index];
+ };
+}
+
+function edgeSmoothing(B,scene,status){
+ const camera=scene.activeCamera;
+ const engine=scene.getEngine(),canvas=engine.getRenderingCanvas(),caps=engine.getCaps();
+ const aa=new B.FxaaPostProcess('Edge smoothing',1,null,undefined,engine);
+ let active=false;
+ let mode='off',adapt=null;
+ function resize(){
+  const {scale,samples}=edgeBudget(mode,canvas?.clientWidth||1,canvas?.clientHeight||1,
+   engine.webGLVersion>=2?caps.maxMSAASamples||1:1,caps.maxRenderTextureSize||4096);
+  aa.samples=samples;
+  if(canvas&&engine.getHardwareScalingLevel()!==1/scale)engine.setHardwareScalingLevel(1/scale);
+  if(status)status.textContent=(adapt?'Auto · ':'')+mode[0].toUpperCase()+mode.slice(1)+
+   ' · '+Math.round(scale*100)+'% render scale';
+ }
+ const portable=!!canvas&&window.matchMedia('(pointer: coarse)').matches;
+ function apply(quality){
+  mode=quality;
+  resize();
+  const enabled=mode!=='off';
+  if(active===enabled)return;
+  if(enabled)camera.attachPostProcess(aa);
+  else camera.detachPostProcess(aa);
+  active=enabled;
+ };
+ if(canvas){
+  window.addEventListener('resize',resize);
+  scene.onAfterRenderObservable.add(()=>{
+   if(!adapt)return;
+   const next=adapt(document.hidden||scene._setlinkIdleResume?0:engine.getDeltaTime());
+   if(next!==mode)apply(next);
+  });
+ }
+ return quality=>{
+  adapt=quality==='auto'?autoEdges(portable):null;
+  apply(adapt?adapt(0):quality);
+ };
+}
+
+function orderedSurfaces(hits,editor){
+ return [...new Set(hits.filter(h=>h.hit&&editor.source.has(h.pickedMesh))
+  .sort((a,b)=>a.distance-b.distance).map(h=>h.pickedMesh))];
+}
+
+function pickCycle(group){
+ let last=null;
+ return function selectAt(stack,x,y,time,extend){
+  if(!stack.length){last=null;return}
+  const same=last&&Math.hypot(last.x-x,last.y-y)<=6&&last.extend===extend&&
+   stack.length===last.stack.length&&stack.every((m,i)=>m===last.stack[i]);
+  const twice=same&&last.pending&&time-last.time<=420;
+  const depth=same?last.depth:0;
+  const before=twice?last.before:[...group.picked];
+  const index=twice?(depth+1)%stack.length:0;
+  if(twice){
+   // Undo the first tap of the pair before toggling the deeper surface.
+   group.picked.clear();
+   before.forEach(m=>group.picked.add(m));
+  }
+  group.pick(stack[index],extend);
+  last={x,y,time,extend,stack,before,pending:!twice,depth:twice?index:depth};
+ }
+}
+
+function pickedColor(editor,mesh){
+ return {color:editor.values(mesh).color.clone()};
+}
+
+// Aim down this fixture's opening. The saved scene cameras hide most of the ring.
+function ringView(B,mesh,aspect){
+ const box=mesh.getBoundingInfo().boundingBox;
+ const target=box.centerWorld.clone();
+ const distance=Math.max(.64,box.extendSizeWorld.length()*5/Math.min(1,aspect));
+ return {target,position:target.add(new B.Vector3(.08,.03,-1).scale(distance))};
+}
+function moveOrbit(camera,target,position){
+ camera.targetScreenOffset.set(0,0);
+ camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=0;
+ camera.inertialPanningX=camera.inertialPanningY=0;
+ camera.setTarget(target.clone());
+ camera.setPosition(position.clone());
+ camera.getViewMatrix(true);
+}
+function bloomColor(mat,exposure,out){
+ if(!mat?.emissiveColor)return out.set(0,0,0,1);
+ const c=mat.emissiveColor;
+ const amount=Math.log1p(Math.max(0,mat.emissiveIntensity*exposure))/Math.log(32);
+ out.set(c.r*amount,c.g*amount,c.b*amount,mat.alpha);
+}
+function emissionBloom(B,scene,img){
+ const layer=new B.GlowLayer('Emission halo',scene,{mainTextureRatio:.5,blurKernelSize:28});
+ layer.customEmissiveColorSelector=(_mesh,_sub,mat,out)=>bloomColor(mat,img.exposure,out);
+ return (level,enabled)=>{
+  layer.intensity=level;
+  layer.isEnabled=enabled && level>0;
+ };
+}
+// Local approximation for the one imported ring in this static preview.
+// A finite source softens PBR highlights. Restrict receivers to nearby metal.
+function moveSpill(spill,ring){
+ if(!spill)return;
+ const bounds=ring.getBoundingInfo().boundingBox;
+ spill.light.position.copyFrom(bounds.centerWorld);
+ spill.light.position.z-=.9*Math.max(bounds.extendSizeWorld.x,bounds.extendSizeWorld.y);
+}
+function ringSpill(B,scene,meshes,ring){
+ if(!ring)return null;
+ const bounds=ring.getBoundingInfo().boundingBox;
+ const radius=Math.max(bounds.extendSizeWorld.x,bounds.extendSizeWorld.y);
+ const position=bounds.centerWorld.add(new B.Vector3(0,0,-.9*radius));
+ const range=radius*3;
+ const receivers=meshes.filter(m=>{
+  if(m===ring || !(m.material.metallic>0))return false;
+  const b=m.getBoundingInfo().boundingBox;
+  return B.Vector3.Distance(position,B.Vector3.Clamp(position,b.minimumWorld,b.maximumWorld))<range;
+ });
+ if(!receivers.length)return null;
+ const light=new B.PointLight('Ring spill',position,scene);
+ light.includedOnlyMeshes=receivers;
+ light.intensityMode=B.Light.INTENSITYMODE_LUMINOUSINTENSITY;
+ light.falloffType=B.Light.FALLOFF_GLTF;
+ light.range=range;
+ light.radius=.52*radius;
+ light.intensity=0;
+ function update(amount,enabled){
+  const mat=ring.material;
+  light.diffuse.copyFrom(mat.emissiveColor);
+  light.specular.copyFrom(mat.emissiveColor);
+  const power=Math.log1p(Math.max(0,mat.emissiveIntensity))/Math.log(101);
+  light.intensity=enabled?amount*110*radius*radius*power:0;
+ }
+ return {light,update};
+}
+
+function blueFinish(B){
+ return {emission:B.Color3.FromHexString('#114aff').toLinearSpace(),strength:8};
+}
+function powerAt(step){return Math.round(200*(step/1000)**3*100)/100}
+
+function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,center,demo,scale,model) {
+ const editor = finishEditor(B,meshes);
+ const fill = new B.HemisphericLight('Fill',new B.Vector3(0,1,0),scene);
+ fill.groundColor = new B.Color3(.68,.7,.75);
+ fill.specular = B.Color3.Black();
+ const curves = new B.ColorCurves();
+ img.colorCurves=curves;
+ const rig=studioRig(B,scene,key,fill,meshes,center,demo,scale);
+ if(!demo)$('rig').querySelector('[data-rig="Scene"]').remove();
+ const original = {world:"studio", shadows:true, env:1, angle:0, rig:'Original',style:'Soft',...rig.profiles.Original,occlusion:scene.getEngine().getCaps().textureFloatRender&&!bakedContacts(model)?1:0,warmth:0,sharpness:0,vignette:0,grain:0,contrast:1, saturation:0, bg:'#23292f', ev:.9};
+ let settings={...original}, selected=null, comparing=false;
+ const controls={};
+ function slider(where,id,name,min,max,step,update) {
+  const row=document.createElement('label'), input=document.createElement('input'), value=document.createElement('output');
+  input.id=id;input.type='range';input.min=min;input.max=max;input.step=step;
+  input.oninput=()=>{show(+input.value);update(+input.value)};
+  function show(n){input.value=n;value.textContent=id==='angle'?n+'°':n.toFixed(step===1?0:2)}
+  row.append(name,input,value);$(where).append(row);
+  controls[id]=show;
+ }
+ function illuminate() {
+  const s=comparing?original:settings;
+  scene.environmentTexture=worlds[s.world];
+  setLighting(scene,key,fill,img,s);
+  shadows.update(s);
+  rig.update(s);
+  $('shadows').checked=s.shadows;
+  const studio=s.rig==='Three'||s.rig==='Four';
+  $('balance').hidden=!studio;
+  $('sceneNote').hidden=s.rig!=='Scene';
+  $('rim').parentElement.hidden=!studio;
+  $('edge').parentElement.hidden=s.rig!=='Four';
+  $('key').parentElement.firstChild.textContent=s.rig==='Scene'?'Rear rim':'Key light';
+  $('fill').parentElement.firstChild.textContent=s.rig==='Scene'?'Front rim':'Fill light';
+  for(const button of $('rig').children)button.setAttribute('aria-pressed',s.rig===button.dataset.rig);
+  for(const button of $('balance').children){
+   const preset=rig.styles[button.textContent];
+   button.setAttribute('aria-pressed',s.style===button.textContent&&Object.keys(preset).every(id=>s[id]===preset[id]));
+  }
+  for(const id of ['key','fill','rim','edge'])controls[id](s[id]);
+  document.body.style.background=s.bg===original.bg?'':'radial-gradient(ellipse at 50% 42%, '+s.bg+', #101418)';
+  $('ev').value=s.ev;
+  exposure();
+  scene._setlinkWake?.();
+ }
+ function syncLight() {
+  $('environment').value=settings.world;
+  for(const id of Object.keys(original))controls[id]?.(settings[id]);
+  $('background').value=settings.bg;
+  illuminate();
+ }
+ for(const [where,id,label,min,max,step] of [
+  ['worldControls','env','Intensity',0,3,.05],['worldControls','angle','Rotation',-180,180,1],
+  ['lights','key','Key light',0,10,.05],['lights','fill','Fill light',0,8,.05],
+  ['lights','rim','Rim light',0,12,.05],['lights','edge','Lower edge',0,8,.05],
+  ['imageControls','contrast','Contrast',.5,1.5,.01],['imageControls','saturation','Saturation',-100,100,1]
+ ])slider(where,id,label,min,max,step,n=>{settings[id]=n;illuminate()});
+ $('ev').oninput=()=>{settings.ev=+$('ev').value;exposure()};
+ $('shadows').onchange=e=>{settings.shadows=e.target.checked;illuminate()};
+ $('background').oninput=e=>{settings.bg=e.target.value;illuminate()};
+ let worldRequest=0;
+ function cancelWorld(){
+  worldRequest++;
+  $('worldStatus').textContent='';
+  $('environment').value=settings.world;
+ }
+ $('environment').onchange=async e=>{
+  const name=e.target.value,request=++worldRequest;
+  const status=$('worldStatus');
+  status.textContent='';
+  if(!worlds[name]){
+   status.textContent='Preparing reflections…';
+   try{
+    const texture=await loadWorld(photoMaps[name]);
+    if(request!==worldRequest){texture.dispose();return}
+    worlds[name]=texture;
+   }catch{
+    if(request===worldRequest){
+     status.textContent='Could not load this environment.';
+     $('environment').value=settings.world;
+    }
+    return;
+   }
+  }
+  status.textContent='';
+  if(settings.world!==name)remember();
+  settings.world=name;illuminate();
+ };
+ for(const button of $('balance').children)button.onclick=()=>{
+  settings.style=button.textContent;
+  Object.assign(settings,rig.styles[settings.style]);
+  illuminate();
+ };
+ for(const button of $('rig').children)button.onclick=()=>{
+  const name=button.dataset.rig;
+  const studio=name==='Three'||name==='Four';
+  settings.rig=name;
+  Object.assign(settings,studio?rig.styles[settings.style]:rig.profiles[name]);
+  illuminate();
+ };
+ const group=selection(editor);
+ let add=false;
+ function roughNote(){
+  const targets=group.targets($('shared').checked);
+  const count=targets.filter(editor.overridden).length;
+  const mapped=targets.some(m=>editor.source.get(m).metallicTexture);
+  $('roughNote').textContent=count ? 'Uniform roughness on '+count+(count===1?' surface.':' surfaces.')+' Other maps stay active.' :
+   mapped ? (demo?'Roughness estimates the mapped value.':'Roughness shows the material factor.')+' Drag to set a uniform value.' : '';
+  $('restoreMap').hidden=!count;
+  $('restoreMap').textContent=mapped?'Restore roughness map':'Restore roughness';
+ }
+ $('restoreMap').onclick=()=>{edit({roughness:null});syncPick(true)};
+ function normalMaps(){
+  for(const mat of scene.materials)if(mat.bumpTexture)mat.disableBumpMap=!comparing&&!$('normals').checked;
+ }
+ let normals=true;
+ $('normals').onchange=()=>{remember();normals=$('normals').checked;normalMaps()};
+ const looks=new Map([['Original',editor.snapshot()]]);
+ let activeLook='Original',lookNumber=0;
+ function highlightLook(name){
+  activeLook=name;
+  for(const button of $('lookList').children)button.setAttribute('aria-pressed',button.textContent===name);
+  $('saveLook').disabled=name!==null&&name!=='Draft';
+ }
+ function drawLooks(){
+  $('lookList').replaceChildren();
+  for(const [name,look] of looks){
+   const button=document.createElement('button');
+   button.type='button';
+   button.textContent=name;
+   button.title='Apply '+name+' to all surfaces';
+   const colors=new Set();
+   for(const patch of look.values()){
+    const color=patch.color||patch.emission;
+    if(color)colors.add(color.toGammaSpace().toHexString());
+    if(colors.size===3)break;
+   }
+   for(const color of colors){
+    const dot=document.createElement('i');
+    dot.style.backgroundColor=color;
+    button.append(dot);
+   }
+   button.onclick=()=>{
+    if(activeLook===name)return;
+    remember();
+    if(activeLook===null&&name!=='Draft'){
+     looks.set('Draft',editor.snapshot());
+     drawLooks();
+    }
+    editor.restoreLook(look);
+    highlightLook(name);
+    updateSpill();normalMaps();syncPick(true);
+   };
+   $('lookList').append(button);
+  }
+  highlightLook(activeLook);
+ }
+ $('saveLook').onclick=()=>{
+  remember();
+  const name='Look '+(++lookNumber);
+  if(activeLook==='Draft')looks.delete('Draft');
+  looks.set(name,editor.snapshot());
+  activeLook=name;
+  drawLooks();
+ };
+ drawLooks();
+ function edit(patch) {
+  if(!comparing){
+   group.apply(patch,$('shared').checked);
+   highlightLook(null);
+   updateSpill();
+   normalMaps();
+   roughNote();
+  }
+ }
+ for(const [id,label,max] of [['brightness','Brightness',3],['metallic','Metallic',1],['roughness','Roughness',1],['coat','Clearcoat',1]])
+  slider('finish',id,label,0,max,.01,n=>edit({[id]:n}));
+ $('color').oninput=e=>edit({color:B.Color3.FromHexString(e.target.value).toLinearSpace()});
+ for(const [label,parts] of surfaceList(meshes,editor,demo)){
+  if(!parts.length)continue;
+  const section=document.createElement('optgroup');
+  section.label=label+' · '+parts.length;
+  for(const m of parts){
+   const mat=editor.source.get(m);
+   section.append(new Option((emits(mat)?'✦ ':'')+m.name+' · '+mat.name,meshes.indexOf(m)));
+  }
+  $('parts').append(section);
+ }
+ const camera=scene.activeCamera;
+ let previous=null;
+ function focusRing(mesh){
+  if(!previous)previous={target:camera.target.clone(),position:camera.position.clone(),offset:camera.targetScreenOffset.clone()};
+  const frame=ringView(B,mesh,scene.getEngine().getAspectRatio(camera));
+  previous.focus=frame.target.clone();
+  moveOrbit(camera,frame.target,frame.position);
+  select('');
+  $('previousView').hidden=false;
+ }
+ $('previousView').onclick=()=>{
+  if(previous){
+   moveOrbit(camera,previous.target,previous.position);
+   camera.targetScreenOffset.copyFrom(previous.offset);
+  }
+  previous=null;
+  select('');
+  $('previousView').hidden=true;
+ };
+ const emitters=meshes.filter(m=>emits(editor.source.get(m)));
+ const ring=demo&&emitters.find(m=>editor.source.get(m).name==='Blue Edge Glow.001');
+ const spill=ringSpill(B,scene,meshes,ring);
+ const defaultBloom=1.0, defaultSpill=.65;
+ let bloom=defaultBloom, spillAmount=defaultSpill;
+ function updateSpill(){spill?.update(spillAmount,!comparing)}
+ if(spill)slider('spillControl','spill','Light spill',0,1.5,.01,n=>{spillAmount=n;updateSpill()});
+ updateSpill();
+ const smooth=edgeSmoothing(B,scene,$('aaStatus'));
+ const finish=finishingPass(B,scene);
+ const defaultQuality=defaultAA(matchMedia('(pointer: coarse)').matches);
+ let quality;
+ function setQuality(level){
+  quality=level;
+  // Keep the finishing pass after FXAA when toggling AA off and on.
+  finish(settings,false);
+  $('aa').value=level;
+  smooth(level);
+  finish(settings,!comparing);
+  scene._setlinkWake?.();
+ }
+ $('aa').onchange=()=>{remember();setQuality($('aa').value)};
+ setQuality(defaultQuality);
+ const adjustments=[['warmth','Warmth',-1],['sharpness','Sharpness',0],['vignette','Vignette',0],['grain','Film grain',0,.5]];
+ if(scene.getEngine().getCaps().textureFloatRender){
+  adjustments.unshift(['occlusion','Ambient occlusion',0,2]);
+ }
+ for(const [id,label,min,max=1] of adjustments){
+  slider('finishControls',id,label,min,max,.01,n=>{settings[id]=n;finish(settings,!comparing);scene._setlinkWake?.()});
+ }
+ $('resetFinish').onclick=()=>{
+  for(const [id] of adjustments)controls[id](settings[id]=original[id]);
+  finish(settings,!comparing);
+  scene._setlinkWake?.();
+ };
+ const applyBloom=emissionBloom(B,scene,img);
+ function updateBloom(){applyBloom(bloom,!comparing);controls.bloom(bloom);scene._setlinkWake?.()}
+ slider('glowStrength','bloom','Bloom',0,3,.01,n=>{bloom=n;updateBloom()});
+ updateBloom();
+ for(const m of emitters){
+  const mat=editor.source.get(m), button=document.createElement('button');
+  button.textContent='✦ '+mat.name+(demo?'':' · '+m.name)+' · Focus';
+  button.title='Select and frame the emitting surface';
+  button.onclick=()=>{sampleMode(false);group.pick(m);syncPick();if(demo)focusRing(m);else $('centerView').click()};
+  $('emitList').append(button);
+ }
+ $('emitList').hidden=!emitters.length;
+ function displayPower(n){
+  $('power').value=Math.round(1000*Math.cbrt(n/200));
+  $('powerValue').textContent=String(+n.toFixed(2));
+  $('power').setAttribute('aria-valuetext',String(n));
+ }
+ $('power').oninput=e=>{
+  const n=powerAt(+e.target.value);
+  edit({strength:n});
+  $('powerValue').textContent=String(n);
+  $('power').setAttribute('aria-valuetext',String(n));
+ };
+ $('glowColor').oninput=e=>{
+  const v=editor.values(selected);
+  edit({emission:B.Color3.FromHexString(e.target.value).toLinearSpace(),strength:v.strength||4});
+  if(!v.strength)displayPower(4);
+ };
+ $('addGlow').onclick=$('blueGlow').onclick=()=>{edit(blueFinish(B));syncPick(true)};
+ $('muteGlow').onclick=()=>{edit({strength:0});displayPower(0)};
+ $('glowReset').onclick=()=>{edit({emission:null,strength:null});syncPick(true)};
+
+ const outline=silhouette(B,scene);
+ const inspector=createInspector(B,scene,meshes,editor.source,mark,model);
+ $('costTab').hidden=demo;
+ const view=scene.getEngine().getRenderingCanvas();
+ const cycle=pickCycle(group);
+ let sampling=false;
+ function sampleMode(on){
+  sampling=on;
+  $('sample').setAttribute('aria-pressed',on);
+  $('sampleNote').hidden=!on;
+  view.style.cursor=on?'crosshair':'';
+  cycle([]);
+ }
+ $('sample').onclick=()=>sampleMode(!sampling);
+ function sampleFrom(mesh){
+  remember();
+  edit(pickedColor(editor,mesh));
+  sampleMode(false);
+  syncPick(true);
+ }
+ function mark(){
+  if(!$('costPanel').hidden){
+   outline($('drawer').hidden?[]:inspector.targets());
+   scene._setlinkWake?.();
+   return;
+  }
+  const visible=!comparing && !$('drawer').hidden && !$('partsPanel').hidden;
+  const targets=visible?group.targets($('shared').checked):[];
+  outline(demo&&targets.length===1&&emits(editor.source.get(targets[0]))?[]:targets);
+  scene._setlinkWake?.();
+ }
+ // The glTF loader parents the primitives of a multi-material node under one transform.
+ function objectSurfaces(m){
+  if(!m?.parent || m.parent.name==='__root__' || editor.source.has(m.parent))return [];
+  return meshes.filter(part=>part.parent===m.parent);
+ }
+ function syncPick(keepScope=false){
+  const picks=[...group.picked], n=picks.length;
+  selected=picks.at(-1);
+  if(!keepScope||n!==1)$('shared').checked=false;
+  $('material').hidden=!n;
+  $('clear').disabled=!n;
+  $('selectAll').disabled=n===meshes.length;
+  $('parts').selectedIndex=0;
+  mark();
+  if(!n)return;
+  roughNote();
+  const v=editor.values(selected), count=editor.group(selected).length;
+  const names=new Set(picks.map(m=>editor.source.get(m)));
+  $('surface').textContent=n===1?selected.name+' · '+editor.source.get(selected).name:n+' surfaces · '+names.size+' materials';
+  const hasGlow=emits(editor.source.get(selected))||v.emission.asArray().some(x=>x>0);
+  $('addGlow').hidden=n!==1||hasGlow;
+  $('glow').hidden=n!==1||!hasGlow;
+  if(!$('glow').hidden){
+   $('glowColor').value=v.emission.toGammaSpace().toHexString();
+   displayPower(v.strength);controls.bloom(bloom);
+   $('spillControl').hidden=!spill||selected!==ring;
+   $('spillHint').hidden=$('spillControl').hidden;
+   if(spill)controls.spill(spillAmount);
+  }
+  $('surface').title=picks.map(m=>m.name).join(', ');
+  $('mixed').hidden=n===1;
+  $('saveGroup').hidden=n===1;
+  $('whole').hidden=!objectSurfaces(selected).some(m=>!group.picked.has(m));
+  $('color').value=v.color.toGammaSpace().toHexString();
+  for(const id of ['brightness','metallic','roughness','coat'])controls[id](v[id]);
+  $('scope').hidden=n!==1||count===1;
+  $('count').textContent='Edit all '+count+' matching surfaces';
+  $('restore').textContent=$('shared').checked?'Reset matching finishes':n>1?'Reset selected finishes':'Reset selected finish';
+ }
+ $('parts').onchange=e=>{
+  const mesh=meshes[+e.target.value];
+  if(sampling)return sampleFrom(mesh);
+  cycle([]);group.pick(mesh,add);syncPick();
+ };
+ $('add').onclick=()=>{add=!add;$('add').setAttribute('aria-pressed',add)};
+ $('whole').onclick=()=>{for(const m of objectSurfaces(selected))group.picked.add(m);syncPick()};
+ $('clear').onclick=()=>{sampleMode(false);group.picked.clear();syncPick()};
+ $('selectAll').onclick=()=>{
+  sampleMode(false);
+  cycle([]);
+  if(previous)$('previousView').click();
+  group.selectAll();
+  syncPick();
+ };
+ $('saveGroup').onclick=()=>{
+  group.keep();$('recall').hidden=false;
+  $('recall').textContent='Recall ('+group.picked.size+')';
+  $('saveGroup').textContent='Replace group';
+ };
+ $('recall').onclick=()=>{sampleMode(false);group.recall();syncPick()};
+ $('shared').onchange=()=>syncPick(true);
+ $('restore').onclick=()=>{edit(null);syncPick(true)};
+ syncPick();
+ function panel(name) {
+  if(name!=='parts')sampleMode(false);
+  if(name!=='cost'&&!$('costPanel').hidden)inspector.clear();
+  if(name==='cost'){
+   if(previous)$('previousView').click();
+   inspector.draw();
+  }
+  $('costPanel').hidden=name!=='cost';
+  $('editActions').hidden=$('editNote').hidden=name==='cost';
+  $('lightsPanel').hidden=name!=='lights';
+  $('partsPanel').hidden=name!=='parts';
+  $('postPanel').hidden=name!=='post';
+  mark();
+  for(const id of ['lights','parts','post','cost'])$(id+'Tab').setAttribute('aria-pressed',id===name);
+ }
+ $('costTab').onclick=()=>panel('cost');
+ $('lightsTab').onclick=()=>panel('lights');
+ $('partsTab').onclick=()=>panel('parts');
+ $('postTab').onclick=()=>panel('post');
+ let down=null;
+ view.addEventListener('contextmenu',e=>e.preventDefault());
+ view.addEventListener('pointerdown',e=>{
+  down=null;
+  if(!e.isPrimary || comparing || $('drawer').hidden || ![0,2].includes(e.button))return;
+  down={id:e.pointerId,button:e.button,x:e.clientX,y:e.clientY};
+ },true);
+ view.addEventListener('pointermove',e=>{
+  if(down && Math.hypot(e.clientX-down.x,e.clientY-down.y)>4){down=null;cycle([])}
+ },true);
+ view.addEventListener('pointercancel',()=>{down=null},true);
+ view.addEventListener('pointerup',e=>{
+  const start=down;
+  down=null;
+  if(!start||start.id!==e.pointerId||start.button!==e.button||comparing||$('drawer').hidden||
+     Math.hypot(e.clientX-start.x,e.clientY-start.y)>4)return;
+  if(!$('costPanel').hidden)return;
+  const rect=view.getBoundingClientRect();
+  const x=e.clientX-rect.left,y=e.clientY-rect.top;
+  const stack=orderedSurfaces(scene.multiPick(x,y,m=>editor.source.has(m))||[],editor);
+  if(e.button===2){
+   if(!stack.length)$('clear').click();
+   return;
+  }
+  if(!stack.length){cycle([]);return}
+  if(sampling)return sampleFrom(stack[0]);
+  if($('partsPanel').hidden)panel('parts');
+  cycle(stack,x,y,e.timeStamp,add||e.shiftKey);
+  syncPick();
+ },true);
+ function compare(on) {
+  cancelWorld();
+  $('environment').value=on?original.world:settings.world;
+  sampleMode(false);
+  comparing=on;updateBloom();finish(on?original:settings,true);
+  editor.compare(on);updateSpill();normalMaps();mark();
+  $('compare').setAttribute('aria-pressed',on);
+  $('compare').textContent=on?'Show edits':'Compare original';
+  historyButtons();
+  $('tools').disabled=on;
+  $('ev').disabled=on;
+  illuminate();
+ }
+ $('compare').onclick=()=>compare(!comparing);
+ $('resetAll').onclick=()=>{
+  bloom=defaultBloom;
+  spillAmount=defaultSpill;
+  normals=$('normals').checked=true;
+  setQuality(defaultQuality);
+  editor.reset();
+  highlightLook('Original');
+  settings={...original};
+  compare(false);
+  syncLight();
+  syncPick();
+ };
+
+
+ // Capture sparse overrides and share immutable saved looks across history entries.
+ const history=editHistory(()=>({
+  settings:{...settings},quality,normals,bloom,spillAmount,
+  surfaces:editor.snapshot(),looks:new Map(looks),activeLook,lookNumber
+ }),state=>{
+  cancelWorld();
+  settings={...state.settings};
+  normals=$('normals').checked=state.normals;
+  bloom=state.bloom;spillAmount=state.spillAmount;
+  looks.clear();
+  for(const [name,look] of state.looks)looks.set(name,look);
+  activeLook=state.activeLook;lookNumber=state.lookNumber;
+  editor.restoreLook(state.surfaces);
+  if(quality!==state.quality)setQuality(state.quality);
+  else finish(settings,true);
+  drawLooks();syncLight();normalMaps();updateBloom();updateSpill();syncPick(true);
+ });
+ function historyButtons(){
+  for(const action of ['undo','redo']){
+   $(action+'Count').textContent=history[action];
+   $(action).setAttribute('aria-description',history[action]+' steps available');
+  }
+  $('undo').disabled=comparing||!history.undo;
+  $('redo').disabled=comparing||!history.redo;
+  document.body.classList.toggle('has-history',Boolean(history.undo||history.redo));
+ }
+ function remember(control){
+  if(comparing)return;
+  history.record(control);
+  historyButtons();
+ }
+ const drawerNode=$('drawer');
+ drawerNode.addEventListener('input',e=>{
+  if(e.target.matches('input[type=range],input[type=color]')&&!$('costPanel').contains(e.target))remember(e.target);
+ },true);
+ for(const event of ['change','pointerdown','focusout'])drawerNode.addEventListener(event,history.end,true);
+ drawerNode.addEventListener('click',e=>{
+  if(e.target.closest('#rig button,#balance button,#restoreMap,#restore,#resetFinish,#addGlow,#blueGlow,#muteGlow,#glowReset'))remember();
+ },true);
+ $('shadows').addEventListener('change',()=>remember(),true);
+ $('resetAll').addEventListener('click',()=>{if(comparing)compare(false);remember()},true);
+ function step(redo){
+  if(comparing)return;
+  history.step(redo);historyButtons();
+ }
+ $('undo').onclick=()=>step(false);
+ $('redo').onclick=()=>step(true);
+ document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.isComposing||e.altKey||!(e.ctrlKey||e.metaKey)||comparing||
+     e.target.isContentEditable||e.target.closest?.('textarea,select,dialog,input:not([type=range]):not([type=color]):not([type=checkbox])'))return;
+  const key=e.key.toLowerCase();
+  if(key!=='z'&&!(e.ctrlKey&&key==='y'))return;
+  e.preventDefault();
+  step(key==='y'||e.shiftKey);
+ });
+ function drawer(open){
+  sampleMode(false);
+  if(open)document.body.classList.remove('clean-ui');
+  if(!open&&comparing)compare(false);
+  if(!open&&!$('costPanel').hidden)inspector.clear();
+  if(!open&&previous)$('previousView').click();
+  $('drawer').hidden=!open;mark();
+  document.body.classList.toggle('editing',open);
+  $('artist').setAttribute('aria-expanded',open);
+  window.dispatchEvent(new Event('resize'));
+  if(!open)$('centerView').click();
+ }
+ $('artist').onclick=()=>drawer($('drawer').hidden);
+ $('close').onclick=()=>drawer(false);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden){if(sampling)sampleMode(false);else drawer(false)}});
+ for(const button of document.querySelectorAll('button:not([title])')){
+  button.title=button.getAttribute('aria-label')||button.textContent.trim();
+ }
+ historyButtons();panel('lights');syncLight();
+ $('artist').hidden=false;
+ return {
+  inspectorMoving:inspector.moving,
+  resetInspection(){if(!$('costPanel').hidden)inspector.release(false)},
+  focusTarget(){return previous.focus},
+  orbitParts(){
+   if($('drawer').hidden)return [];
+   if(!$('costPanel').hidden)return inspector.orbit();
+   if(previous)return null;
+   return !$('partsPanel').hidden?[...group.picked]:[];
+  },
+  moved(){
+   shadows.refit();
+   moveSpill(spill,ring);
+   cycle([]);
+  },
+  leaveFocus(){
+   if(previous)$('previousView').click();
+  }
+ };
+}
+
+async function openScene(){
+ const B=BABYLON;
+ const engine=new B.Engine(canvas,true,{alpha:true,preserveDrawingBuffer:false,stencil:true});
+ engine.maxFPS=60;
+ engine.renderEvenInBackground=false;
+ const scene=new B.Scene(engine);
+ scene.useRightHandedSystem=true;
+ scene.clearColor=new B.Color4(0,0,0,0);
+ const camera=new B.ArcRotateCamera('Orbit',0,1,5,B.Vector3.Zero(),scene);
+ async function binary(name){
+  const response=await fetch(name,{cache:'no-store'});
+  if(!response.ok)throw Error('Could not load '+name);
+  return new Uint8Array(await response.arrayBuffer());
+ }
+ const model=await binary('tangents.glb');
+ let wakeRender=()=>{};
+ async function loadWorld(encoded){
+  const url=URL.createObjectURL(new Blob([await binary(encoded)]));
+  return new Promise((ok,fail)=>{
+   const texture=new B.HDRCubeTexture(url,scene,256,false,true,false,true,()=>{wakeRender(600);ok(texture)},fail);
+  }).finally(()=>URL.revokeObjectURL(url));
+ }
+ $('status').textContent='Loading model · '+(model.length/1e6).toFixed(2)+' MB';
+ const [{meshes,center,span},softbox]=await Promise.all([
+  importPreview(B,scene,model,!demo),
+  loadWorld(photoMaps.mono)
+ ]);
+ $('status').textContent='Filtering studio reflections…';
+ const studio=softbox;
+ scene.environmentTexture=softbox;
+ scene.activeCamera=camera;
+ const positions=cameraPositions(B,center,!demo);
+ camera.fov=.58;camera.minZ=span*.001;camera.maxZ=span*40;
+ camera.lowerRadiusLimit=span*.045;camera.upperRadiusLimit=span*9;
+ camera.wheelDeltaPercentage=.095;camera.pinchDeltaPercentage=.01;
+ camera.inertia=.72;
+ configurePan(camera,canvas,()=>wakeRender());
+ camera.attachControl(canvas,true);
+ const img=scene.imageProcessingConfiguration;
+ img.toneMappingEnabled=true;img.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;
+ const light=new B.DirectionalLight('Soft key',new B.Vector3(-1,-2,-1),scene);
+ light.intensity=1.25;
+ function exposure(){const v=Number($('ev').value);img.exposure=1.1*2**v;$('value').textContent=v.toFixed(1)+' EV';wakeRender()}
+ let artistState,clearPoint,explodeState;
+ function pose(name){
+  artistState?.resetInspection();
+  clearPoint?.();
+  artistState?.leaveFocus();
+  camera.targetScreenOffset.set(0,0);
+  const pos=positions.get(name);
+  if(!pos)throw Error('Missing camera '+name);
+  camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=0;
+  camera.inertialPanningX=camera.inertialPanningY=0;
+  camera.setTarget(center.clone());camera.setPosition(pos);
+  camera.radius=fitDistance(B,meshes,center,pos,camera.fov,engine.getAspectRatio(camera));
+  if(name==='CORNER' && camera.fov===.58){
+   const fit=Math.min(1,engine.getAspectRatio(camera)/1.03);
+   camera.radius=1.411*span/fit;
+   camera.targetScreenOffset.set(-.088*span*fit,.041*span*fit);
+  }
+  select(name);
+  wakeRender();
+ }
+ buttons.forEach(b=>b.onclick=()=>pose(b.dataset.view));
+ canvas.onpointerdown=()=>{select('');wakeRender()};canvas.onwheel=()=>{select('');wakeRender()};
+ $('reset').onclick=()=>{camera.fov=.58;pose('CORNER')};
+ window.addEventListener('resize',()=>{engine.resize();const b=buttons.find(b=>b.ariaPressed==='true');if(b)pose(b.dataset.view);wakeRender()});
+ $('reset').click();
+ const scale=demo?1:span;
+ const shadows=propShadows(B,scene,light,meshes,center,scale);
+ artistState=artist(B, scene, meshes, light, img, exposure, {softbox,studio},loadWorld,shadows,center,demo,scale,model);
+ if(demo)explodeState=installExplode(B,scene,meshes,camera,center,artistState);
+ const orbit=lockOrbit(B,camera,meshes,artistState);
+ clearPoint=orbitPicking(scene,meshes,orbit);
+
+ $('centerView').hidden=false;
+ $('centerView').onclick=()=>{
+  clearPoint();
+  artistState.leaveFocus();
+  orbit.centerView(engine.getAspectRatio(camera));
+  select('');
+  wakeRender();
+ };
+ function setCleanUI(on){
+  if(on&&!$('drawer').hidden)$('close').click();
+  document.body.classList.toggle('clean-ui',on);
+  wakeRender();
+ }
+ $('showUI').onclick=()=>setCleanUI(false);
+ const angleKeys={'1':'CORNER','2':'FRONT','3':'PROFILE','4':'BACK'};
+ document.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||
+     event.target.matches('input,select,textarea,[contenteditable]'))return;
+  const key=event.key.toLowerCase();
+  if(key==='escape'&&document.body.classList.contains('clean-ui')){setCleanUI(false);return}
+  if(key==='f')$('centerView').click();
+  else if(key==='r')$('reset').click();
+  else if(key==='h')setCleanUI(!document.body.classList.contains('clean-ui'));
+  else if(angleKeys[key])pose(angleKeys[key]);
+ });
+ const scheduler=renderScheduler(camera,()=>Boolean(artistState?.inspectorMoving?.()||explodeState?.active?.()));
+ wakeRender=(ms)=>scheduler.wake(performance.now(),ms);
+ scene._setlinkWake=wakeRender;
+ camera.onViewMatrixChangedObservable.add(()=>wakeRender());
+ scene.onNewTextureAddedObservable.add(()=>wakeRender(600));
+ for(const type of ['pointerdown','pointerup','wheel','keydown','input','change','click']){
+  document.addEventListener(type,()=>wakeRender(),true);
+ }
+ document.addEventListener('pointermove',e=>{if(e.buttons)wakeRender()},true);
+ document.addEventListener('fullscreenchange',()=>wakeRender(600));
+ await scene.whenReadyAsync();
+ scene.render();
+ $('status').hidden=true;
+ $('reset').hidden=false;
+ installFocal(camera);
+ installImageSave(scene);
+ const elapsed=((performance.now()-started)/1000).toFixed(2);
+ const prefix=(model.length/1e6).toFixed(2)+' MB  ·  '+elapsed+' s load  ·  ';
+ let last=0,reportedIdle=false;
+ wakeRender(600);
+ engine.runRenderLoop(()=>{
+  const now=performance.now();
+  if(!scheduler.shouldRender(now)){
+   if(!reportedIdle){
+    reportedIdle=true;
+    $('reviewStats').textContent=$('stats').textContent=prefix+'Idle';
+   }
+   return;
+  }
+  reportedIdle=false;
+  scene._setlinkIdleResume=scheduler.consumeResume();
+  scene.render();
+  scene._setlinkIdleResume=false;
+  if(now-last>500){
+   last=now;
+   $('reviewStats').textContent=$('stats').textContent=prefix+Math.round(engine.getFps())+' FPS';
+  }
+ });
+}
+openScene().catch(fallback);
+</script></html>
