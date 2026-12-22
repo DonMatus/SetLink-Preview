@@ -226,7 +226,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b2</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -392,14 +392,14 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  <p id="editNote">Preview only · Reloading clears edits</p>
 </aside>
 
-<footer><span id="hint">Drag to orbit · Double-click to set orbit point · Right-drag or Shift-drag to pan · F center · R reset · H hide UI</span><span id="stats">Review</span></footer>
+<footer><span id="hint">Drag to orbit · Double-click to set orbit point · Right-drag or Shift-drag to pan · F center · R reset · H hide UI</span><span id="stats">Preview</span></footer>
 <div id="status" role="status">Preparing studio…</div>
 <script>const started=performance.now()</script>
 <script src="babylon.js"></script>
 <script src="babylonjs.loaders.min.js"></script>
 <script>
 const demo=false;
-const viewerConfig={"schema":1,"mode":"prop","default_floor":"none","eye_height":1.73,"cameras":[]};
+const viewerConfig={"schema":1,"mode":"prop","default_floor":"none","eye_height":1.73,"materials_editing":true,"cameras":[]};
 const $=id=>document.getElementById(id), canvas=$('viewport'), buttons=[...document.querySelectorAll('[data-view]')];
 const bytes=str=>Uint8Array.fromBase64 ? Uint8Array.fromBase64(str) : Uint8Array.from(atob(str), c=>c.charCodeAt(0));
 function select(view){buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));$('angles')?.querySelectorAll('.sceneCam').forEach(b=>b.setAttribute('aria-pressed','false'))}
@@ -451,10 +451,11 @@ function fitDistance(B,meshes,center,pos,fov,aspect){
  }
  return distance;
 }
-async function importPreview(B,scene,model,general){
- // Independent meshes allow one occurrence of a linked material to be edited.
+async function importPreview(B,scene,model,general,materialsEditing=true){
+ // Independent meshes allow one occurrence of a linked material to be edited;
+ // Sets with materials editing disabled keep glTF GPU instancing enabled.
  const plugins=B.SceneLoader.OnPluginActivatedObservable;
- const observer=general&&plugins.add(plugin=>{
+ const observer=general&&materialsEditing&&plugins.add(plugin=>{
   if(plugin.name==='gltf')plugin.createInstances=false;
  });
  try{
@@ -818,12 +819,31 @@ function modelDocument(model){
  const length=view.getUint32(12,true);
  return JSON.parse(new TextDecoder().decode(model.subarray(20,20+length)));
 }
+function bakedContactCoverage(model){
+ const doc=modelDocument(model),mats=doc.materials||[],texs=doc.textures||[],imgs=doc.images||[];
+ let baked=0,opaque=0;
+ const isSetLinkAO=m=>{
+  const tex=texs[m?.occlusionTexture?.index];
+  return /^SetLinkAO(?:[.]\d+)?$/.test(imgs[tex?.source]?.name||'');
+ };
+ for(const mesh of doc.meshes||[])for(const prim of mesh.primitives||[]){
+  const mat=prim.material!==undefined?mats[prim.material]:null;
+  if(mat?.alphaMode==='BLEND')continue;
+  opaque++;
+  if(isSetLinkAO(mat))baked++;
+ }
+ if(!opaque&&mats.length){
+  for(const mat of mats){
+   if(mat?.alphaMode==='BLEND')continue;
+   opaque++;
+   if(isSetLinkAO(mat))baked++;
+  }
+ }
+ return {baked,opaque,ratio:opaque?baked/opaque:0};
+}
 function bakedContacts(model){
- const doc=modelDocument(model);
- return doc.materials?.some(m=>{
-  const tex=doc.textures?.[m.occlusionTexture?.index];
-  return /^SetLinkAO(?:[.]\d+)?$/.test(doc.images?.[tex?.source]?.name||'');
- })||false;
+ const {baked,opaque}=bakedContactCoverage(model);
+ return opaque>0&&baked===opaque;
 }
 function embeddedImages(model){
  const doc=modelDocument(model);
@@ -2246,8 +2266,9 @@ function blueFinish(B){
 }
 function powerAt(step){return Math.round(200*(step/1000)**3*100)/100}
 
-function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,center,demo,scale,model,studioFloor=null) {
+function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,center,demo,scale,model,studioFloor=null,materialsEditing=true) {
  const editor = finishEditor(B,meshes);
+ $('partsTab').hidden=!materialsEditing;
  const fill = new B.HemisphericLight('Fill',new B.Vector3(0,1,0),scene);
  fill.groundColor = new B.Color3(.68,.7,.75);
  fill.specular = B.Color3.Black();
@@ -2405,7 +2426,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
     }
     editor.restoreLook(look);
     highlightLook(name);
-    updateSpill();normalMaps();syncPick(true);
+    updateSpill();normalMaps();syncPick(true);scene._setlinkWake?.();
    };
    $('lookList').append(button);
   }
@@ -2427,6 +2448,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
    updateSpill();
    normalMaps();
    roughNote();
+   scene._setlinkWake?.();
   }
  }
  for(const [id,label,max] of [['brightness','Brightness',3],['metallic','Metallic',1],['roughness','Roughness',1],['coat','Clearcoat',1]])
@@ -2623,6 +2645,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  $('restore').onclick=()=>{edit(null);syncPick(true)};
  syncPick();
  function panel(name) {
+  if(name==='parts'&&!materialsEditing)name='lights';
   if(name!=='parts')sampleMode(false);
   if(name!=='cost'&&!$('costPanel').hidden)inspector.clear();
   if(name==='cost'){
@@ -2645,7 +2668,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  view.addEventListener('contextmenu',e=>e.preventDefault());
  view.addEventListener('pointerdown',e=>{
   down=null;
-  if(!e.isPrimary || comparing || $('drawer').hidden || ![0,2].includes(e.button))return;
+  if(!materialsEditing || !e.isPrimary || comparing || $('drawer').hidden || ![0,2].includes(e.button))return;
   down={id:e.pointerId,button:e.button,x:e.clientX,y:e.clientY};
  },true);
  view.addEventListener('pointermove',e=>{
@@ -2742,7 +2765,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  $('resetAll').addEventListener('click',()=>{if(comparing)compare(false);remember()},true);
  function step(redo){
   if(comparing)return;
-  history.step(redo);historyButtons();
+  history.step(redo);historyButtons();scene._setlinkWake?.();
  }
  $('undo').onclick=()=>step(false);
  $('redo').onclick=()=>step(true);
@@ -2799,6 +2822,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
 async function openScene(){
  const B=BABYLON;
  const cfg=(typeof viewerConfig==='object'&&viewerConfig)||null;
+ const materialsEditing=cfg?.materials_editing??(cfg?.mode!=='set');
  const engine=new B.Engine(canvas,true,{alpha:true,preserveDrawingBuffer:false,stencil:true});
  engine.maxFPS=60;
  engine.renderEvenInBackground=false;
@@ -2821,7 +2845,7 @@ async function openScene(){
  }
  $('status').textContent='Loading model · '+(model.length/1e6).toFixed(2)+' MB';
  const [{meshes,center,span,min,max,cameras:assetCameras},softbox]=await Promise.all([
-  importPreview(B,scene,model,!demo),
+  importPreview(B,scene,model,!demo,materialsEditing),
   loadWorld(photoMaps.mono)
  ]);
  $('status').textContent='Filtering studio reflections…';
@@ -2869,7 +2893,7 @@ async function openScene(){
  const scale=demo?1:span;
  const shadows=propShadows(B,scene,light,meshes,center,scale);
  const studioFloor=createStudioFloor(B,scene,meshes,{preset:cfg?.default_floor||'none'});
- artistState=artist(B, scene, meshes, light, img, exposure, {softbox,studio},loadWorld,shadows,center,demo,scale,model,studioFloor);
+ artistState=artist(B, scene, meshes, light, img, exposure, {softbox,studio},loadWorld,shadows,center,demo,scale,model,studioFloor,materialsEditing);
  if(demo)explodeState=installExplode(B,scene,meshes,camera,center,artistState);
  const orbit=lockOrbit(B,camera,meshes,artistState);
  clearPoint=orbitPicking(scene,meshes,orbit);
@@ -2936,6 +2960,7 @@ async function openScene(){
  }
  document.addEventListener('pointermove',e=>{if(e.buttons)wakeRender()},true);
  document.addEventListener('fullscreenchange',()=>wakeRender(600));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeRender(600)});
  await scene.whenReadyAsync();
  scene.render();
  $('status').hidden=true;

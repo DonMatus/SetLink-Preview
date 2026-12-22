@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b",
+  "version": "0.22.3-milestone-b2",
   "source_branch": "feat/viewer-milestone-b",
-  "source_commit": "11b51c9",
+  "source_commit": "3e1699d",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 PR #5 Viewer Milestone B Preview",
-  "summary": "Optional PBR Studio Floors (default Floating/None + Shadow Catcher, Matte White, Worn Metal, Dark Concrete), Set Walkthrough Mode (WASD + drag-look + mobile thumbstick), Named Scene Cameras, and render-on-demand.",
-  "review": "Verify Prop 04 floats by default, test Lighting -> Studio floor presets (Shadow Catcher, Matte White, Worn Metal, Dark Concrete), toggle Walk/Orbit in header nav, and check Idle readout when still."
+  "title": "Prop 04 \u00b7 Milestone B + SL-M010 Alignment",
+  "summary": "Floating prop default + 4 PBR studio floors, Set Walkthrough + Named Cameras, Set materials_editing opt-in (glTF instancing preserved), mixed-AO coverage fix, and visibilitychange/undo wake hardening.",
+  "review": "Check Studio floor presets, Orbit/Walk toggle, Idle GPU wake on tab return and undo/redo, and unobstructed layout."
 }
