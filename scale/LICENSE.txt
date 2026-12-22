@@ -1,1 +1,1 @@
-human_cc0.glb is derived from "Slim Male Base Mesh" (Mint.gg), dedicated to the public domain under CC0 1.0 Universal (no attribution required). Textures and UVs stripped; vertices normalized to 1.0 m unit height with feet at y = 0.
+human_cc0.glb is derived from "Slim Male Base Mesh" (Mint.gg), and hand_cc0.glb is derived from "Hand Base Mesh" (Mint.gg). Both are dedicated to the public domain under CC0 1.0 Universal (no attribution required). Textures and UVs stripped; vertices normalized to 1.0 m unit height with base at y = 0.

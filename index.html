@@ -2,8 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src blob:">
-<title>SetLink · Prop 04 · Ghosted Human Scale & Director Calibration</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; connect-src blob: data:; img-src blob: data: file:; worker-src blob:">
+<title>SetLink · Prop 04 · Actor Heights & Ghosted Hand Scale</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#e8ebed;background:radial-gradient(ellipse at 50% 42%,#41484e,#1c2025 70%,#131619);font:14px system-ui;overflow:hidden}
@@ -79,8 +79,9 @@ body.clean-ui header,body.clean-ui footer,body.clean-ui .rail,body.clean-ui .cam
 #pinsPanel{width:min(360px,94vw);display:flex;flex-direction:column;gap:8px;max-height:72dvh}
 #scalePanel{width:min(324px,92vw);display:flex;flex-direction:column;gap:8px}
 #pinClose,#scaleClose{font-size:20px;padding:2px 9px}
-.pinBar,.pinFoot,.scaleBar{display:flex;gap:5px;flex-wrap:wrap}
-.pinBar button,.pinFoot button,.scaleBar button{flex:1;justify-content:center;font-size:12px;padding:7px 8px;white-space:nowrap}
+.pinBar,.pinFoot,.scaleBar,.scaleHeights{display:flex;gap:5px;flex-wrap:wrap}
+.pinBar button,.pinFoot button,.scaleBar button,.scaleHeights button{flex:1;justify-content:center;font-size:12px;padding:7px 8px;white-space:nowrap}
+.scaleHeights button{font-size:11px;padding:5px 6px}
 .pinBar button:disabled,.pinFoot button:disabled,#scaleReset:disabled{opacity:.4}
 .scaleRow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
 .scaleRow label{padding:0;gap:5px;white-space:nowrap;font-size:12px;color:#c3cdd2}
@@ -272,7 +273,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b9</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b10</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -315,7 +316,8 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  <div class="shotRow"><strong>Scale &amp; dimensions</strong><button id="scaleClose" type="button" aria-label="Close scale panel">×</button></div>
  <p id="scaleSummary"></p>
  <div class="scaleBar"><button id="scaleShow" type="button" aria-pressed="false">Dimensions</button><button id="scaleUnits" type="button" aria-pressed="false">Metric</button></div>
- <div class="scaleRow"><label for="scaleRefType">Reference</label><select id="scaleRefType" aria-label="Scale reference object"><option value="auto">Auto</option><option value="human">Human (5' 8")</option><option value="bar30">Studio bar (30 cm)</option><option value="bar10">Tabletop bar (10 cm)</option><option value="none">None</option></select></div>
+ <div class="scaleRow"><label for="scaleRefType">Reference</label><select id="scaleRefType" aria-label="Scale reference object"><option value="auto">Auto</option><option value="human">Human (actor)</option><option value="hand">Hand (19 cm / 7.5")</option><option value="bar30">Studio bar (30 cm)</option><option value="bar10">Tabletop bar (10 cm)</option><option value="none">None</option></select></div>
+ <div class="scaleHeights" id="scaleHeights" hidden><button type="button" data-h="1.63" aria-pressed="false">5' 4" · 1.63 m</button><button type="button" data-h="1.73" aria-pressed="true">5' 8" · 1.73 m</button><button type="button" data-h="1.83" aria-pressed="false">6' 0" · 1.83 m</button></div>
  <div class="scaleRow"><label for="scaleTarget">Longest (<span id="scaleUnitLabel">cm</span>)</label><input id="scaleTarget" type="number" step="any" min="0.1" aria-label="Set real-world longest dimension"></div>
  <div class="scaleRow"><label for="scaleSlider">Scale <output id="scaleMult">1.00×</output></label><input id="scaleSlider" type="range" min="-200" max="100" step="1" value="0" aria-label="Director scale calibration"><button id="scaleReset" type="button" disabled>1×</button></div>
 </div>
@@ -350,8 +352,8 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
    <small class="sectionTitle">ENVIRONMENT</small>
    <select id="environment" aria-label="Environment" title="Change reflections and ambient light without changing exposure">
     <option value="studio">Studio</option>
-    <option value="mono">Studio · Octabox</option>
-    <option value="softbox">Softbox</option>
+    
+    
     <option value="outdoor">Meadow · Trees and grass</option>
     <option value="sunny">Sunny hills · Kloofendal</option>
     <option value="overcast">Overcast · Approaching storm</option>
@@ -455,14 +457,14 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  <p id="editNote">Preview only · Reloading clears edits</p>
 </aside>
 
-<footer><span id="hint">Drag to orbit · Double-click to set orbit point · Right-drag or Shift-drag to pan · F center · R reset · H hide UI</span><span id="stats">Web Preview</span></footer>
+<footer><span id="hint">Drag to orbit · Double-click to set orbit point · Right-drag or Shift-drag to pan · F center · R reset · H hide UI</span><span id="stats">Local GLB</span></footer>
 <div id="status" role="status">Preparing studio…</div>
 <script>const started=performance.now()</script>
 <script src="babylon.js"></script>
 <script src="babylonjs.loaders.min.js"></script>
 <script>
 const demo=false;
-const viewerConfig={"schema":1,"mode":"prop","default_floor":"shadow","eye_height":1.73,"materials_editing":true,"review":{"kind":"PROP","material_edits":true},"scale_human":"scale/human_cc0.glb","floor_textures":{"worn_metal":{"albedo":"floors/metal046b_color_2k.jpg","metallicRoughness":"floors/metal046b_orm_2k.jpg","normal":"floors/metal046b_normal_2k.jpg","tile":2.2,"bumpLevel":0.45,"color":[0.92,0.94,0.98],"envIntensity":1.15},"studio_concrete":{"albedo":"floors/concrete036_color_2k.jpg","metallicRoughness":"floors/concrete036_orm_2k.jpg","normal":"floors/concrete036_normal_2k.jpg","tile":2.4,"bumpLevel":0.35,"color":[0.42,0.44,0.48],"envIntensity":0.95},"matte_white":{"albedo":"floors/concrete046_color_2k.jpg","metallicRoughness":"floors/concrete046_orm_2k.jpg","normal":"floors/concrete046_normal_2k.jpg","tile":2.5,"bumpLevel":0.14,"color":[0.98,0.98,0.97],"envIntensity":0.85}},"cameras":[]};
+const viewerConfig={"schema":1,"mode":"prop","default_floor":"shadow","eye_height":1.73,"materials_editing":true,"review":{"kind":"PROP","material_edits":true},"scale_human":"scale/human_cc0.glb","floor_textures":{"worn_metal":{"albedo":"floors/metal046b_color_2k.jpg","metallicRoughness":"floors/metal046b_orm_2k.jpg","normal":"floors/metal046b_normal_2k.jpg","tile":2.2,"bumpLevel":0.45,"color":[0.92,0.94,0.98],"envIntensity":1.15},"studio_concrete":{"albedo":"floors/concrete036_color_2k.jpg","metallicRoughness":"floors/concrete036_orm_2k.jpg","normal":"floors/concrete036_normal_2k.jpg","tile":2.4,"bumpLevel":0.35,"color":[0.42,0.44,0.48],"envIntensity":0.95},"matte_white":{"albedo":"floors/concrete046_color_2k.jpg","metallicRoughness":"floors/concrete046_orm_2k.jpg","normal":"floors/concrete046_normal_2k.jpg","tile":2.5,"bumpLevel":0.14,"color":[0.98,0.98,0.97],"envIntensity":0.85}},"cameras":[],"scale_hand":"scale/hand_cc0.glb"};
 const $=id=>document.getElementById(id), canvas=$('viewport'), buttons=[...document.querySelectorAll('[data-view]')];
 const bytes=str=>Uint8Array.fromBase64 ? Uint8Array.fromBase64(str) : Uint8Array.from(atob(str), c=>c.charCodeAt(0));
 function select(view){buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));$('angles')?.querySelectorAll('.sceneCam').forEach(b=>b.setAttribute('aria-pressed','false'))}
@@ -2338,8 +2340,9 @@ function createCalloutPins(B,scene,camera,meshes,canvas,model,options={}){
 }
 
 // SL-R003: Opt-in scale reference & dimensions overlay (zero GPU allocation until enabled).
-// Supports director real-world scale calibration, selectable references (CC0 ghosted human
-// or 10/30 cm studio bars), metric/imperial units, and per-model localStorage persistence.
+// Supports director real-world scale calibration, actor height presets (5'4"/5'8"/6'0"),
+// ghosted CC0 human & hand GLBs, 10/30 cm studio bars, metric/imperial units, and persistence.
+const HUMAN_HEIGHTS={1.63:"5' 4\"",1.73:"5' 8\"",1.83:"6' 0\""};
 function formatDimension(m,unit='metric'){
  if(!Number.isFinite(m))return '—';
  const v=Math.abs(m);
@@ -2366,17 +2369,22 @@ function measureBounds(ms){
  const dx=x1-x0,dy=y1-y0,dz=z1-z0,span=Math.hypot(dx,dy,dz);
  return F(span)&&span>1e-6?{min:{x:x0,y:y0,z:z0},max:{x:x1,y:y1,z:z1},size:[dx,dy,dz],center:[(x0+x1)*.5,(y0+y1)*.5,(z0+z1)*.5],span}:null;
 }
-function chooseScaleReference(span){
+function humanSpec(h=1.73){
+ const v=Number.isFinite(h)&&h>=1&&h<=2.4?+h.toFixed(2):1.73;
+ return {kind:'human',height:v,metricLabel:v.toFixed(2)+' m',imperialLabel:HUMAN_HEIGHTS[v]||formatDimension(v,'imperial')};
+}
+function chooseScaleReference(span,humanH=1.73){
  if(!Number.isFinite(span)||span<.8)return {kind:'bar',length:.1,metricLabel:'10 cm',imperialLabel:'3.9"'};
  if(span<2.2)return {kind:'bar',length:.3,metricLabel:'30 cm',imperialLabel:'11.8"'};
- return {kind:'human',height:1.73,metricLabel:'1.73 m',imperialLabel:'5\' 8"'};
+ return humanSpec(humanH);
 }
-function resolveScaleReference(span,mode='auto'){
+function resolveScaleReference(span,mode='auto',humanH=1.73){
  if(mode==='none')return null;
- if(mode==='human')return {kind:'human',height:1.73,metricLabel:'1.73 m',imperialLabel:'5\' 8"'};
+ if(mode==='human')return humanSpec(humanH);
+ if(mode==='hand')return {kind:'hand',height:.19,metricLabel:'19 cm',imperialLabel:'7.5"'};
  if(mode==='bar30')return {kind:'bar',length:.3,metricLabel:'30 cm',imperialLabel:'11.8"'};
  if(mode==='bar10')return {kind:'bar',length:.1,metricLabel:'10 cm',imperialLabel:'3.9"'};
- return chooseScaleReference(span);
+ return chooseScaleReference(span,humanH);
 }
 function scaleModelKey(model){
  const bytes=model instanceof Uint8Array?model:new Uint8Array(0);
@@ -2391,19 +2399,21 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
  const setA=(n,k,v)=>n?.setAttribute?.(k,String(v)),wake=ms=>scene?._setlinkWake?.(ms);
  const bSet=(b,p,t)=>{if(b){setA(b,'aria-pressed',p);b.textContent=t}};
  const clampScale=v=>Number.isFinite(v)&&v>0?Math.min(10,Math.max(.01,v)):1;
- const cleanMode=m=>['auto','human','bar30','bar10','none'].includes(m)?m:'auto';
+ const clampH=v=>Number.isFinite(v)&&v>=1&&v<=2.4?+v.toFixed(2):1.73;
+ const cleanMode=m=>['auto','human','hand','bar30','bar10','none'].includes(m)?m:'auto';
  const storeKey=opt.model?scaleModelKey(opt.model):'';
  let src=meshes||[],bd=measureBounds(src);
- let sf=clampScale(opt.scaleFactor??1),refMode=cleanMode(opt.reference===false?'none':(opt.refMode||'auto'));
+ let sf=clampScale(opt.scaleFactor??1),humH=clampH(opt.humanHeight??1.73);
+ let refMode=cleanMode(opt.reference===false?'none':(opt.refMode||'auto'));
  let en=false,sRef=refMode!=='none',u=opt.unit==='imperial'?'imperial':'metric';
- let built=false,dirty=false,dead=false,obs=null,root=null,barNode=null,humNode=null,anc=null,refA=null;
- let humLoading=false,humLoaded=false,ghostMat=null;
- const bm=[],barMs=[],humMs=[],mats=[],pills=[];
+ let built=false,dirty=false,dead=false,obs=null,root=null,barNode=null,humNode=null,handNode=null,anc=null,refA=null,ghostMat=null;
+ const assetState={human:{loading:false,loaded:false},hand:{loading:false,loaded:false}};
+ const bm=[],barMs=[],humMs=[],handMs=[],mats=[],pills=[];
  const [ly,pn,tg,cl,sh,rf,un,sm]=['Layer','Panel','Toggle','Close','Show','Ref','Units','Summary'].map(s=>el('scale'+s));
- const [rfSel,tgtIn,uLbl,slIn,multEl,rstBtn]=['RefType','Target','UnitLabel','Slider','Mult','Reset'].map(s=>el('scale'+s));
+ const [rfSel,hBar,tgtIn,uLbl,slIn,multEl,rstBtn]=['RefType','Heights','Target','UnitLabel','Slider','Mult','Reset'].map(s=>el('scale'+s));
  const fd=v=>formatDimension(v,u),rLbl=s=>u==='imperial'?s.imperialLabel:s.metricLabel;
  const rawMax=()=>bd?Math.max(bd.size[0],bd.size[1],bd.size[2]):0;
- const activeSpec=()=>!sRef||!bd?null:resolveScaleReference(bd.span*sf,refMode);
+ const activeSpec=()=>!sRef||!bd?null:resolveScaleReference(bd.span*sf,refMode,humH);
  const getSummary=()=>bd?'W '+fd(bd.size[0]*sf)+' × H '+fd(bd.size[1]*sf)+' × D '+fd(bd.size[2]*sf):'';
  function loadStore(){
   if(!storeKey||typeof localStorage==='undefined')return;
@@ -2411,20 +2421,25 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
    const d=JSON.parse(localStorage.getItem(storeKey)||'null');
    if(!d||typeof d!=='object')return;
    if(Number.isFinite(d.scale))sf=clampScale(d.scale);
+   if(Number.isFinite(d.humanHeight))humH=clampH(d.humanHeight);
    if(d.refMode){refMode=cleanMode(d.refMode);sRef=refMode!=='none'}
   }catch{}
  }
  function saveStore(){
   if(!storeKey||typeof localStorage==='undefined')return;
-  try{localStorage.setItem(storeKey,JSON.stringify({scale:+sf.toFixed(5),refMode}))}catch{}
+  try{localStorage.setItem(storeKey,JSON.stringify({scale:+sf.toFixed(5),refMode,humanHeight:humH}))}catch{}
  }
  function syncUI(){
   const spec=activeSpec();
   if(sm)sm.textContent=getSummary()||'No measurable bounds';
   bSet(sh,en,en?'Hide overlay':'Show overlay');
-  bSet(rf,sRef,(sRef?'Hide ':'Show ')+(spec?(spec.kind==='human'?'Human ':'Bar ')+rLbl(spec):'Reference'));
+  bSet(rf,sRef,(sRef?'Hide ':'Show ')+(spec?(spec.kind==='human'?'Human ':spec.kind==='hand'?'Hand ':'Bar ')+rLbl(spec):'Reference'));
   bSet(un,u==='imperial',u==='imperial'?'Imperial (ft/in)':'Metric (m/cm)');
   if(rfSel)rfSel.value=sRef?refMode:'none';
+  if(hBar){
+   hBar.hidden=spec?.kind!=='human';
+   for(const b of hBar.children||[])if(b.dataset?.h)setA(b,'aria-pressed',Math.abs(Number(b.dataset.h)-humH)<.02);
+  }
   if(uLbl)uLbl.textContent=u==='imperial'?'in':'cm';
   if(tgtIn&&bd){
    const cur=rawMax()*sf*(u==='imperial'?39.37007874:100);
@@ -2468,11 +2483,12 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   return mat;
  }
  function drop3D(){
-  for(const m of [...bm,...barMs,...humMs])m.dispose?.();
+  for(const m of [...bm,...barMs,...humMs,...handMs])m.dispose?.();
   for(const m of mats)m.dispose?.(false,false);
-  bm.length=barMs.length=humMs.length=mats.length=0;
-  barNode?.dispose?.();humNode?.dispose?.();root?.dispose?.();
-  barNode=humNode=root=anc=refA=ghostMat=null;built=dirty=humLoading=humLoaded=false;
+  bm.length=barMs.length=humMs.length=handMs.length=mats.length=0;
+  barNode?.dispose?.();humNode?.dispose?.();handNode?.dispose?.();root?.dispose?.();
+  barNode=humNode=handNode=root=anc=refA=ghostMat=null;built=dirty=false;
+  for(const k of ['human','hand'])assetState[k].loading=assetState[k].loaded=false;
  }
  function buildFallbackHuman(P){
   if(!B?.MeshBuilder||!humNode)return;
@@ -2489,28 +2505,36 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
    add(cyl('arm'+(s<0?'L':'R'),.58,.085,.06,10),s*.23,1.13,1,1,1,s*-.06);
   }
  }
- async function loadHumanAsset(){
-  if(dead||!opt.humanUrl||humLoading||humLoaded||!B?.SceneLoader?.ImportMeshAsync||typeof fetch!=='function')return;
-  humLoading=true;
+ function buildFallbackHand(P){
+  if(!B?.MeshBuilder||!handNode)return;
+  const MB=B.MeshBuilder,fm=ghostMat;
+  const box=(n,w,h,d,x,y,rz=0)=>{
+   const m=MB.CreateBox?.(P+n,{width:w,height:h,depth:d},scene);if(!m)return;
+   m.position.set(x,y,0);if(rz&&m.rotation)m.rotation.z=rz;m.material=fm;handMs.push(prep(m,handNode));
+  };
+  box('palm',.42,.48,.13,0,.28);
+  for(const [i,x,h] of [[0,-.16,.36],[1,-.06,.45],[2,.05,.48],[3,.15,.41]])box('f'+i,.085,h,.085,x,.52+h*.5);
+  box('thumb',.095,.3,.095,.27,.42,-.52);
+ }
+ async function loadGhostAsset(key,url,node,bucket){
+  const st=assetState[key];
+  if(dead||!url||st.loading||st.loaded||!B?.SceneLoader?.ImportMeshAsync||typeof fetch!=='function')return;
+  st.loading=true;
   try{
-   const resp=await fetch(opt.humanUrl,{cache:'force-cache'});
+   const resp=await fetch(url,{cache:'force-cache'});
    if(!resp.ok||dead)return;
    const data=new Uint8Array(await resp.arrayBuffer());
-   if(dead||!humNode)return;
+   if(dead||!node)return;
    const res=await B.SceneLoader.ImportMeshAsync('','',data,scene,null,'.glb');
-   if(dead||!humNode){for(const m of res.meshes||[])m.dispose?.();return}
+   if(dead||!node){for(const m of res.meshes||[])m.dispose?.();return}
    const loaded=(res.meshes||[]).filter(m=>m.getTotalVertices?.()>0);
    if(!loaded.length)return;
-   for(const old of humMs)old.dispose?.();
-   humMs.length=0;
-   for(const m of loaded){
-    m.material?.dispose?.(false,false);
-    m.material=ghostMat;
-    humMs.push(prep(m,humNode));
-   }
+   for(const old of bucket)old.dispose?.();
+   bucket.length=0;
+   for(const m of loaded){m.material?.dispose?.(false,false);m.material=ghostMat;bucket.push(prep(m,node))}
    for(const m of res.meshes||[])if(!loaded.includes(m))m.dispose?.();
-   humLoaded=true;applyRefTransform();vis();wake(500);
-  }catch{}finally{humLoading=false}
+   st.loaded=true;applyRefTransform();vis();wake(500);
+  }catch{}finally{st.loading=false}
  }
  function applyRefTransform(){
   if(!bd||!built)return;
@@ -2522,11 +2546,13 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
    if(barNode){barNode.position?.set(rx,y0,rz);barNode.scaling?.set(L,L,L)}
    refA=[rx+L*.5,y0+L*.12,rz];
   }else{
-   const H=spec.height/sf,gap=Math.max(span*.08,H*.18);
-   const hx=x1+gap+H*.16,hz=z1+Math.min(Math.max(span*.12,H*.12),H*.5);
-   if(humNode){humNode.position?.set(hx,y0,hz);humNode.scaling?.set(H,H,H);if(humNode.rotation)humNode.rotation.y=2.59}
+   const H=spec.height/sf,isHand=spec.kind==='hand',gap=Math.max(span*.08,H*.22);
+   const hx=x1+gap+H*(isHand?.26:.16),hz=z1+Math.min(Math.max(span*.1,H*.12),H*.5);
+   const node=isHand?handNode:humNode;
+   if(node){node.position?.set(hx,y0,hz);node.scaling?.set(H,H,H);if(node.rotation)node.rotation.y=2.59}
    refA=[hx,y0+H*.92,hz];
-   if(en&&opt.humanUrl&&!humLoaded&&!humLoading)loadHumanAsset();
+   const url=isHand?opt.handUrl:opt.humanUrl;
+   if(en&&url)loadGhostAsset(spec.kind,url,node,isHand?handMs:humMs);
   }
   anc=[[(x0+x1)*.5,y0,z1],[x0,(y0+y1)*.5,z1],[x0,y0,(z0+z1)*.5],refA];
  }
@@ -2536,8 +2562,8 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   const {min:{x:x0,y:y0,z:z0},max:{x:x1,y:y1,z:z1},span}=bd;
   scene?.setRenderingAutoClearDepthStencil?.(1,false,false,false);
   root=T?new T(P+'root',scene):null;
-  barNode=T?new T(P+'bar',scene):null;humNode=T?new T(P+'human',scene):null;
-  if(barNode&&root)barNode.parent=root;if(humNode&&root)humNode.parent=root;
+  barNode=T?new T(P+'bar',scene):null;humNode=T?new T(P+'human',scene):null;handNode=T?new T(P+'hand',scene):null;
+  for(const n of [barNode,humNode,handNode])if(n&&root)n.parent=root;
   const c=[0,1,2,3,4,5,6,7].map(i=>V(i&1?x1:x0,i&4?y1:y0,i&2?z1:z0)),t=Math.min(span*.025,.08);
   const addL=(n,lines,col,a)=>{
    const m=MB.CreateLineSystem?.(P+n,{lines},scene);if(!m)return;
@@ -2552,14 +2578,16 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   }
   ghostMat=makeGhostMat(P+'ghost');
   buildFallbackHuman(P);
+  buildFallbackHand(P);
   built=true;dirty=false;
   applyRefTransform();
  }
  const vis=()=>{
-  const spec=activeSpec(),showBar=en&&spec?.kind==='bar',showHum=en&&spec?.kind==='human';
+  const k=activeSpec()?.kind;
   for(const m of bm){m.setEnabled?.(en);m.isVisible=en}
-  for(const m of barMs){m.setEnabled?.(showBar);m.isVisible=showBar}
-  for(const m of humMs){m.setEnabled?.(showHum);m.isVisible=showHum}
+  for(const [arr,want] of [[barMs,'bar'],[humMs,'human'],[handMs,'hand']]){
+   const on=en&&k===want;for(const m of arr){m.setEnabled?.(on);m.isVisible=on}
+  }
  };
  function refreshOverlay(){
   if(dead||!ly)return;
@@ -2570,11 +2598,11 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   if(!pills.length||!B?.Vector3?.Project||!B?.Matrix?.Identity||!scene?.getTransformMatrix)return;
   const w=canvas?.clientWidth||canvas?.width||1,h=canvas?.clientHeight||canvas?.height||1;
   const vp=B.Viewport?new B.Viewport(0,0,w,h):{x:0,y:0,width:w,height:h},tm=scene.getTransformMatrix(),id=B.Matrix.Identity();
-  const spec=activeSpec(),lbl=['W '+fd(bd.size[0]*sf),'H '+fd(bd.size[1]*sf),'D '+fd(bd.size[2]*sf),spec?(spec.kind==='human'?'Scale ':'Bar ')+rLbl(spec):''];
+  const spec=activeSpec(),pre=spec?.kind==='human'?'Scale ':spec?.kind==='hand'?'Hand ':'Bar ';
+  const lbl=['W '+fd(bd.size[0]*sf),'H '+fd(bd.size[1]*sf),'D '+fd(bd.size[2]*sf),spec?pre+rLbl(spec):''];
   for(let i=0;i<pills.length;i++){
    const d=pills[i],a=anc[i];
-   if(i===3&&(!spec||!a)){d.hidden=true;continue}
-   if(!a){d.hidden=true;continue}
+   if(!a||(i===3&&!spec)){d.hidden=true;continue}
    const p=B.Vector3.Project(new B.Vector3(a[0],a[1],a[2]),id,tm,vp);
    if(!p||!Number.isFinite(p.x+p.y+p.z)||p.z<0||p.z>1||p.x<-80||p.x>w+80||p.y<-40||p.y>h+40){d.hidden=true;continue}
    const px=w>120?Math.max(8,Math.min(w-96,p.x)):p.x,py=h>56?Math.max(16,Math.min(h-28,p.y)):p.y;
@@ -2595,10 +2623,14 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   saveStore();sync();if(chg&&en)wake();return sRef;
  }
  function setRefMode(mode){
-  if(dead)return refMode;const nxt=cleanMode(mode);
-  refMode=nxt;sRef=nxt!=='none';
+  if(dead)return refMode;refMode=cleanMode(mode);sRef=refMode!=='none';
   if(built){applyRefTransform();vis()}
   saveStore();sync();if(en)wake();return refMode;
+ }
+ function setHumanHeight(meters){
+  if(dead)return humH;const nxt=clampH(meters),chg=Math.abs(nxt-humH)>1e-4;humH=nxt;
+  if(built){applyRefTransform();vis()}
+  saveStore();sync();if(chg&&en)wake();return humH;
  }
  function setScaleFactor(factor){
   if(dead)return sf;const nxt=clampScale(factor),chg=Math.abs(nxt-sf)>1e-6;sf=nxt;
@@ -2631,6 +2663,7 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
  if(sh)sh.onclick=()=>setEnabled(!en);
  if(rf)rf.onclick=()=>setReference(!sRef);
  if(rfSel)rfSel.onchange=()=>setRefMode(rfSel.value);
+ if(hBar)for(const b of hBar.children||[])if(b.dataset?.h)b.onclick=()=>setHumanHeight(Number(b.dataset.h));
  if(un)un.onclick=()=>setUnit(u==='metric'?'imperial':'metric');
  if(slIn)slIn.oninput=()=>setScaleFactor(10**(Number(slIn.value)/100));
  if(tgtIn)tgtIn.onchange=()=>{
@@ -2643,6 +2676,7 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
  return {
   updateBounds,setEnabled,isEnabled:()=>en,setUnit,getUnit:()=>u,
   setReference,setRefMode,getRefMode:()=>refMode,
+  setHumanHeight,getHumanHeight:()=>humH,
   setScaleFactor,getScaleFactor:()=>sf,setTargetLongest,
   close,refreshOverlay,getSummary,dispose,
  };
@@ -3668,7 +3702,7 @@ async function openScene(){
    }
   }
  });
- scaleOverlay=createScaleOverlay(B,scene,camera,meshes,canvas,{model,humanUrl:cfg?.scale_human||null});
+ scaleOverlay=createScaleOverlay(B,scene,camera,meshes,canvas,{model,humanUrl:cfg?.scale_human||null,handUrl:cfg?.scale_hand||null});
  for(const cam of extractSceneCameras(B,{cameras:assetCameras},span,cfg)){
   const b=document.createElement('button');
   b.type='button';b.className='sceneCam';b.dataset.camera=cam.id;

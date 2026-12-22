@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b9",
-  "source_branch": "feat/viewer-milestone-b",
-  "source_commit": "636383a",
+  "version": "0.22.3-milestone-b10",
+  "source_branch": "main",
+  "source_commit": "a7eb5b0",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 CC0 Ghosted Human Scale Figure & Director Scale Calibration",
-  "summary": "Replaces procedural mannequin with a sleek CC0 anatomical standing human (human_cc0.glb, 357 KB geometry-only) rendered with a translucent Fresnel ghosting shader, plus Reference picker (Auto/Human/30 cm/10 cm/None) and Director real-world scale calibration (longest-side input + logarithmic scale slider + localStorage persistence). Preserves f430477 Prop 04 AO/Bloom defaults and cabin/.",
-  "review": "Open the Ruler panel to inspect the Fresnel-ghosted anatomical human figure, switch references, and dial Prop 04's real-world size via Longest (cm/in) or the Scale slider."
+  "title": "Prop 04 \u00b7 Actor Height Presets & Ghosted CC0 Human Hand Scale Reference",
+  "summary": "Built from unified SetLink main (a7eb5b0). Adds one-click Actor Height presets (5' 4\" / 1.63 m, 5' 8\" / 1.73 m, 6' 0\" / 1.83 m) for the ghosted CC0 human plus a ghosted CC0 Human Hand (19 cm / 7.5\", hand_cc0.glb, 342 KB geometry-only) reference for handheld props. Preserves f430477 Prop 04 AO (1.63/max 3) & Bloom (3.0/max 5) defaults and cabin/.",
+  "review": "Open the Ruler panel to toggle 5' 4\" / 5' 8\" / 6' 0\" on the CC0 human or switch Reference to Hand (19 cm / 7.5\") to judge handheld grip scale beside Prop 04."
 }
