@@ -275,7 +275,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="pivotBadge" hidden title="Return to whole-prop orbit" aria-label="Clear orbit point">Orbit point <span aria-hidden="true">×</span></button>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b13</small></div>
+<header><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg>SetLink <small> / WEB · 0.22.3-milestone-b14</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -3638,9 +3638,11 @@ async function openScene(){
  scene.environmentTexture=softbox;
  scene.activeCamera=camera;
  const positions=cameraPositions(B,center,!demo);
+ const portable=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
  camera.fov=.58;camera.minZ=span*.001;camera.maxZ=span*40;
  camera.lowerRadiusLimit=span*.045;camera.upperRadiusLimit=span*9;
  camera.wheelDeltaPercentage=.095;camera.pinchDeltaPercentage=.01;
+ if(portable){camera.angularSensibilityX=480;camera.angularSensibilityY=520}
  camera.inertia=.72;
  configurePan(camera,canvas,()=>wakeRender());
  camera.attachControl(canvas,true);
@@ -3690,7 +3692,6 @@ async function openScene(){
  $('reset').click();
  const scale=demo?1:span;
  const shadows=propShadows(B,scene,light,meshes,center,scale);
- const portable=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
  const defaultFloor=cfg?.default_floor??(reviewMode==='set'?'none':'shadow');
  const studioFloor=createStudioFloor(B,scene,meshes,{preset:defaultFloor,textureSize:portable?512:1024,textures:cfg?.floor_textures||null});
  artistState=artist(B, scene, meshes, light, img, exposure, {softbox,studio},loadWorld,shadows,center,demo,scale,model,studioFloor,materialsEditing);

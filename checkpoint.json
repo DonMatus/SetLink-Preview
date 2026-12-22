@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b13",
+  "version": "0.22.3-milestone-b14",
   "source_branch": "main",
-  "source_commit": "e0294d7",
+  "source_commit": "011db08",
   "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 Mobile High AA, Exact Centering & Mobile Bottom Hint",
-  "summary": "Defaults mobile anti-aliasing to High (Fine edges), fixes 2-pass viewport centering so Prop 04 lands dead-center on both desktop and portrait mobile phones, and displays 'Click and drag to rotate \u00b7 Pinch to zoom' centered at the bottom on mobile. Preserves Sean's approved Post defaults (AO 1.55/max 3, Sharpness 0.06, Vignette 0.58, Bloom 3.0/max 5) and cabin/.",
+  "title": "Prop 04 \u00b7 Faster Mobile Touch Orbit, Exact Centering & High Mobile AA",
+  "summary": "Increases mobile touch orbit speed (~2x quicker: angularSensibilityX=480, Y=520 on pointer:coarse touchscreens while leaving desktop unchanged). Preserves exact 3-pass centering on desktop & mobile, mobile High Fine edges AA, mobile bottom hint ('Click and drag to rotate \u00b7 Pinch to zoom'), Sean's Post defaults (AO 1.55, Sharpness 0.06, Vignette 0.58, Bloom 3.0), and cabin/.",
   "review": "Open on desktop or phone to verify Prop 04 is dead-center, mobile AA defaults to High \u00b7 Fine edges, and mobile shows 'Click and drag to rotate \u00b7 Pinch to zoom' at the bottom."
 }
