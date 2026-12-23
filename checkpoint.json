@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b15",
+  "version": "0.22.3-milestone-b16",
   "source_branch": "main",
-  "source_commit": "a5f99ce",
-  "date": "2026-12-22",
-  "title": "Prop 04 \u00b7 Top-Left Title & Project Slate + Mobile Touch & Centering Polish",
-  "summary": "Displays asset Title / Project ('Prop 04 / SetLink') in the top-left on both desktop and mobile (wired end-to-end from new Blender sidebar Project & Title export fields with automatic .blend filename fallback). Preserves ~2x quicker mobile touch orbit, exact 3-pass centering on desktop & mobile, mobile High Fine edges AA, mobile bottom hint, Sean's Post defaults (AO 1.55, Sharpness 0.06, Vignette 0.58, Bloom 3.0), and cabin/.",
-  "review": "Check top-left 'Prop 04 / SetLink' on both desktop and mobile, dead-center framing, faster mobile touch rotate, High Fine edges AA, and bottom hint."
+  "source_commit": "8a08596",
+  "date": "2026-12-23",
+  "title": "Prop 04 \u00b7 Shareable Review Links (#sl= URL State)",
+  "summary": "Adds one-click Copy review link button in the top toolbar encoding camera framing (Orbit or Walk), callout pins, director scale calibration, actor height / ghosted hand reference, and studio floor into a compact #sl= URL hash. Opening the link restores the exact review state automatically with toast feedback. Preserves Prop 04 approved Post defaults, top-left Prop 04 / SetLink slate, mobile polish, and cabin/.",
+  "review": "Dial a custom angle, scale/hand reference, callout pin, and floor, click the link icon to copy the #sl= URL, and open it in a fresh tab to verify exact state restore."
 }
