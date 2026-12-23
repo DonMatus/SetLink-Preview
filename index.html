@@ -280,7 +280,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <div id="shareToast" role="status" aria-live="polite" hidden></div>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header data-version="0.22.3-milestone-b16"><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg><span id="brandTitle">SetLink</span> <small id="brandMeta"> / WEB · 0.22.3-milestone-b16</small></div>
+<header data-version="0.22.3-milestone-b17"><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg><span id="brandTitle">SetLink</span> <small id="brandMeta"> / WEB · 0.22.3-milestone-b17</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -2704,7 +2704,8 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
 const SHARE_PREFIX='#sl=';
 const SHARE_FLOORS=new Set(['none','shadow','matte_white','worn_metal','studio_concrete']);
 const SHARE_REFS=new Set(['auto','human','hand','bar30','bar10','none']);
-const SHARE_TAGS=new Set(['Note','Change','Approved']);
+const SHARE_TAGS=new Set(['note','change','approved']);
+const _shTag=t=>{const s=String(t||'').trim().toLowerCase();return SHARE_TAGS.has(s)?s:'note'};
 
 const _shR=(v,d=4)=>{const n=Number(v);if(!Number.isFinite(n))return null;const p=10**d,r=Math.round(n*p)/p;return Object.is(r,-0)?0:r};
 const _shV=(v,l=3,d=4)=>{if(!Array.isArray(v)||v.length<l)return null;const o=[];for(let i=0;i<l;i++){const r=_shR(v[i],d);if(r===null)return null;o.push(r)}return o};
@@ -2743,8 +2744,9 @@ function _shCam(c){
 function _shPin(p){
  if(!p||typeof p!=='object')return null;
  const pos=_shV(p.p||p.position);if(!pos)return null;
- const out={p:pos,n:_shV(p.n||p.normal,3,3)||[0,1,0],t:String(p.t??p.text??'').trim().slice(0,140)};
- const tag=SHARE_TAGS.has(p.g||p.tag)?(p.g||p.tag):'Note';if(tag!=='Note')out.g=tag;
+ const out={p:pos,n:_shV(p.n||p.normal,3,3)||[0,1,0],t:String(p.t??p.note??p.text??'').trim().slice(0,140)};
+ const mesh=String(p.m??p.mesh??'').trim().slice(0,64);if(mesh&&mesh!=='Surface')out.m=mesh;
+ const tag=_shTag(p.g??p.tag);if(tag!=='note')out.g=tag;
  const cam=_shCam(p.c||p.camera);if(cam)out.c=cam;return out;
 }
 function _shClean(raw){
@@ -2810,7 +2812,7 @@ function createShareLink(B,scene,camera,deps={}){
    if(on||u==='i'||r!=='auto'||Math.abs(sf-1)>1e-4||Math.abs(hh-1.73)>1e-3)st.sc={on,u,r,sf,hh};
   }
   const list=pins?.getPins?.()||[];
-  if(list.length)st.p=list.slice(0,24).map(p=>({p:p.position,n:p.normal,t:p.text,g:p.tag,c:p.camera}));
+  if(list.length)st.p=list.slice(0,24).map(p=>({p:p.position,n:p.normal,t:p.note??p.text,m:p.mesh,g:p.tag,c:p.camera}));
   return _shClean(st)||st;
  }
  function buildUrl(baseHref){
@@ -2856,7 +2858,7 @@ function createShareLink(B,scene,camera,deps={}){
    if(st.sc.on!=null)scaleOverlay.setEnabled?.(Boolean(st.sc.on));
   }
   if(st.p&&pins?.importJSON){
-   try{pins.importJSON(JSON.stringify({version:1,pins:st.p.map((p,i)=>({id:i+1,position:p.p,normal:p.n,text:p.t,tag:p.g||'Note',camera:expandCam(p.c)}))}))}catch{}
+   try{pins.importJSON(JSON.stringify({schema:1,pins:st.p.map((p,i)=>({id:i+1,mesh:p.m||'Surface',position:p.p,normal:p.n,note:p.t,tag:p.g||'note',camera:expandCam(p.c)}))}))}catch{}
   }
   if(st.c){
    select?.('');

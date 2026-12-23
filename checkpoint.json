@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b16",
+  "version": "0.22.3-milestone-b17",
   "source_branch": "main",
-  "source_commit": "8a08596",
+  "source_commit": "55cda98",
   "date": "2026-12-23",
   "title": "Prop 04 \u00b7 Shareable Review Links (#sl= URL State)",
-  "summary": "Adds one-click Copy review link button in the top toolbar encoding camera framing (Orbit or Walk), callout pins, director scale calibration, actor height / ghosted hand reference, and studio floor into a compact #sl= URL hash. Opening the link restores the exact review state automatically with toast feedback. Preserves Prop 04 approved Post defaults, top-left Prop 04 / SetLink slate, mobile polish, and cabin/.",
+  "summary": "Fixes Shareable Review Link pin metadata mapping so pin notes, status tags (Note/Change/Approved), and part mesh names round-trip cleanly alongside camera framing, studio floor, and director scale/hand calibration. Preserves Prop 04 defaults, mobile polish, top-left Prop 04 / SetLink slate, and cabin/.",
   "review": "Dial a custom angle, scale/hand reference, callout pin, and floor, click the link icon to copy the #sl= URL, and open it in a fresh tab to verify exact state restore."
 }
