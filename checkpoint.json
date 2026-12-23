@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b17",
+  "version": "0.22.3-milestone-b18",
   "source_branch": "main",
-  "source_commit": "55cda98",
+  "source_commit": "0b5241c",
   "date": "2026-12-23",
-  "title": "Prop 04 \u00b7 Shareable Review Links (#sl= URL State)",
-  "summary": "Fixes Shareable Review Link pin metadata mapping so pin notes, status tags (Note/Change/Approved), and part mesh names round-trip cleanly alongside camera framing, studio floor, and director scale/hand calibration. Preserves Prop 04 defaults, mobile polish, top-left Prop 04 / SetLink slate, and cabin/.",
-  "review": "Dial a custom angle, scale/hand reference, callout pin, and floor, click the link icon to copy the #sl= URL, and open it in a fresh tab to verify exact state restore."
+  "title": "Prop 04 \u00b7 Material / Finish Swatches (SL-R002) & Shareable Review Links",
+  "summary": "Adds director-facing Finish Swatches popover (Original, Gunmetal, Brushed Alloy, Matte Stealth, Desert Tan, Olive Drab, Gloss Ceramic, custom viewerConfig.swatches, and session-saved looks) preserving glass & glowing emitters, synced with Undo/Redo and Shareable Review Links (#sl=). Preserves Prop 04 approved Post defaults, top-left Prop 04 / SetLink slate, dead-center framing, mobile polish, and cabin/.",
+  "review": "Click the 4-dot Finish Swatches icon in the top toolbar to compare Gunmetal, Brushed Alloy, Matte Stealth, Desert Tan, Olive Drab, Gloss Ceramic, and Original, then click the Link icon to share the active finish."
 }

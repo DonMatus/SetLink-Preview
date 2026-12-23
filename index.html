@@ -79,7 +79,13 @@ body.clean-ui header,body.clean-ui footer,body.clean-ui .rail,body.clean-ui .cam
 #pinCount{position:absolute;top:2px;right:2px;min-width:15px;height:15px;padding:0 4px;border-radius:9px;background:#b4ecd7;color:#10231e;font:700 10px/15px ui-monospace,monospace;text-align:center}
 #pinsPanel{width:min(360px,94vw);display:flex;flex-direction:column;gap:8px;max-height:72dvh}
 #scalePanel{width:min(324px,92vw);display:flex;flex-direction:column;gap:8px}
-#pinClose,#scaleClose{font-size:20px;padding:2px 9px}
+#swatchPanel{width:min(284px,90vw);display:flex;flex-direction:column;gap:8px}
+#pinClose,#scaleClose,#swatchClose{font-size:20px;padding:2px 9px}
+.swatchGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.swatchChip{justify-content:flex-start;gap:7px;padding:7px 8px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff1a;font-size:12px;text-align:left;min-width:0}
+.swatchChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swatchChip[aria-pressed=true]{background:#9ae5c828;border-color:#9ae5c888;color:#d6f5e8}
+.swatchDot{width:14px;height:14px;border-radius:50%;flex-shrink:0;border:1px solid #ffffff44;box-shadow:inset 0 1px 2px #0006}
 .pinBar,.pinFoot,.scaleBar,.scaleHeights{display:flex;gap:5px;flex-wrap:wrap}
 .pinBar button,.pinFoot button,.scaleBar button,.scaleHeights button{flex:1;justify-content:center;font-size:12px;padding:7px 8px;white-space:nowrap}
 .scaleHeights button{font-size:11px;padding:5px 6px}
@@ -280,7 +286,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <div id="shareToast" role="status" aria-live="polite" hidden></div>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header data-version="0.22.3-milestone-b17"><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg><span id="brandTitle">SetLink</span> <small id="brandMeta"> / WEB · 0.22.3-milestone-b17</small></div>
+<header data-version="0.22.3-milestone-b18"><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg><span id="brandTitle">SetLink</span> <small id="brandMeta"> / WEB · 0.22.3-milestone-b18</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -290,6 +296,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="shareLink" aria-label="Copy review link" hidden title="Copy shareable review link (camera, pins, scale and floor)"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1l-1.5 1.5M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg></button>
 <button id="pinToggle" hidden aria-label="Callout pins" aria-controls="pinsPanel" aria-expanded="false" title="Surface callout pins and review notes"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span id="pinCount" hidden></span></button>
 <button id="scaleToggle" hidden aria-label="Scale and dimensions" aria-controls="scalePanel" aria-expanded="false" title="Real-world dimensions and scale reference"><svg viewBox="0 0 24 24"><path d="M3 15 15 3l6 6-12 12-6-6Z M8 10l2 2 M11 7l2 2 M14 4l2 2 M5 13l2 2"/></svg></button>
+<button id="swatchToggle" hidden aria-label="Finish swatches" aria-controls="swatchPanel" aria-expanded="false" title="Switch material finish swatches"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5"/><circle cx="16" cy="8" r="3.5"/><circle cx="8" cy="16" r="3.5"/><circle cx="16" cy="16" r="3.5"/></svg></button>
 <button id="centerView" hidden aria-label="Center view" title="Center selection or whole prop (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg></button>
 <button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="navMode" hidden aria-pressed="false" title="Switch to eye-height Set Walkthrough (WASD + drag-look)">Walk</button><button id="artist" hidden aria-expanded="false" title="Toggle lighting, materials, post and optimization">Visuals</button></nav></header>
 <div class="rail" id="explodeControls" hidden>
@@ -328,6 +335,10 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  <div class="scaleHeights" id="scaleHeights" hidden><button type="button" data-h="1.63" aria-pressed="false">5' 4" · 1.63 m</button><button type="button" data-h="1.73" aria-pressed="true">5' 8" · 1.73 m</button><button type="button" data-h="1.83" aria-pressed="false">6' 0" · 1.83 m</button></div>
  <div class="scaleRow"><label for="scaleTarget">Longest (<span id="scaleUnitLabel">cm</span>)</label><input id="scaleTarget" type="number" step="any" min="0.1" aria-label="Set real-world longest dimension"></div>
  <div class="scaleRow"><label for="scaleSlider">Scale <output id="scaleMult">1.00×</output></label><input id="scaleSlider" type="range" min="-200" max="100" step="1" value="0" aria-label="Director scale calibration"><button id="scaleReset" type="button" disabled>1×</button></div>
+</div>
+<div hidden class="cameraPanel" id="swatchPanel" role="region" aria-label="Material finish swatches">
+ <div class="shotRow"><strong>Finish swatches</strong><button id="swatchClose" type="button" aria-label="Close finish swatches">×</button></div>
+ <div class="swatchGrid" id="swatchList" role="group" aria-label="Finish presets"></div>
 </div>
 <dialog id="imageDialog" aria-labelledby="imageTitle">
  <div class="shotRow"><strong id="imageTitle">Save image</strong><button id="closeImage" aria-label="Close image">×</button></div>
@@ -996,7 +1007,7 @@ function installFocal(camera){
    toggle.setAttribute('aria-expanded',toggle===active);
   }
   if(active){
-   for(const [pId,bId] of [['pinsPanel','pinToggle'],['scalePanel','scaleToggle']]){
+   for(const [pId,bId] of [['pinsPanel','pinToggle'],['scalePanel','scaleToggle'],['swatchPanel','swatchToggle']]){
     const p=$(pId);if(p&&!p.hidden){p.hidden=true;$(bId)?.setAttribute('aria-expanded',false)}
    }
   }
@@ -2192,7 +2203,7 @@ function createCalloutPins(B,scene,camera,meshes,canvas,model,options={}){
  function setPanelOpen(open){
   if(!panel)return;
   panel.hidden=!open;toggle?.setAttribute('aria-expanded',open);
-  if(open)for(const [pId,bId] of [['angles','angleToggle'],['lenses','focal'],['scalePanel','scaleToggle']]){
+  if(open)for(const [pId,bId] of [['angles','angleToggle'],['lenses','focal'],['scalePanel','scaleToggle'],['swatchPanel','swatchToggle']]){
    const p=$(pId);if(p&&!p.hidden){p.hidden=true;$(bId)?.setAttribute('aria-expanded',false)}
   }
  }
@@ -2468,7 +2479,7 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
  }
  function setPanel(o){
   if(!pn)return;pn.hidden=!o;setA(tg,'aria-expanded',o);
-  if(o)for(const [p,b] of [['angles','angleToggle'],['lenses','focal'],['pinsPanel','pinToggle']]){
+  if(o)for(const [p,b] of [['angles','angleToggle'],['lenses','focal'],['pinsPanel','pinToggle'],['swatchPanel','swatchToggle']]){
    const n=el(p);if(n&&!n.hidden){n.hidden=true;setA(el(b),'aria-expanded',false)}
   }
  }
@@ -2700,202 +2711,75 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
 }
 
 // Shareable Review Links — compact #sl= URL hash encoder/decoder and live restore.
-// Vanilla Babylon.js 9.40 module; inlines directly into viewer/index.html.
-const SHARE_PREFIX='#sl=';
-const SHARE_FLOORS=new Set(['none','shadow','matte_white','worn_metal','studio_concrete']);
-const SHARE_REFS=new Set(['auto','human','hand','bar30','bar10','none']);
-const SHARE_TAGS=new Set(['note','change','approved']);
+const SHARE_PREFIX='#sl=',SHARE_FLOORS=new Set(['none','shadow','matte_white','worn_metal','studio_concrete']),SHARE_REFS=new Set(['auto','human','hand','bar30','bar10','none']),SHARE_TAGS=new Set(['note','change','approved']);
 const _shTag=t=>{const s=String(t||'').trim().toLowerCase();return SHARE_TAGS.has(s)?s:'note'};
-
 const _shR=(v,d=4)=>{const n=Number(v);if(!Number.isFinite(n))return null;const p=10**d,r=Math.round(n*p)/p;return Object.is(r,-0)?0:r};
 const _shV=(v,l=3,d=4)=>{if(!Array.isArray(v)||v.length<l)return null;const o=[];for(let i=0;i<l;i++){const r=_shR(v[i],d);if(r===null)return null;o.push(r)}return o};
-function _shToB64(s){
- let b='';
- if(typeof TextEncoder==='function'){for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c)}
- else b=unescape(encodeURIComponent(s));
- return (typeof btoa==='function'?btoa(b):Buffer.from(b,'binary').toString('base64')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-}
-function _shFromB64(s){
- if(typeof s!=='string'||!/^[A-Za-z0-9_-]+$/.test(s))return null;
- const p=s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4);
- const b=typeof atob==='function'?atob(p):Buffer.from(p,'base64').toString('binary');
- if(typeof TextDecoder==='function'){
-  const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
-  return new TextDecoder('utf-8',{fatal:true}).decode(a);
- }
- return decodeURIComponent(escape(b));
-}
+function _shToB64(s){let b='';if(typeof TextEncoder==='function'){for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c)}else b=unescape(encodeURIComponent(s));return (typeof btoa==='function'?btoa(b):Buffer.from(b,'binary').toString('base64')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function _shFromB64(s){if(typeof s!=='string'||!/^[A-Za-z0-9_-]+$/.test(s))return null;const p=s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4),b=typeof atob==='function'?atob(p):Buffer.from(p,'base64').toString('binary');if(typeof TextDecoder==='function'){const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new TextDecoder('utf-8',{fatal:true}).decode(a)}return decodeURIComponent(escape(b))}
 function _shCam(c){
  if(!c||typeof c!=='object')return null;
  const m=c.m||c.kind,f=_shR(c.f??c.fov,4);
- if(m==='w'||m==='walk'){
-  const p=_shV(c.p||c.position),y=_shR(c.y??c.yaw),pi=_shR(c.pi??c.pitch);
-  if(!p||y===null||pi===null)return null;
-  const o={m:'w',p,y,pi};if(f!==null&&f>.05&&f<3.05)o.f=f;return o;
- }
- if(m==='o'||m==='orbit'){
-  const a=_shR(c.a??c.alpha),b=_shR(c.b??c.beta),r=_shR(c.r??c.radius),t=_shV(c.t||c.target);
-  if(a===null||b===null||r===null||r<=0||!t)return null;
-  const o={m:'o',a,b,r,t},off=_shV(c.o||c.offset,2);
-  if(f!==null&&f>.05&&f<3.05)o.f=f;if(off&&(off[0]||off[1]))o.o=off;return o;
- }
+ if(m==='w'||m==='walk'){const p=_shV(c.p||c.position),y=_shR(c.y??c.yaw),pi=_shR(c.pi??c.pitch);if(!p||y===null||pi===null)return null;const o={m:'w',p,y,pi};if(f!==null&&f>.05&&f<3.05)o.f=f;return o}
+ if(m==='o'||m==='orbit'){const a=_shR(c.a??c.alpha),b=_shR(c.b??c.beta),r=_shR(c.r??c.radius),t=_shV(c.t||c.target);if(a===null||b===null||r===null||r<=0||!t)return null;const o={m:'o',a,b,r,t},off=_shV(c.o||c.offset,2);if(f!==null&&f>.05&&f<3.05)o.f=f;if(off&&(off[0]||off[1]))o.o=off;return o}
  return null;
 }
-function _shPin(p){
- if(!p||typeof p!=='object')return null;
- const pos=_shV(p.p||p.position);if(!pos)return null;
- const out={p:pos,n:_shV(p.n||p.normal,3,3)||[0,1,0],t:String(p.t??p.note??p.text??'').trim().slice(0,140)};
- const mesh=String(p.m??p.mesh??'').trim().slice(0,64);if(mesh&&mesh!=='Surface')out.m=mesh;
- const tag=_shTag(p.g??p.tag);if(tag!=='note')out.g=tag;
- const cam=_shCam(p.c||p.camera);if(cam)out.c=cam;return out;
-}
+function _shPin(p){if(!p||typeof p!=='object')return null;const pos=_shV(p.p||p.position);if(!pos)return null;const out={p:pos,n:_shV(p.n||p.normal,3,3)||[0,1,0],t:String(p.t??p.note??p.text??'').trim().slice(0,140)},mesh=String(p.m??p.mesh??'').trim().slice(0,64),tag=_shTag(p.g??p.tag),cam=_shCam(p.c||p.camera);if(mesh&&mesh!=='Surface')out.m=mesh;if(tag!=='note')out.g=tag;if(cam)out.c=cam;return out}
 function _shClean(raw){
  if(!raw||typeof raw!=='object')return null;
  const out={v:1},cam=_shCam(raw.c);if(cam)out.c=cam;
  if(typeof raw.fl==='string'&&SHARE_FLOORS.has(raw.fl))out.fl=raw.fl;
- if(raw.sc&&typeof raw.sc==='object'){
-  const s=raw.sc,sc={};
-  if(s.on!=null)sc.on=s.on?1:0;
-  if(s.u==='i'||s.u==='imperial')sc.u='i';else if(s.u==='m'||s.u==='metric')sc.u='m';
-  if(typeof s.r==='string'&&SHARE_REFS.has(s.r))sc.r=s.r;
-  const sf=_shR(s.sf);if(sf!==null&&sf>=.01&&sf<=10)sc.sf=sf;
-  const hh=_shR(s.hh,2);if(hh!==null&&hh>=1&&hh<=2.4)sc.hh=hh;
-  if(Object.keys(sc).length)out.sc=sc;
- }
- if(Array.isArray(raw.p)&&raw.p.length){
-  const list=raw.p.slice(0,24).map(_shPin).filter(Boolean);
-  if(list.length)out.p=list;
- }
+ if(typeof raw.sw==='string'&&/^[a-z0-9_-]{1,32}$/i.test(raw.sw)&&raw.sw!=='original')out.sw=raw.sw;
+ if(raw.sc&&typeof raw.sc==='object'){const s=raw.sc,sc={};if(s.on!=null)sc.on=s.on?1:0;if(s.u==='i'||s.u==='imperial')sc.u='i';else if(s.u==='m'||s.u==='metric')sc.u='m';if(typeof s.r==='string'&&SHARE_REFS.has(s.r))sc.r=s.r;const sf=_shR(s.sf);if(sf!==null&&sf>=.01&&sf<=10)sc.sf=sf;const hh=_shR(s.hh,2);if(hh!==null&&hh>=1&&hh<=2.4)sc.hh=hh;if(Object.keys(sc).length)out.sc=sc}
+ if(Array.isArray(raw.p)&&raw.p.length){const list=raw.p.slice(0,24).map(_shPin).filter(Boolean);if(list.length)out.p=list}
  return Object.keys(out).length>1?out:null;
 }
-function encodeReviewState(state){
- const clean=_shClean(state);
- return clean?SHARE_PREFIX+_shToB64(JSON.stringify(clean)):'';
-}
-function decodeReviewState(input){
- if(typeof input!=='string')return null;
- const idx=input.indexOf(SHARE_PREFIX);if(idx<0)return null;
- const payload=input.slice(idx+SHARE_PREFIX.length).split(/[&#\s]/)[0];
- if(!payload||payload.length>12000)return null;
- try{
-  const text=_shFromB64(payload);if(!text)return null;
-  const parsed=JSON.parse(text);
-  return parsed?.v===1?_shClean(parsed):null;
- }catch{return null}
-}
+function encodeReviewState(state){const clean=_shClean(state);return clean?SHARE_PREFIX+_shToB64(JSON.stringify(clean)):''}
+function decodeReviewState(input){if(typeof input!=='string')return null;const idx=input.indexOf(SHARE_PREFIX);if(idx<0)return null;const payload=input.slice(idx+SHARE_PREFIX.length).split(/[&#\s]/)[0];if(!payload||payload.length>12000)return null;try{const text=_shFromB64(payload);if(!text)return null;const parsed=JSON.parse(text);return parsed?.v===1?_shClean(parsed):null}catch{return null}}
 
 function createShareLink(B,scene,camera,deps={}){
  const {walk,studioFloor,artistState,scaleOverlay,pins,syncNavMode,select,wakeRender}=deps;
  const el=id=>typeof document!=='undefined'?document.getElementById(id):null;
  const btn=el('shareLink'),toastEl=el('shareToast'),wake=ms=>wakeRender?.(ms??500);
  let timer=null,dead=false;
-
- function toast(msg){
-  if(!toastEl||dead)return;
-  toastEl.textContent=msg;toastEl.hidden=false;
-  if(timer)clearTimeout(timer);
-  timer=setTimeout(()=>{if(toastEl&&!dead)toastEl.hidden=true;timer=null},2800);
- }
+ function toast(msg){if(!toastEl||dead)return;toastEl.textContent=msg;toastEl.hidden=false;if(timer)clearTimeout(timer);timer=setTimeout(()=>{if(toastEl&&!dead)toastEl.hidden=true;timer=null},2800)}
  function captureState(){
   const st={v:1};
-  if(walk?.getMode?.()==='set'){
-   const ws=walk.getState?.(),wc=walk.getCamera?.();
-   if(ws)st.c={m:'w',p:[ws.x,ws.y,ws.z],y:ws.yaw,pi:ws.pitch,f:wc?.fov};
-  }else if(camera){
-   const t=camera.target||{x:0,y:0,z:0},o=camera.targetScreenOffset||{x:0,y:0};
-   st.c={m:'o',a:camera.alpha,b:camera.beta,r:camera.radius,f:camera.fov,t:[t.x,t.y,t.z],o:[o.x||0,o.y||0]};
-  }
+  if(walk?.getMode?.()==='set'){const ws=walk.getState?.(),wc=walk.getCamera?.();if(ws)st.c={m:'w',p:[ws.x,ws.y,ws.z],y:ws.yaw,pi:ws.pitch,f:wc?.fov}}
+  else if(camera){const t=camera.target||{x:0,y:0,z:0},o=camera.targetScreenOffset||{x:0,y:0};st.c={m:'o',a:camera.alpha,b:camera.beta,r:camera.radius,f:camera.fov,t:[t.x,t.y,t.z],o:[o.x||0,o.y||0]}}
   const fl=studioFloor?.getPreset?.();if(fl&&SHARE_FLOORS.has(fl))st.fl=fl;
-  if(scaleOverlay){
-   const on=scaleOverlay.isEnabled?.()?1:0,u=scaleOverlay.getUnit?.()==='imperial'?'i':'m';
-   const r=scaleOverlay.getRefMode?.()||'auto',sf=scaleOverlay.getScaleFactor?.()??1,hh=scaleOverlay.getHumanHeight?.()??1.73;
-   if(on||u==='i'||r!=='auto'||Math.abs(sf-1)>1e-4||Math.abs(hh-1.73)>1e-3)st.sc={on,u,r,sf,hh};
-  }
-  const list=pins?.getPins?.()||[];
-  if(list.length)st.p=list.slice(0,24).map(p=>({p:p.position,n:p.normal,t:p.note??p.text,m:p.mesh,g:p.tag,c:p.camera}));
+  const sw=artistState?.getSwatch?.();if(typeof sw==='string'&&sw&&sw!=='original')st.sw=sw;
+  if(scaleOverlay){const on=scaleOverlay.isEnabled?.()?1:0,u=scaleOverlay.getUnit?.()==='imperial'?'i':'m',r=scaleOverlay.getRefMode?.()||'auto',sf=scaleOverlay.getScaleFactor?.()??1,hh=scaleOverlay.getHumanHeight?.()??1.73;if(on||u==='i'||r!=='auto'||Math.abs(sf-1)>1e-4||Math.abs(hh-1.73)>1e-3)st.sc={on,u,r,sf,hh}}
+  const list=pins?.getPins?.()||[];if(list.length)st.p=list.slice(0,24).map(p=>({p:p.position,n:p.normal,t:p.note??p.text,m:p.mesh,g:p.tag,c:p.camera}));
   return _shClean(st)||st;
  }
- function buildUrl(baseHref){
-  const base=(baseHref||(typeof location!=='undefined'?location.href:'')).split('#')[0];
-  const hash=encodeReviewState(captureState());
-  return hash?base+hash:base;
- }
+ function buildUrl(baseHref){const base=(baseHref||(typeof location!=='undefined'?location.href:'')).split('#')[0],hash=encodeReviewState(captureState());return hash?base+hash:base}
  async function copyText(text){
-  if(typeof navigator!=='undefined'&&navigator.clipboard?.writeText){
-   try{await navigator.clipboard.writeText(text);return true}catch{}
-  }
-  if(typeof document!=='undefined'&&document.body){
-   const ta=document.createElement('textarea');
-   ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;pointer-events:none';
-   document.body.appendChild(ta);ta.select();
-   let ok=false;try{ok=document.execCommand?.('copy')===true}catch{}
-   ta.remove();if(ok)return true;
-  }
+  if(typeof navigator!=='undefined'&&navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(text);return true}catch{}}
+  if(typeof document!=='undefined'&&document.body){const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;pointer-events:none';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand?.('copy')===true}catch{}ta.remove();if(ok)return true}
   return false;
  }
- function label(st,prefix){
-  const b=[prefix];
-  if(st?.p?.length)b.push(st.p.length+(st.p.length===1?' pin':' pins'));
-  if(st?.sc?.on)b.push(st.sc.r==='hand'?'Hand 19 cm':st.sc.r==='human'?'Human '+((st.sc.hh||1.73).toFixed(2)+' m'):'Scale on');
-  return b.join(' · ');
- }
- async function copyLink(){
-  if(dead)return '';
-  const st=captureState(),url=buildUrl();
-  try{if(typeof history!=='undefined'&&history.replaceState&&url)history.replaceState(null,'',url)}catch{}
-  toast(label(st,await copyText(url)?'Review link copied':'Review link ready in URL'));
-  return url;
- }
+ function label(st,prefix){const b=[prefix];if(st?.sw)b.push(st.sw.replace(/[_-]+/g,' '));if(st?.p?.length)b.push(st.p.length+(st.p.length===1?' pin':' pins'));if(st?.sc?.on)b.push(st.sc.r==='hand'?'Hand 19 cm':st.sc.r==='human'?'Human '+((st.sc.hh||1.73).toFixed(2)+' m'):'Scale on');return b.join(' · ')}
+ async function copyLink(){if(dead)return '';const st=captureState(),url=buildUrl();try{if(typeof history!=='undefined'&&history.replaceState&&url)history.replaceState(null,'',url)}catch{}toast(label(st,await copyText(url)?'Review link copied':'Review link ready in URL'));return url}
  const expandCam=c=>!c?null:c.m==='w'?{kind:'walk',position:c.p,yaw:c.y,pitch:c.pi,fov:c.f}:{kind:'orbit',alpha:c.a,beta:c.b,radius:c.r,fov:c.f,target:c.t,offset:c.o||[0,0]};
  function applyState(st){
   if(dead||!st)return false;
   if(st.fl)(artistState?.setFloor?artistState.setFloor(st.fl):studioFloor?.setPreset?.(st.fl));
-  if(st.sc&&scaleOverlay){
-   if(st.sc.sf!=null)scaleOverlay.setScaleFactor?.(st.sc.sf);
-   if(st.sc.hh!=null)scaleOverlay.setHumanHeight?.(st.sc.hh);
-   if(st.sc.u)scaleOverlay.setUnit?.(st.sc.u==='i'?'imperial':'metric');
-   if(st.sc.r)scaleOverlay.setRefMode?.(st.sc.r);
-   if(st.sc.on!=null)scaleOverlay.setEnabled?.(Boolean(st.sc.on));
-  }
-  if(st.p&&pins?.importJSON){
-   try{pins.importJSON(JSON.stringify({schema:1,pins:st.p.map((p,i)=>({id:i+1,mesh:p.m||'Surface',position:p.p,normal:p.n,note:p.t,tag:p.g||'note',camera:expandCam(p.c)}))}))}catch{}
-  }
+  if(st.sw)artistState?.setSwatch?.(st.sw,true);
+  if(st.sc&&scaleOverlay){if(st.sc.sf!=null)scaleOverlay.setScaleFactor?.(st.sc.sf);if(st.sc.hh!=null)scaleOverlay.setHumanHeight?.(st.sc.hh);if(st.sc.u)scaleOverlay.setUnit?.(st.sc.u==='i'?'imperial':'metric');if(st.sc.r)scaleOverlay.setRefMode?.(st.sc.r);if(st.sc.on!=null)scaleOverlay.setEnabled?.(Boolean(st.sc.on))}
+  if(st.p&&pins?.importJSON){try{pins.importJSON(JSON.stringify({schema:1,pins:st.p.map((p,i)=>({id:i+1,mesh:p.m||'Surface',position:p.p,normal:p.n,note:p.t,tag:p.g||'note',camera:expandCam(p.c)}))}))}catch{}}
   if(st.c){
    select?.('');
-   if(st.c.m==='w'&&walk){
-    walk.setMode?.('set');
-    const cp=Math.cos(st.c.pi);
-    walk.applyNamedCamera?.({position:st.c.p,direction:[Math.sin(st.c.y)*cp,Math.sin(st.c.pi),-Math.cos(st.c.y)*cp],fov:st.c.f});
-    syncNavMode?.();
-   }else if(st.c.m==='o'&&camera){
-    if(walk?.getMode?.()==='set'){walk.setMode('prop');syncNavMode?.()}
-    camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=camera.inertialPanningX=camera.inertialPanningY=0;
-    camera.setTarget?.(B?.Vector3?new B.Vector3(...st.c.t):{x:st.c.t[0],y:st.c.t[1],z:st.c.t[2]});
-    camera.alpha=st.c.a;camera.beta=st.c.b;camera.radius=st.c.r;
-    if(st.c.f)camera.fov=st.c.f;
-    const o=st.c.o||[0,0];camera.targetScreenOffset?.set?.(o[0],o[1]);
-    camera.getViewMatrix?.(true);
-   }
+   if(st.c.m==='w'&&walk){walk.setMode?.('set');const cp=Math.cos(st.c.pi);walk.applyNamedCamera?.({position:st.c.p,direction:[Math.sin(st.c.y)*cp,Math.sin(st.c.pi),-Math.cos(st.c.y)*cp],fov:st.c.f});syncNavMode?.()}
+   else if(st.c.m==='o'&&camera){if(walk?.getMode?.()==='set'){walk.setMode('prop');syncNavMode?.()}camera.inertialAlphaOffset=camera.inertialBetaOffset=camera.inertialRadiusOffset=camera.inertialPanningX=camera.inertialPanningY=0;camera.setTarget?.(B?.Vector3?new B.Vector3(...st.c.t):{x:st.c.t[0],y:st.c.t[1],z:st.c.t[2]});camera.alpha=st.c.a;camera.beta=st.c.b;camera.radius=st.c.r;if(st.c.f)camera.fov=st.c.f;const o=st.c.o||[0,0];camera.targetScreenOffset?.set?.(o[0],o[1]);camera.getViewMatrix?.(true)}
   }
-  pins?.refreshOverlay?.();scaleOverlay?.refreshOverlay?.();wake(700);
-  toast(label(st,'Loaded shared review'));
-  return true;
+  pins?.refreshOverlay?.();scaleOverlay?.refreshOverlay?.();wake(700);toast(label(st,'Loaded shared review'));return true;
  }
- function applyHash(hashStr){
-  const st=decodeReviewState(hashStr!==undefined?hashStr:(typeof location!=='undefined'?location.hash:''));
-  return st?applyState(st):false;
- }
+ const applyHash=h=>{const st=decodeReviewState(h!==undefined?h:(typeof location!=='undefined'?location.hash:''));return st?applyState(st):false};
  const onHash=()=>applyHash();
  if(btn){btn.hidden=false;btn.onclick=()=>copyLink()}
  if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('hashchange',onHash);
- return {
-  captureState,buildUrl,copyLink,applyState,applyHash,
-  dispose(){
-   dead=true;if(timer){clearTimeout(timer);timer=null}
-   if(typeof window!=='undefined'&&window.removeEventListener)window.removeEventListener('hashchange',onHash);
-   if(btn)btn.onclick=null;
-  },
- };
+ return {captureState,buildUrl,copyLink,applyState,applyHash,dispose(){dead=true;if(timer){clearTimeout(timer);timer=null}if(typeof window!=='undefined'&&window.removeEventListener)window.removeEventListener('hashchange',onHash);if(btn)btn.onclick=null}};
 }
 
 /* Session-only edits. Original assignments define groups, even after isolation. */
@@ -3030,6 +2914,33 @@ function setLighting(scene, key, fill, img, s) {
 
 function emits(mat){
  return !!mat.emissiveTexture || (mat.emissiveIntensity>0 && mat.emissiveColor.asArray().some(x=>x>0));
+}
+
+const FINISH_SWATCHES=Object.freeze([
+ {id:'original',name:'Original',chip:'linear-gradient(135deg,#9ae5c8,#50606b)'},
+ {id:'gunmetal',name:'Gunmetal',chip:'#4e5660',color:'#4e5660',brightness:.9,metallic:.85,roughness:.34,coat:.15},
+ {id:'brushed_alloy',name:'Brushed Alloy',chip:'#c6cfd8',color:'#c6cfd8',brightness:1.12,metallic:.94,roughness:.24,coat:.1},
+ {id:'matte_stealth',name:'Matte Stealth',chip:'#282d33',color:'#282d33',brightness:.74,metallic:.18,roughness:.78,coat:0},
+ {id:'desert_tan',name:'Desert Tan',chip:'#b59d7a',color:'#b59d7a',brightness:.98,metallic:.12,roughness:.66,coat:0},
+ {id:'olive_drab',name:'Olive Drab',chip:'#56634b',color:'#56634b',brightness:.92,metallic:.22,roughness:.58,coat:.05},
+ {id:'gloss_ceramic',name:'Gloss Ceramic',chip:'#dfe4ea',color:'#dfe4ea',brightness:1.1,metallic:.08,roughness:.18,coat:.85},
+]);
+
+function buildFinishLook(B,meshes,editor,swatch){
+ const look=new Map();
+ if(!swatch||swatch.id==='original'||!swatch.color)return look;
+ const base=B.Color3.FromHexString(swatch.color).toLinearSpace();
+ for(const m of meshes||[]){
+  const src=editor?.source?.get?.(m);
+  if(!src||emits(src)||src.alpha<.99||src.useAlphaFromAlbedoTexture||/glass|window|pane/i.test(src.name||''))continue;
+  const patch={color:base.clone()};
+  if(Number.isFinite(swatch.brightness))patch.brightness=swatch.brightness;
+  if(Number.isFinite(swatch.metallic))patch.metallic=swatch.metallic;
+  if(Number.isFinite(swatch.roughness))patch.roughness=swatch.roughness;
+  if(Number.isFinite(swatch.coat))patch.coat=swatch.coat;
+  look.set(m,patch);
+ }
+ return look;
 }
 
 // Spatial bins for this fixture's long Z axis. Retain actual object families within bins.
@@ -3416,26 +3327,70 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
      drawLooks();
     }
     editor.restoreLook(look);
-    highlightLook(name);
+    activeSwatch=name==='Original'?'original':null;
+    highlightLook(name);syncSwatches();
     updateSpill();normalMaps();syncPick(true);scene._setlinkWake?.();
    };
    $('lookList').append(button);
   }
   highlightLook(activeLook);
  }
+ const swatchList=[...FINISH_SWATCHES,...(Array.isArray(typeof viewerConfig!=='undefined'?viewerConfig?.swatches:null)?viewerConfig.swatches:[]).filter(s=>s?.id&&s.name&&s.color)];
+ const swatchMap=new Map(swatchList.map(s=>[s.id,s]));
+ let activeSwatch='original';
+ const swPanel=$('swatchPanel'),swToggle=$('swatchToggle'),swGrid=$('swatchList');
+ const closeSwatches=()=>{if(swPanel)swPanel.hidden=true;swToggle?.setAttribute('aria-expanded','false')};
+ function syncSwatches(){
+  if(!swGrid)return;
+  swGrid.replaceChildren();
+  const add=(id,name,chip,on,fn)=>{
+   const b=document.createElement('button'),d=document.createElement('i'),t=document.createElement('span');
+   b.type='button';b.className='swatchChip';b.dataset.swatch=id;b.setAttribute('aria-pressed',on);
+   d.className='swatchDot';d.style.background=chip;t.textContent=name;b.append(d,t);b.onclick=fn;swGrid.append(b);
+  };
+  for(const s of swatchList)add(s.id,s.name,s.chip||s.color||'#667',activeSwatch===s.id,()=>applySwatch(s.id));
+  for(const [name,look] of looks){
+   if(name==='Original'||name==='Draft')continue;
+   let c='#9ae5c8';for(const p of look.values()){const k=p.color||p.emission;if(k){c=k.toGammaSpace().toHexString();break}}
+   add('look:'+name,name,c,activeLook===name&&!activeSwatch,()=>{
+    if(activeLook===name)return;
+    remember();editor.restoreLook(look);activeSwatch=null;highlightLook(name);syncSwatches();
+    updateSpill();normalMaps();syncPick(true);scene._setlinkWake?.();
+   });
+  }
+ }
+ function applySwatch(id,silent=false){
+  const s=swatchMap.get(id);if(!s)return false;
+  if(!silent&&activeSwatch===s.id)return true;
+  if(!silent)remember();
+  if(s.id==='original'){editor.restoreLook(looks.get('Original'));highlightLook('Original')}
+  else{editor.restoreLook(buildFinishLook(B,meshes,editor,s));highlightLook(null)}
+  activeSwatch=s.id;syncSwatches();updateSpill();normalMaps();syncPick(true);scene._setlinkWake?.();
+  return true;
+ }
+ if(swToggle&&materialsEditing){
+  swToggle.hidden=false;
+  swToggle.onclick=()=>{
+   const o=swPanel.hidden;
+   if(o){for(const [p,b] of [['angles','angleToggle'],['lenses','focal'],['pinsPanel','pinToggle'],['scalePanel','scaleToggle']]){const n=$(p);if(n&&!n.hidden){n.hidden=true;$(b)?.setAttribute('aria-expanded','false')}}syncSwatches()}
+   swPanel.hidden=!o;swToggle.setAttribute('aria-expanded',o);scene._setlinkWake?.();
+  };
+ }
+ if($('swatchClose'))$('swatchClose').onclick=closeSwatches;
  $('saveLook').onclick=()=>{
   remember();
   const name='Look '+(++lookNumber);
   if(activeLook==='Draft')looks.delete('Draft');
   looks.set(name,editor.snapshot());
-  activeLook=name;
-  drawLooks();
+  activeLook=name;activeSwatch=null;
+  drawLooks();syncSwatches();
  };
- drawLooks();
+ drawLooks();syncSwatches();
  function edit(patch) {
   if(!comparing){
    group.apply(patch,$('shared').checked);
-   highlightLook(null);
+   activeSwatch=null;
+   highlightLook(null);syncSwatches();
    updateSpill();
    normalMaps();
    roughNote();
@@ -3705,7 +3660,9 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
   normals=$('normals').checked=true;
   setQuality(defaultQuality);
   editor.reset();
+  activeSwatch='original';
   highlightLook('Original');
+  syncSwatches();
   settings={...original};
   compare(false);
   syncLight();
@@ -3716,7 +3673,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  // Capture sparse overrides and share immutable saved looks across history entries.
  const history=editHistory(()=>({
   settings:{...settings},quality,normals,bloom,spillAmount,
-  surfaces:editor.snapshot(),looks:new Map(looks),activeLook,lookNumber
+  surfaces:editor.snapshot(),looks:new Map(looks),activeLook,activeSwatch,lookNumber
  }),state=>{
   cancelWorld();
   settings={...state.settings};
@@ -3724,11 +3681,11 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
   bloom=state.bloom;spillAmount=state.spillAmount;
   looks.clear();
   for(const [name,look] of state.looks)looks.set(name,look);
-  activeLook=state.activeLook;lookNumber=state.lookNumber;
+  activeLook=state.activeLook;activeSwatch=state.activeSwatch??null;lookNumber=state.lookNumber;
   editor.restoreLook(state.surfaces);
   if(quality!==state.quality)setQuality(state.quality);
   else finish(settings,true);
-  drawLooks();syncLight();normalMaps();updateBloom();updateSpill();syncPick(true);
+  drawLooks();syncSwatches();syncLight();normalMaps();updateBloom();updateSpill();syncPick(true);
  });
  function historyButtons(){
   for(const action of ['undo','redo']){
@@ -3818,7 +3775,10 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
    settings.floor=preset;
    if(floorSelect)floorSelect.value=preset;
    illuminate();
-  }
+  },
+  getSwatch:()=>activeSwatch,
+  setSwatch:(id,silent=true)=>applySwatch(id,silent),
+  closeSwatches,
  };
 }
 
@@ -3976,6 +3936,7 @@ async function openScene(){
    if(!$('drawer').hidden)$('close').click();
    pins?.close?.();
    scaleOverlay?.close?.();
+   artistState?.closeSwatches?.();
    for(const [pId,bId] of [['angles','angleToggle'],['lenses','focal']]){
     const p=$(pId);if(p&&!p.hidden){p.hidden=true;$(bId)?.setAttribute('aria-expanded',false)}
    }
@@ -3990,6 +3951,7 @@ async function openScene(){
      event.target.matches('input,select,textarea,[contenteditable]'))return;
   const key=event.key.toLowerCase();
   if(key==='escape'){
+   if(!$('swatchPanel').hidden){artistState?.closeSwatches?.();event.preventDefault();return}
    if(!$('scalePanel').hidden){scaleOverlay?.close?.();event.preventDefault();return}
    if(document.body.classList.contains('clean-ui')){setCleanUI(false);event.preventDefault();return}
    return;
