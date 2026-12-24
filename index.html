@@ -286,7 +286,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <div id="shareToast" role="status" aria-live="polite" hidden></div>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header data-version="0.22.3-milestone-b20"><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg><span id="brandTitle">SetLink</span> <small id="brandMeta"> / WEB · 0.22.3-milestone-b20</small></div>
+<header data-version="0.22.3-milestone-b21"><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg><span id="brandTitle">SetLink</span> <small id="brandMeta"> / WEB · 0.22.3-milestone-b21</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
 <button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
@@ -2807,7 +2807,7 @@ function setEdgeWear(B,mat,v,diag){
  let p=mat._slWear;
  if(!p){
   class EdgeWearPlugin extends B.MaterialPluginBase{
-   constructor(m){super(m,'EdgeWear',200,{EDGEWEAR:false});this._on=false;this.p=[0,.95,.22,1];this.c=[.7,.74,.78,1]}
+   constructor(m){super(m,'EdgeWear',200,{EDGEWEAR:false});this._on=false;this.p=[0,.94,.28,.5];this.c=[.35,.38,.42,1]}
    get isEnabled(){return this._on}
    set isEnabled(f){f=!!f;if(this._on===f)return;this._on=f;this._enable(f);this.markAllDefinesAsDirty()}
    prepareDefines(d){d.EDGEWEAR=this._on}
@@ -2817,39 +2817,63 @@ function setEdgeWear(B,mat,v,diag){
    getCustomCode(t){
     if(t!=='fragment')return null;
     return {
+     CUSTOM_FRAGMENT_EXTENSION:`#if defined(EDGEWEAR) && !defined(WEBGL2)
+#extension GL_OES_standard_derivatives : enable
+#endif`,
      CUSTOM_FRAGMENT_DEFINITIONS:`#ifdef EDGEWEAR
+float _ew,_ewRim,_ewCrev,_ewRub,_ewGrain,_ewMacro;
 float _wh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float _wn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(_wh(i),_wh(i+vec3(1,0,0)),f.x),mix(_wh(i+vec3(0,1,0)),_wh(i+vec3(1,1,0)),f.x),f.y),mix(mix(_wh(i+vec3(0,0,1)),_wh(i+vec3(1,0,1)),f.x),mix(_wh(i+vec3(0,1,1)),_wh(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float _ewMask(out float g,out float m){
+float _wn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(_wh(i),_wh(i+vec3(1.,0.,0.)),f.x),mix(_wh(i+vec3(0.,1.,0.)),_wh(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(_wh(i+vec3(0.,0.,1.)),_wh(i+vec3(1.,0.,1.)),f.x),mix(_wh(i+vec3(0.,1.,1.)),_wh(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
+void _ewEval(){
 #ifdef NORMAL
  vec3 n=normalize(vNormalW),px=dFdx(vPositionW),py=dFdy(vPositionW),nx=dFdx(n),ny=dFdy(n);
- float e=uWearColor.w*uWearColor.w*1e-11+1e-12;
- float k=(dot(nx,px)/(dot(px,px)+e)+dot(ny,py)/(dot(py,py)+e))*uWearColor.w;
- vec3 p=vPositionW/(uWearColor.w+1e-5);
- float n1=_wn(p*42.),n2=_wn(p*128.);m=n1*.65+n2*.35;
- g=clamp(-k*.006,0.,1.)*uWearParams.x;
- return smoothstep(32.,165.,k*(.55+m*.9)+(m-.52)*45.)*uWearParams.x;
+ float diag=max(uWearColor.w,1e-4),e=diag*diag*1e-11+1e-12;
+ float k=(dot(nx,px)/(dot(px,px)+e)+dot(ny,py)/(dot(py,py)+e))*diag;
+ float edge=smoothstep(130.,520.,k),sharp=smoothstep(360.,1100.,k);
+ vec3 p=vPositionW/diag;
+ float nM=_wn(p*8.5)*.68+_wn(p*19.+7.3)*.32,zone=smoothstep(.35,.67,nM),woff=(nM-.5)*2.4;
+ float nMed=_wn(p*52.+vec3(woff,-woff*.7,woff*.9));
+ float nFine=_wn(p*140.+vec3(nMed*1.6,-nMed*1.2,nM*1.4));
+ float nScr=_wn((p+p.yzx*.37)*vec3(300.,115.,250.));
+ float chip=nMed*.52+nFine*.34+nScr*.14;
+ float w=clamp(uWearParams.x,0.,1.),crisp=clamp(uWearParams.w,0.,1.);
+ float drive=clamp((edge*mix(.10,1.,zone)+sharp*zone*.14)*w,0.,1.);
+ float thr=.68-drive*.28,aa=clamp(fwidth(chip)*.85,mix(.075,.018,crisp),.11);
+ float ew=smoothstep(thr-aa,thr+aa,chip)*smoothstep(.015,.18,edge);
+ _ew=ew;
+ _ewRim=smoothstep(thr-.085,thr-.005,chip)*(1.-ew)*smoothstep(.06,.30,edge)*mix(.30,1.,crisp)*w;
+ _ewCrev=smoothstep(45.,260.,-k)*w;
+ _ewRub=smoothstep(75.,280.,k)*zone*(1.-ew)*w;
+ _ewGrain=nFine*.55+nScr*.45;
+ _ewMacro=nM;
 #else
- g=0.;m=.5;return 0.;
+ _ew=0.;_ewRim=0.;_ewCrev=0.;_ewRub=0.;_ewGrain=.5;_ewMacro=.5;
 #endif
 }
 #endif`,
      CUSTOM_FRAGMENT_UPDATE_ALBEDO:`#ifdef EDGEWEAR
-float _eg=0.,_em=0.,_ew=_ewMask(_eg,_em);
-surfaceAlbedo=mix(surfaceAlbedo*(1.-_eg*.45+(_em-.5)*.08*uWearParams.x),uWearColor.rgb,_ew);
+_ewEval();
+float _tv=1.;
+#ifdef ALBEDO
+_tv=mix(.78,1.16,clamp(dot(albedoTexture.rgb,vec3(.299,.587,.114)),0.,1.));
+#endif
+vec3 _bc=surfaceAlbedo*(1.-_ewCrev*.32-_ewRim*.28+(_ewMacro-.5)*.10*uWearParams.x);
+vec3 _mc=uWearColor.rgb*_tv*(.84+.32*_ewGrain);
+surfaceAlbedo=mix(_bc,_mc,_ew*.92);
 #endif`,
      CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS:`#ifdef EDGEWEAR
-float _eg2=0.,_em2=0.,_ew2=_ewMask(_eg2,_em2);
-metallicRoughness.r=mix(metallicRoughness.r,uWearParams.y,_ew2);
-metallicRoughness.g=mix(clamp(metallicRoughness.g+(_em2-.5)*.14*uWearParams.x+.22*_eg2,.06,.98),uWearParams.z,_ew2);
+float _br=clamp(uWearParams.z+(_ewGrain-.5)*.18,.08,.65);
+float _pr=clamp(metallicRoughness.g+(_ewMacro-.5)*.16*uWearParams.x+.22*_ewCrev-_ewRub*.09,.06,.98);
+metallicRoughness.r=mix(metallicRoughness.r,uWearParams.y,_ew);
+metallicRoughness.g=mix(_pr,_br,_ew);
 #endif`,
     };
    }
   }
   p=mat._slWear=new EdgeWearPlugin(mat);
  }
- const c=B.Color3.FromHexString(v.wearColor||'#cfd7e0').toLinearSpace();
- p.p=[v.wear,v.wearMetallic??.95,v.wearRoughness??.22,1];
+ const c=B.Color3.FromHexString(v.wearColor||'#9098a3').toLinearSpace();
+ p.p=[v.wear,v.wearMetallic??.94,v.wearRoughness??.28,v.wearChip??.5];
  p.c=[c.r,c.g,c.b,Math.max(1e-3,diag||1)];
  p.isEnabled=true;
 }
@@ -2875,7 +2899,7 @@ function finishEditor(B, meshes) {
  function values(mesh) {
   const mat = source.get(mesh);
   return {emission:mat.emissiveColor, strength:mat.emissiveIntensity, color:mat.albedoColor, brightness:1, metallic:mat.metallic??1, roughness:medians.get(mat.name)??mat.roughness??1,
-          coat:mat.clearCoat.isEnabled ? mat.clearCoat.intensity : 0, wear:0, wearColor:'#cfd7e0', wearMetallic:.95, wearRoughness:.22, ...edits.get(mesh)};
+          coat:mat.clearCoat.isEnabled ? mat.clearCoat.intensity : 0, wear:0, wearColor:'#9098a3', wearMetallic:.94, wearRoughness:.28, wearChip:.5, ...edits.get(mesh)};
  }
  function refresh(mesh) {
   const original = source.get(mesh);
@@ -2894,9 +2918,10 @@ function finishEditor(B, meshes) {
   mat.albedoColor = v.color.scale(v.brightness);
   mat.metallic = v.metallic;
   const override=edits.get(mesh).roughness!==undefined;
-  mat.useRoughnessFromMetallicTextureGreen=!override && original.useRoughnessFromMetallicTextureGreen;
+  const keepMap=v.wear>0 && original.useRoughnessFromMetallicTextureGreen;
+  mat.useRoughnessFromMetallicTextureGreen=(keepMap || !override) && original.useRoughnessFromMetallicTextureGreen;
   mat.useRoughnessFromMetallicTextureAlpha=!override && original.useRoughnessFromMetallicTextureAlpha;
-  mat.roughness=override ? v.roughness : original.roughness;
+  mat.roughness=keepMap ? Math.min(2.5, v.roughness / Math.max(.15, medians.get(original.name) ?? .41)) : (override ? v.roughness : original.roughness);
   mat.clearCoat.isEnabled = v.coat>0;
   mat.clearCoat.intensity = v.coat;
   setEdgeWear(B,mat,v,propDiag());
@@ -2980,13 +3005,15 @@ function emits(mat){
 
 const FINISH_SWATCHES=Object.freeze([
  {id:'original',name:'Original',chip:'linear-gradient(135deg,#9ae5c8,#50606b)'},
- {id:'worn_gunmetal',name:'Worn Gunmetal',chip:'radial-gradient(circle at 38% 38%,#383f48 46%,#d4dce6 100%)',color:'#383f48',brightness:.95,metallic:.62,roughness:.58,coat:.05,wear:.95,wearColor:'#d4dce6',wearMetallic:.96,wearRoughness:.2},
- {id:'chipped_od',name:'Chipped Olive',chip:'radial-gradient(circle at 38% 38%,#546247 46%,#dce3eb 100%)',color:'#546247',brightness:1.05,metallic:.12,roughness:.68,coat:0,wear:1,wearColor:'#dce3eb',wearMetallic:.94,wearRoughness:.24},
- {id:'weathered_brass',name:'Aged Brass',chip:'radial-gradient(circle at 38% 38%,#69502e 46%,#ecc56e 100%)',color:'#69502e',brightness:1.02,metallic:.78,roughness:.56,coat:.05,wear:.95,wearColor:'#ecc56e',wearMetallic:.96,wearRoughness:.18},
+ {id:'worn_gunmetal',name:'Worn Gunmetal',chip:'radial-gradient(circle at 38% 38%,#3a414a 48%,#9098a3 100%)',color:'#3a414a',brightness:1,metallic:.68,roughness:.56,coat:.04,wear:.78,wearColor:'#9098a3',wearMetallic:.95,wearRoughness:.28,wearChip:.35},
+ {id:'chipped_od',name:'Chipped Olive',chip:'radial-gradient(circle at 38% 38%,#526045 48%,#9ea6af 100%)',color:'#526045',brightness:1.08,metallic:.08,roughness:.72,coat:0,wear:.82,wearColor:'#9ea6af',wearMetallic:.92,wearRoughness:.32,wearChip:1},
+ {id:'weathered_brass',name:'Aged Brass',chip:'radial-gradient(circle at 38% 38%,#5e4728 48%,#cea450 100%)',color:'#5e4728',brightness:1.06,metallic:.78,roughness:.58,coat:.04,wear:.76,wearColor:'#cea450',wearMetallic:.96,wearRoughness:.24,wearChip:.15},
+ {id:'worn_tan',name:'Worn Tan',chip:'radial-gradient(circle at 38% 38%,#ad9472 48%,#7a8088 100%)',color:'#ad9472',brightness:1.04,metallic:.06,roughness:.74,coat:0,wear:.78,wearColor:'#7a8088',wearMetallic:.88,wearRoughness:.36,wearChip:1},
+ {id:'brushed_steel',name:'Brushed Steel',chip:'radial-gradient(circle at 38% 38%,#7c848e 48%,#aeb6c0 100%)',color:'#7c848e',brightness:1.04,metallic:.92,roughness:.36,coat:.04,wear:.62,wearColor:'#aeb6c0',wearMetallic:.98,wearRoughness:.18,wearChip:.1},
  {id:'gunmetal',name:'Gunmetal',chip:'#4e5660',color:'#4e5660',brightness:.9,metallic:.85,roughness:.34,coat:.15},
  {id:'brushed_alloy',name:'Brushed Alloy',chip:'#c6cfd8',color:'#c6cfd8',brightness:1.12,metallic:.94,roughness:.24,coat:.1},
  {id:'raw_titanium',name:'Raw Titanium',chip:'#979288',color:'#979288',brightness:1.08,metallic:.92,roughness:.3,coat:.05},
- {id:'chrome',name:'Polished Chrome',chip:'linear-gradient(135deg,#f5f8fc,#8d99a6 55%,#ffffff)',color:'#e4eaf0',brightness:1.25,metallic:1,roughness:.06,coat:.45},
+ {id:'chrome',name:'Chrome',chip:'linear-gradient(135deg,#f5f8fc,#8d99a6 55%,#ffffff)',color:'#e4eaf0',brightness:1.25,metallic:1,roughness:.06,coat:.45},
  {id:'matte_stealth',name:'Matte Stealth',chip:'#282d33',color:'#282d33',brightness:.74,metallic:.18,roughness:.78,coat:0},
  {id:'desert_tan',name:'Desert Tan',chip:'#b59d7a',color:'#b59d7a',brightness:.98,metallic:.12,roughness:.66,coat:0},
  {id:'olive_drab',name:'Olive Drab',chip:'#56634b',color:'#56634b',brightness:.92,metallic:.22,roughness:.58,coat:.05},
@@ -2997,19 +3024,24 @@ function buildFinishLook(B,meshes,editor,swatch){
  const look=new Map();
  if(!swatch||swatch.id==='original'||!swatch.color)return look;
  const base=B.Color3.FromHexString(swatch.color).toLinearSpace();
+ const hasWear=Number.isFinite(swatch.wear)&&swatch.wear>0;
  for(const m of meshes||[]){
   const src=editor?.source?.get?.(m);
   if(!src||emits(src)||src.alpha<.99||src.useAlphaFromAlbedoTexture||/glass|window|pane/i.test(src.name||''))continue;
+  if(hasWear&&/rubber|rubbe|grip/i.test(src.name||''))continue;
   const patch={color:base.clone()};
-  if(Number.isFinite(swatch.brightness))patch.brightness=swatch.brightness;
+  const texLift=src.albedoTexture?2.3:1;
+  if(Number.isFinite(swatch.brightness))patch.brightness=swatch.brightness*texLift;
+  else if(texLift>1)patch.brightness=texLift;
   if(Number.isFinite(swatch.metallic))patch.metallic=swatch.metallic;
   if(Number.isFinite(swatch.roughness))patch.roughness=swatch.roughness;
   if(Number.isFinite(swatch.coat))patch.coat=swatch.coat;
-  if(Number.isFinite(swatch.wear)&&swatch.wear>0){
+  if(hasWear){
    patch.wear=swatch.wear;
    if(swatch.wearColor)patch.wearColor=swatch.wearColor;
    if(Number.isFinite(swatch.wearMetallic))patch.wearMetallic=swatch.wearMetallic;
    if(Number.isFinite(swatch.wearRoughness))patch.wearRoughness=swatch.wearRoughness;
+   if(Number.isFinite(swatch.wearChip))patch.wearChip=swatch.wearChip;
   }
   look.set(m,patch);
  }
