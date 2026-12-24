@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b19",
+  "version": "0.22.3-milestone-b20",
   "source_branch": "main",
-  "source_commit": "fc2e890",
-  "date": "2026-12-23",
-  "title": "Prop 04 \u00b7 Finish Swatches inside Visuals \u2192 Materials",
-  "summary": "Moves SL-R002 Finish Swatches (Original, Gunmetal, Brushed Alloy, Matte Stealth, Desert Tan, Olive Drab, Gloss Ceramic) into the top of Visuals -> Materials and removes the extra top-bar icon/popover. Preserves glass & emitters, Undo/Redo, Shareable Review Links (#sl= sw), Prop 04 approved Post defaults, top-left Prop 04 / SetLink slate, dead-center framing, mobile polish, and cabin/.",
-  "review": "Open Visuals -> Materials to switch Finish Swatches right above Material Looks and surface controls."
+  "source_commit": "09a9126",
+  "date": "2026-12-24",
+  "title": "Prop 04 \u00b7 Procedural Worn-Edge PBR Materials & 12 Finish Swatches",
+  "summary": "Adds real-time Babylon MaterialPluginBase EdgeWear shader (scale-invariant signed bevel curvature + 2-octave 3D chipping + concave crevice grime) powering 3 new worn-edge finishes (Worn Gunmetal, Chipped Olive, Aged Brass) plus Raw Titanium and Polished Chrome (12 swatches total in Visuals -> Materials). Preserves glass & emitters, Undo/Redo, Shareable Review Links, Prop 04 approved Post defaults, top-left slate, and cabin/.",
+  "review": "Open Visuals -> Materials and try Worn Gunmetal, Chipped Olive, Aged Brass, Raw Titanium, and Polished Chrome."
 }
