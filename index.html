@@ -28,11 +28,13 @@ input{width:96px;accent-color:#a4e6cd}output{font:12px monospace;min-width:36px}
 #still{position:fixed;inset:12% 5%;width:90%;height:70%;object-fit:contain;pointer-events:none}
 @media(max-width:740px),(max-height:550px){header{top:8px}.brand small{display:none}button{padding:8px;font-size:12px}.rail{bottom:12px}input{width:68px}footer{bottom:8px;justify-content:center}.brand{font-size:15px}.brand svg{width:22px}label{padding:0 4px;gap:4px}.rail button svg{display:none}}
 [hidden]{display:none!important}
-#focal{color:#a4e6cd}
+nav,.rail,.cameraPanel{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.navSep{width:1px;height:18px;background:#ffffff20;margin:0 2px;flex-shrink:0}
 #reset{padding-right:5px}
 #angleToggle{padding-inline:4px;margin-left:-3px}
 #angleToggle svg{width:17px}
-nav button[aria-expanded=true]{background:#30433e}
+nav button:hover{color:#fff}
+nav button[aria-expanded=true]{background:#30433e;color:#b4ecd7}
 .cameraPanel{position:fixed;z-index:2;right:calc(3% + var(--side));top:84px;width:min(344px,94vw);background:#171c21f7;border:1px solid #ffffff28;border-radius:14px;padding:12px;box-shadow:0 10px 30px #0003}
 .shotRow,#presets,#angles{display:flex;align-items:center;gap:5px;justify-content:space-between}
 #angles{flex-wrap:wrap}
@@ -53,7 +55,8 @@ header,footer{right:calc(3% + var(--side))}
 #mainControls{left:auto;right:3%;transform:none;width:auto;bottom:max(20px,env(safe-area-inset-bottom))}
 #mainControls:has(#explode[hidden]){display:none}
 .editing #mainControls{display:none}
-footer{right:calc(3% + var(--side) + 116px);bottom:37px}
+footer{right:calc(3% + var(--side));bottom:22px}
+body:not(.editing):has(#explode:not([hidden])) footer{right:calc(3% + 116px);bottom:32px}
 #imageDialog{width:min(520px,92vw);color:#eaf1f4;background:#171c21;border:1px solid #ffffff28;border-radius:18px}
 #imageDialog::backdrop{background:#05090da0}
 #imagePreview{display:block;width:100%;max-height:50dvh;object-fit:contain}
@@ -75,17 +78,18 @@ body.clean-ui header,body.clean-ui footer,body.clean-ui .rail,body.clean-ui .cam
 .pinBubble{position:absolute;top:0;left:0;max-width:min(280px,52vw);padding:5px 9px;border-radius:8px;background:#13171be8;color:#eaf1f4;border:1px solid #9ae5c855;font:12px/1.35 system-ui,sans-serif;box-shadow:0 4px 14px #0008;pointer-events:none;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pinBubble.tag-change{border-color:#f6c45388}
 .pinBubble.tag-approved{border-color:#5cd68d88}
-#pinToggle,#scaleToggle{position:relative;color:#a4e6cd}
+#pinToggle,#scaleToggle{position:relative}
 #pinCount{position:absolute;top:2px;right:2px;min-width:15px;height:15px;padding:0 4px;border-radius:9px;background:#b4ecd7;color:#10231e;font:700 10px/15px ui-monospace,monospace;text-align:center}
 #pinsPanel{width:min(360px,94vw);display:flex;flex-direction:column;gap:8px;max-height:72dvh}
 #scalePanel{width:min(324px,92vw);display:flex;flex-direction:column;gap:8px}
 #pinClose,#scaleClose{font-size:20px;padding:2px 9px}
-.swatchGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin:8px 0 14px;padding-bottom:12px;border-bottom:1px solid #ffffff21}
-.swatchChip{justify-content:flex-start;gap:7px;padding:7px 8px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff1a;font-size:12px;text-align:left;min-width:0}
+.swatchGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;margin:8px 0 6px}
+.swatchChip{justify-content:flex-start;gap:6px;padding:6px 8px;border-radius:9px;background:#ffffff0d;border:1px solid #ffffff1a;font-size:12px;text-align:left;min-width:0;transition:background .12s,border-color .12s}
 .swatchChip:hover{background:#ffffff1a;border-color:#9ae5c866}
 .swatchChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .swatchChip[aria-pressed=true]{background:#9ae5c828;border-color:#9ae5c888;color:#d6f5e8}
-.swatchDot{width:14px;height:14px;border-radius:50%;flex-shrink:0;border:1px solid #ffffff44;box-shadow:inset 0 1px 2px #0006}
+.swatchDot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid #ffffff44;box-shadow:inset 0 1px 2px #0006}
+#wearRow{min-height:36px;padding:2px 0 12px;margin-bottom:12px;border-bottom:1px solid #ffffff21;color:#d6dcdf}
 .pinBar,.pinFoot,.scaleBar,.scaleHeights{display:flex;gap:5px;flex-wrap:wrap}
 .pinBar button,.pinFoot button,.scaleBar button,.scaleHeights button{flex:1;justify-content:center;font-size:12px;padding:7px 8px;white-space:nowrap}
 .scaleHeights button{font-size:11px;padding:5px 6px}
@@ -114,40 +118,43 @@ body.clean-ui header,body.clean-ui footer,body.clean-ui .rail,body.clean-ui .cam
 .pinDel{padding:2px 7px;font-size:15px;color:#aebac3;background:none!important}
 .pinItem input{width:100%;background:#1b2127;color:#eaf1f4;border:1px solid #ffffff24;border-radius:7px;padding:6px 8px;font:12px system-ui,sans-serif}
 .pinItem input:focus{outline:1px solid #9ae5c8;border-color:#9ae5c8}
-body:not(.editing):not(.has-history) #undo,body:not(.editing):not(.has-history) #redo{display:none}
-#undo,#redo{flex-direction:column;gap:1px;padding:3px 8px;min-height:34px;color:#b4ecd7}
-#undo span,#redo span{font:11px/12px ui-monospace,monospace}
+body:not(.editing):not(.has-history) #undo,body:not(.editing):not(.has-history) #redo,body:not(.editing):not(.has-history) #undoSep{display:none}
+#undo,#redo{flex-direction:column;gap:0;padding:2px 7px;min-height:36px;height:36px;justify-content:center;color:#b4ecd7}
+#undo svg,#redo svg{width:16px;height:16px}
+#undo span,#redo span{font:10px/11px ui-monospace,monospace}
 #undo:disabled,#redo:disabled{opacity:.4}
 nav svg,#reset svg{display:block;width:20px;height:20px;stroke-linecap:round;stroke-linejoin:round}
 nav button,#reset{padding:8px}
-nav #artist,nav #navMode{padding:9px 12px;background:#ffffff0d;border:1px solid #ffffff20}
+nav #artist,nav #navMode{padding:8px 12px;height:36px;background:#ffffff0d;border:1px solid #ffffff20}
 nav #navMode{color:#a4e6cd}
 nav #artist:hover,nav #navMode:hover,#drawer #saveLook:hover{background:#ffffff20}
-#artist[aria-expanded=true]{background:#30433e}
+#artist[aria-expanded=true]{background:#30433e;color:#b4ecd7}
 nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b4ecd7}
-#drawer{position:fixed;inset:0 0 0 auto;width:var(--side);padding:18px 20px;overflow:auto;background:#171c21;border-left:1px solid #ffffff1a;color-scheme:dark}
+#drawer{position:fixed;inset:0 0 0 auto;width:var(--side);padding:16px 20px 20px;overflow:auto;background:#171c21;border-left:1px solid #ffffff1a;color-scheme:dark;scrollbar-width:thin;scrollbar-color:#ffffff2a transparent}
 #drawer .heading,.tabs,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .heading{font-size:18px}#close{font-size:23px;padding:3px 10px}
-.tabs,.actions{margin:16px 0}
+.tabs,.actions{margin:14px 0}
 .tabs{background:#0f1317;border-radius:12px;padding:4px}
 .tabs button,.actions button{justify-content:center;flex:auto}
 .actions button,#restore{font-size:13px;border:1px solid #ffffff28;padding:9px}
+#editActions{border-top:1px solid #ffffff1a;padding-top:14px;margin-top:14px}
 #compare{color:#a4e6cd}#compare[aria-pressed=true]{color:#10231e}
 #drawer fieldset{border:0;padding:0;margin:0;min-width:0}
 #drawer fieldset:disabled{opacity:.5}
 #drawer small{font-size:11px;letter-spacing:.12em}
-#drawer .sectionTitle{display:block;border-top:1px solid #ffffff21;padding-top:14px;margin-top:12px}
+#drawer .sectionTitle{display:block;border-top:1px solid #ffffff1e;padding-top:12px;margin-top:12px}
 #drawer .tabs button{font-size:12px;padding:9px 4px;white-space:nowrap}
 #drawer .tabs{gap:2px}
-#balance,#rig{display:flex;gap:2px;background:#101418;padding:3px;border-radius:10px;margin:10px 0 5px}
+#balance,#rig{display:flex;gap:2px;background:#101418;padding:3px;border-radius:10px;margin:8px 0 6px}
 #balance button,#rig button{font-size:12px;padding:9px 3px;justify-content:center;flex:1}
 #balance button[aria-pressed=true]{background:#334e49;color:#b4ecd7}
-#drawer select{font:inherit;color:#eaf1f4;width:100%;background:#272e34;border:1px solid #ffffff24;border-radius:9px;padding:10px;margin:8px 0}
-#drawer label{padding:0;min-height:39px;justify-content:space-between;gap:8px}
+#drawer select{font:inherit;color:#eaf1f4;width:100%;background:#272e34;border:1px solid #ffffff24;border-radius:9px;padding:9px 10px;margin:6px 0}
+#drawer label{padding:0;min-height:36px;justify-content:space-between;gap:8px}
+#drawer label[for]{min-height:0;margin:8px 0 2px;font-size:12px;color:#aebac3;justify-content:flex-start}
 #drawer output{text-align:right;color:#b4ecd7;min-width:39px}
 #drawer input[type=range]{margin-left:auto;width:113px}
-#drawer input[type=color]{background:none;height:29px;border:1px solid #66717a;border-radius:6px;padding:1px}
-#drawer p{color:#aebac3;font-size:12px;line-height:1.55;margin:10px 0}
+#drawer input[type=color]{width:52px;height:28px;cursor:pointer;background:none;border:1px solid #66717a;border-radius:6px;padding:1px}
+#drawer p{color:#aebac3;font-size:12px;line-height:1.55;margin:8px 0}
 #surface{display:block;overflow-wrap:anywhere;margin:16px 0 6px}
 #drawer #scope{justify-content:start;color:#b4ecd7}
 #shared{width:auto;margin:0}
@@ -160,9 +167,10 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 .colorRow label{flex:1}
 #sample{border:1px solid #ffffff29;font-size:12px;padding:6px 9px}
 #sample svg{width:16px}
-#resetFinish{color:#a4e6cd;font-size:13px;padding:6px 0}
+#resetFinish{color:#a4e6cd;font-size:12px;padding:6px 10px;margin-top:6px;border:1px solid #ffffff24;border-radius:8px;background:#ffffff08}
 #drawer #sampleNote{color:#a4e6cd}
-#emitList,#glow{padding:0 0 10px;margin-bottom:10px;border-bottom:1px solid #ffffff1a}
+#emitList{border-top:1px solid #ffffff1a;padding:10px 0;margin:8px 0 6px;border-bottom:1px solid #ffffff1a}
+#glow{padding:0 0 10px;margin-bottom:10px;border-bottom:1px solid #ffffff1a}
 #emitList button,#glowReset{color:#a4e6cd;padding:7px 0;font-size:13px;text-align:left}
 #glow input[type=color]{margin-left:auto}
 #previousView,#addGlow{color:#a4e6cd;margin:4px 0 10px;border:1px solid #ffffff25;font-size:13px}
@@ -182,7 +190,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 #costClear:disabled{opacity:.5}
 #costBack{padding:8px 0}
 #costList{overflow:auto;min-height:110px;overscroll-behavior:contain;margin-top:6px;scrollbar-width:thin}
-#costList button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;padding:10px 8px;gap:4px 8px;font-size:13px;border-top:1px solid #ffffff12}
+#costList button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;padding:10px 8px;gap:4px 8px;font-size:12.5px;border-top:1px solid #ffffff12}
 #costList span:first-child{overflow-wrap:anywhere}
 #costList span:nth-child(2){color:#a4e6cd;font:12px monospace}
 #costList span:last-child{grid-column:1/-1;color:#aebac3;font-size:11px}
@@ -193,9 +201,9 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 #quality button[aria-pressed=true]{background:#b4ecd7}
 #drawer #mapNote{font-size:12px;margin:6px 0 0}
 #lookHeader,#lookList{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#lookHeader{justify-content:space-between}
-#drawer #saveLook{color:#a4e6cd;border:1px solid #ffffff30;background:#ffffff0b;border-radius:10px;padding:8px 12px}
-#drawer #lookList button{display:flex;align-items:center;border:1px solid #ffffff30;border-radius:10px;padding:8px 10px;gap:3px}
+#lookHeader{justify-content:space-between;margin-bottom:6px}
+#drawer #saveLook{color:#a4e6cd;border:1px solid #ffffff30;background:#ffffff0b;border-radius:9px;padding:6px 10px;font-size:12px}
+#drawer #lookList button{display:flex;align-items:center;border:1px solid #ffffff30;border-radius:9px;padding:6px 10px;gap:4px;font-size:12px}
 #drawer #lookList button[aria-pressed=true]{background:#b4ecd7;color:#10231e}
 #lookList i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px #8888}
 #reviewStats{display:none;font:12px monospace;color:#a4e6cd;margin-bottom:10px}
@@ -225,6 +233,8 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  .editing .brand{display:none}
  .editing nav{margin:auto}
  #drawer input[type=range]{width:48%}
+ .swatchGrid{gap:4px}
+ .swatchChip{padding:5px 7px;font-size:11.5px}
 }
 @media(max-width:850px),(max-height:540px){
  #costPanel{max-height:none}
@@ -244,8 +254,10 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  nav{align-self:center;gap:1px;padding:3px;max-width:96vw;overflow-x:auto;scrollbar-width:none}
  nav::-webkit-scrollbar{display:none}
  nav button{flex-shrink:0}
- nav button,#reset,#undo,#redo{padding:8px 5px;min-height:36px}
- nav #artist,nav #navMode{padding:8px}
+ nav button,#reset{padding:8px 5px;min-height:36px;height:36px}
+ #undo,#redo{padding:2px 5px;min-height:36px;height:36px}
+ nav #artist,nav #navMode{padding:6px 8px;height:36px}
+ .navSep{height:16px;margin:0 1px}
  .cameraPanel{top:86px;padding:10px}
 }
 @media(max-width:540px){
@@ -263,6 +275,15 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 }
 @media(max-width:430px){
  nav #centerView{display:none}
+ nav{max-width:calc(100vw - 12px);gap:1px;padding:3px}
+ nav svg,#reset svg{width:17px;height:17px}
+ nav button,#reset{padding:7px 4px;min-height:34px;height:34px}
+ #undo,#redo{padding:2px 4px;min-height:34px;height:34px}
+ #undo svg,#redo svg{width:15px;height:15px}
+ #angleToggle{padding-inline:2px;margin-left:-2px}
+ #angleToggle svg{width:14px;height:14px}
+ nav #artist,nav #navMode{padding:5px 6px;height:34px;font-size:11.5px}
+ .navSep{height:14px;margin:0}
 }
 @media(max-width:350px){
  nav button,#reset,#undo,#redo{padding-inline:3px}
@@ -286,18 +307,19 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <div id="shareToast" role="status" aria-live="polite" hidden></div>
 <button id="showUI" type="button" title="Show viewer controls (H or Esc)" aria-label="Show viewer controls">Show controls · H</button>
 <img hidden id="still" alt="Blender reference render">
-<header data-version="0.22.3-milestone-b21"><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg><span id="brandTitle">SetLink</span> <small id="brandMeta"> / WEB · 0.22.3-milestone-b21</small></div>
+<header data-version="0.22.3-milestone-b22"><div class="brand"><svg viewBox="0 0 28 28"><path d="M14 2 25 8v12l-11 6L3 20V8Z M3 8l11 6 11-6 M14 14v12 M9 11l11-6"/></svg><span id="brandTitle">SetLink</span> <small id="brandMeta"> / WEB · 0.22.3-milestone-b22</small></div>
 <nav aria-label="Editing and camera">
 <button id="undo" disabled aria-label="Undo" title="Undo visual edit (Ctrl or ⌘ Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span id="undoCount">0</span></button>
-<button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><button id="reset" aria-label="Reset view" hidden title="Return to the three-quarter view"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
-<button id="angleToggle" hidden aria-label="Camera angles" title="Camera angles" aria-controls="angles" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+<button id="redo" disabled aria-label="Redo" title="Redo visual edit (Ctrl or ⌘ Shift Z)"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0-6 6v3"/></svg><span id="redoCount">0</span></button><span class="navSep" id="undoSep" aria-hidden="true"></span>
+<button id="reset" aria-label="Reset view" hidden title="Reset to three-quarter view (R)"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
+<button id="angleToggle" hidden aria-label="Camera angles" title="Camera angles (1–4)" aria-controls="angles" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
 <button id="focal" aria-label="Focal length" hidden aria-controls="lenses" aria-expanded="false" title="Focal length and field of view"><svg viewBox="0 0 24 24"><path d="M2 8h4l2-4h8l2 4h4v12H2Z"/><circle cx="12" cy="13" r="4.5"/><path d="M10 13a2 2 0 0 1 2-2"/></svg></button>
-<button id="saveImage" aria-label="Save image" hidden title="Save the rendered frame as a PNG"><svg viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8M13 5v2"/></svg></button>
-<button id="shareLink" aria-label="Copy review link" hidden title="Copy shareable review link (camera, pins, scale and floor)"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1l-1.5 1.5M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg></button>
+<button id="centerView" hidden aria-label="Center view" title="Center selection or whole prop (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg></button><span class="navSep" aria-hidden="true"></span>
 <button id="pinToggle" hidden aria-label="Callout pins" aria-controls="pinsPanel" aria-expanded="false" title="Surface callout pins and review notes"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span id="pinCount" hidden></span></button>
-<button id="scaleToggle" hidden aria-label="Scale and dimensions" aria-controls="scalePanel" aria-expanded="false" title="Real-world dimensions and scale reference"><svg viewBox="0 0 24 24"><path d="M3 15 15 3l6 6-12 12-6-6Z M8 10l2 2 M11 7l2 2 M14 4l2 2 M5 13l2 2"/></svg></button>
-<button id="centerView" hidden aria-label="Center view" title="Center selection or whole prop (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg></button>
-<button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="navMode" hidden aria-pressed="false" title="Switch to eye-height Set Walkthrough (WASD + drag-look)">Walk</button><button id="artist" hidden aria-expanded="false" title="Toggle lighting, materials, post and optimization">Visuals</button></nav></header>
+<button id="scaleToggle" hidden aria-label="Scale and dimensions" aria-controls="scalePanel" aria-expanded="false" title="Real-world dimensions and scale reference"><svg viewBox="0 0 24 24"><path d="M3 15 15 3l6 6-12 12-6-6Z M8 10l2 2 M11 7l2 2 M14 4l2 2 M5 13l2 2"/></svg></button><span class="navSep" aria-hidden="true"></span>
+<button id="saveImage" aria-label="Save image" hidden title="Save the rendered frame as a PNG"><svg viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8M13 5v2"/></svg></button>
+<button id="shareLink" aria-label="Copy review link" hidden title="Copy shareable review link (camera, finish, pins, scale and floor)"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1l-1.5 1.5M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg></button><span class="navSep" aria-hidden="true"></span>
+<button id="full" title="Toggle fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="navMode" hidden aria-pressed="false" title="Switch to eye-height Set Walkthrough (WASD + drag-look)">Walk</button><button id="artist" hidden aria-expanded="false" title="Toggle Visuals (Lighting, Materials, Post, Optimize)">Visuals</button></nav></header>
 <div class="rail" id="explodeControls" hidden>
 <button id="animate" title="Play or pause separation">Play</button>
 <label><span>Explode</span><input id="spread" aria-label="Exploded view" type="range" min="0" max="100" value="0"><output id="spreadValue">0%</output></label>
@@ -348,7 +370,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  <fieldset id="tools">
   <section id="lightsPanel">
    <label>Exposure<input id="ev" type="range" min="-2" max="2" step=".1" value="0"><output id="value">0 EV</output></label>
-   <small>LIGHTING RIG</small>
+   <small class="sectionTitle">LIGHTING RIG</small>
    <div id="rig" role="group" aria-label="Lighting rig">
     <button data-rig="Original" title="Original viewer lighting">Original</button>
     <button data-rig="Scene" title="Approximate the two Blender area lights">Scene</button>
@@ -375,6 +397,7 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
    </select>
    <span id="worldStatus" role="status"></span>
    <div id="worldControls"></div>
+   <small class="sectionTitle">STAGE</small>
    <label>Backdrop<input type="color" id="background"></label>
    <label for="floorSelect">Studio floor</label>
    <select id="floorSelect" title="Optional studio floor beneath the prop">
@@ -407,13 +430,14 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
   <section id="partsPanel" hidden>
    <small>FINISH SWATCHES</small>
    <div class="swatchGrid" id="swatchList" role="group" aria-label="Finish presets"></div>
+   <label id="wearRow" title="Dial real-time procedural edge wear and chipping on the current finish">Edge wear<input id="wearSlider" type="range" min="0" max="1" step=".01" value="0"><output id="wearValue">0%</output></label>
    <div id="lookHeader"><small>MATERIAL LOOKS</small><button type="button" id="saveLook" title="Save all current surface edits as a new look for this session">+ Add look</button></div>
    <div id="lookList" role="group" aria-label="Material looks"></div>
    <p>Edit surfaces, then add a look. Reloading clears looks.</p>
    <div id="emitList" hidden><small>EMISSION</small></div>
    <button id="previousView" hidden>↶ Previous view</button>
    <label>Normal maps<input type="checkbox" id="normals" checked></label>
-   <small>SURFACE BY LOCATION</small>
+   <small class="sectionTitle">SURFACE BY LOCATION</small>
    <select id="parts" aria-label="Select a surface"><option disabled selected>Choose a surface…</option></select>
    <p>Double-click to pick behind. Shift-click or Add to select more. Right-click empty space to clear.</p>
    <div class="pick"><button id="selectAll" title="Select every surface, including both windows">Select all</button><button id="add" aria-pressed="false">+ Add</button><button id="clear">Clear</button><button id="recall" hidden>Recall group</button></div>
@@ -2727,6 +2751,7 @@ function _shClean(raw){
  const out={v:1},cam=_shCam(raw.c);if(cam)out.c=cam;
  if(typeof raw.fl==='string'&&SHARE_FLOORS.has(raw.fl))out.fl=raw.fl;
  if(typeof raw.sw==='string'&&/^[a-z0-9_-]{1,32}$/i.test(raw.sw)&&raw.sw!=='original')out.sw=raw.sw;
+ const wr=_shR(raw.wr,2);if(wr!==null&&wr>=0&&wr<=1)out.wr=wr;
  if(raw.sc&&typeof raw.sc==='object'){const s=raw.sc,sc={};if(s.on!=null)sc.on=s.on?1:0;if(s.u==='i'||s.u==='imperial')sc.u='i';else if(s.u==='m'||s.u==='metric')sc.u='m';if(typeof s.r==='string'&&SHARE_REFS.has(s.r))sc.r=s.r;const sf=_shR(s.sf);if(sf!==null&&sf>=.01&&sf<=10)sc.sf=sf;const hh=_shR(s.hh,2);if(hh!==null&&hh>=1&&hh<=2.4)sc.hh=hh;if(Object.keys(sc).length)out.sc=sc}
  if(Array.isArray(raw.p)&&raw.p.length){const list=raw.p.slice(0,24).map(_shPin).filter(Boolean);if(list.length)out.p=list}
  return Object.keys(out).length>1?out:null;
@@ -2746,6 +2771,7 @@ function createShareLink(B,scene,camera,deps={}){
   else if(camera){const t=camera.target||{x:0,y:0,z:0},o=camera.targetScreenOffset||{x:0,y:0};st.c={m:'o',a:camera.alpha,b:camera.beta,r:camera.radius,f:camera.fov,t:[t.x,t.y,t.z],o:[o.x||0,o.y||0]}}
   const fl=studioFloor?.getPreset?.();if(fl&&SHARE_FLOORS.has(fl))st.fl=fl;
   const sw=artistState?.getSwatch?.();if(typeof sw==='string'&&sw&&sw!=='original')st.sw=sw;
+  const wr=_shR(artistState?.getWear?.(),2);if(wr!==null&&wr>=0&&wr<=1&&(wr>0||st.sw))st.wr=wr;
   if(scaleOverlay){const on=scaleOverlay.isEnabled?.()?1:0,u=scaleOverlay.getUnit?.()==='imperial'?'i':'m',r=scaleOverlay.getRefMode?.()||'auto',sf=scaleOverlay.getScaleFactor?.()??1,hh=scaleOverlay.getHumanHeight?.()??1.73;if(on||u==='i'||r!=='auto'||Math.abs(sf-1)>1e-4||Math.abs(hh-1.73)>1e-3)st.sc={on,u,r,sf,hh}}
   const list=pins?.getPins?.()||[];if(list.length)st.p=list.slice(0,24).map(p=>({p:p.position,n:p.normal,t:p.note??p.text,m:p.mesh,g:p.tag,c:p.camera}));
   return _shClean(st)||st;
@@ -2756,13 +2782,14 @@ function createShareLink(B,scene,camera,deps={}){
   if(typeof document!=='undefined'&&document.body){const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;pointer-events:none';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand?.('copy')===true}catch{}ta.remove();if(ok)return true}
   return false;
  }
- function label(st,prefix){const b=[prefix];if(st?.sw)b.push(st.sw.replace(/[_-]+/g,' '));if(st?.p?.length)b.push(st.p.length+(st.p.length===1?' pin':' pins'));if(st?.sc?.on)b.push(st.sc.r==='hand'?'Hand 19 cm':st.sc.r==='human'?'Human '+((st.sc.hh||1.73).toFixed(2)+' m'):'Scale on');return b.join(' · ')}
+ function label(st,prefix){const b=[prefix];if(st?.sw)b.push(st.sw.replace(/[_-]+/g,' '));if(st?.wr>0)b.push(Math.round(st.wr*100)+'% wear');if(st?.p?.length)b.push(st.p.length+(st.p.length===1?' pin':' pins'));if(st?.sc?.on)b.push(st.sc.r==='hand'?'Hand 19 cm':st.sc.r==='human'?'Human '+((st.sc.hh||1.73).toFixed(2)+' m'):'Scale on');return b.join(' · ')}
  async function copyLink(){if(dead)return '';const st=captureState(),url=buildUrl();try{if(typeof history!=='undefined'&&history.replaceState&&url)history.replaceState(null,'',url)}catch{}toast(label(st,await copyText(url)?'Review link copied':'Review link ready in URL'));return url}
  const expandCam=c=>!c?null:c.m==='w'?{kind:'walk',position:c.p,yaw:c.y,pitch:c.pi,fov:c.f}:{kind:'orbit',alpha:c.a,beta:c.b,radius:c.r,fov:c.f,target:c.t,offset:c.o||[0,0]};
  function applyState(st){
   if(dead||!st)return false;
   if(st.fl)(artistState?.setFloor?artistState.setFloor(st.fl):studioFloor?.setPreset?.(st.fl));
   if(st.sw)artistState?.setSwatch?.(st.sw,true);
+  if(st.wr!=null)artistState?.setWear?.(st.wr,true);
   if(st.sc&&scaleOverlay){if(st.sc.sf!=null)scaleOverlay.setScaleFactor?.(st.sc.sf);if(st.sc.hh!=null)scaleOverlay.setHumanHeight?.(st.sc.hh);if(st.sc.u)scaleOverlay.setUnit?.(st.sc.u==='i'?'imperial':'metric');if(st.sc.r)scaleOverlay.setRefMode?.(st.sc.r);if(st.sc.on!=null)scaleOverlay.setEnabled?.(Boolean(st.sc.on))}
   if(st.p&&pins?.importJSON){try{pins.importJSON(JSON.stringify({schema:1,pins:st.p.map((p,i)=>({id:i+1,mesh:p.m||'Surface',position:p.p,normal:p.n,note:p.t,tag:p.g||'note',camera:expandCam(p.c)}))}))}catch{}}
   if(st.c){
@@ -2801,19 +2828,19 @@ function editHistory(capture,restore,limit=50){
  return {record,end,step,get undo(){return past.length},get redo(){return future.length}};
 }
 function setEdgeWear(B,mat,v,diag){
- const on=v.wear>0;
+ const on=(v.wear>0)||(v.carbon>0)||(v.rust>0)||(v.patina>0);
  if(!on){if(mat._slWear)mat._slWear.isEnabled=false;return}
  if(!B?.MaterialPluginBase||mat.getClassName?.()!=='PBRMaterial')return;
  let p=mat._slWear;
  if(!p){
   class EdgeWearPlugin extends B.MaterialPluginBase{
-   constructor(m){super(m,'EdgeWear',200,{EDGEWEAR:false});this._on=false;this.p=[0,.94,.28,.5];this.c=[.35,.38,.42,1]}
+   constructor(m){super(m,'EdgeWear',200,{EDGEWEAR:false});this._on=false;this.p=[0,.94,.28,.5];this.c=[.35,.38,.42,1];this.f=[0,0,0,0]}
    get isEnabled(){return this._on}
    set isEnabled(f){f=!!f;if(this._on===f)return;this._on=f;this._enable(f);this.markAllDefinesAsDirty()}
    prepareDefines(d){d.EDGEWEAR=this._on}
    getClassName(){return 'EdgeWearPlugin'}
-   getUniforms(){return {ubo:[{name:'uWearParams',size:4,type:'vec4'},{name:'uWearColor',size:4,type:'vec4'}],fragment:'#ifdef EDGEWEAR\nuniform vec4 uWearParams;\nuniform vec4 uWearColor;\n#endif'}}
-   bindForSubMesh(ub){if(this._on){ub.updateFloat4('uWearParams',...this.p);ub.updateFloat4('uWearColor',...this.c)}}
+   getUniforms(){return {ubo:[{name:'uWearParams',size:4,type:'vec4'},{name:'uWearColor',size:4,type:'vec4'},{name:'uFxParams',size:4,type:'vec4'}],fragment:'#ifdef EDGEWEAR\nuniform vec4 uWearParams;\nuniform vec4 uWearColor;\nuniform vec4 uFxParams;\n#endif'}}
+   bindForSubMesh(ub){if(this._on){ub.updateFloat4('uWearParams',...this.p);ub.updateFloat4('uWearColor',...this.c);ub.updateFloat4('uFxParams',...this.f)}}
    getCustomCode(t){
     if(t!=='fragment')return null;
     return {
@@ -2821,15 +2848,31 @@ function setEdgeWear(B,mat,v,diag){
 #extension GL_OES_standard_derivatives : enable
 #endif`,
      CUSTOM_FRAGMENT_DEFINITIONS:`#ifdef EDGEWEAR
-float _ew,_ewRim,_ewCrev,_ewRub,_ewGrain,_ewMacro;
+float _ew,_ewRim,_ewCrev,_ewCrevR,_ewRub,_ewGrain,_ewMacro,_ewRust,_ewRustT,_ewPat,_ewPatT;
+vec2 _ewCb;
 float _wh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float _wn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(_wh(i),_wh(i+vec3(1.,0.,0.)),f.x),mix(_wh(i+vec3(0.,1.,0.)),_wh(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(_wh(i+vec3(0.,0.,1.)),_wh(i+vec3(1.,0.,1.)),f.x),mix(_wh(i+vec3(0.,1.,1.)),_wh(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
-void _ewEval(){
+vec2 _ewTw(vec2 uv){
+ vec2 c=floor(uv),f=fract(uv);
+ float fw=max(max(fwidth(uv.x),fwidth(uv.y)),1e-4);
+ float fade=1.-smoothstep(.38,.95,fw);
+ float isW=step(mod(c.x+c.y,4.),1.5);
+ float u=mix(f.y,f.x,isW),v=mix(f.x,f.y,isW);
+ float dome=sin(v*3.14159265);
+ float sub=mod(c.x+c.y,2.);
+ float arch=sin((u*.5+sub*.5)*3.14159265);
+ float cush=mix(.30,1.,dome*(.64+.36*arch));
+ float fil=mix(1.,.93+.07*sin(v*25.13274),1.-smoothstep(.08,.24,fw));
+ float sheen=mix(.48,1.42,isW);
+ return mix(vec2(.67,.5),vec2(cush*sheen*fil,isW),fade);
+}
+ void _ewEval(){
 #ifdef NORMAL
  vec3 n=normalize(vNormalW),px=dFdx(vPositionW),py=dFdy(vPositionW),nx=dFdx(n),ny=dFdy(n);
  float diag=max(uWearColor.w,1e-4),e=diag*diag*1e-11+1e-12;
  float k=(dot(nx,px)/(dot(px,px)+e)+dot(ny,py)/(dot(py,py)+e))*diag;
- float edge=smoothstep(130.,520.,k),sharp=smoothstep(360.,1100.,k);
+ float edge=smoothstep(90.,420.,k),sharp=smoothstep(280.,920.,k);
+ float crevRaw=smoothstep(32.,220.,-k);
  vec3 p=vPositionW/diag;
  float nM=_wn(p*8.5)*.68+_wn(p*19.+7.3)*.32,zone=smoothstep(.35,.67,nM),woff=(nM-.5)*2.4;
  float nMed=_wn(p*52.+vec3(woff,-woff*.7,woff*.9));
@@ -2837,17 +2880,42 @@ void _ewEval(){
  float nScr=_wn((p+p.yzx*.37)*vec3(300.,115.,250.));
  float chip=nMed*.52+nFine*.34+nScr*.14;
  float w=clamp(uWearParams.x,0.,1.),crisp=clamp(uWearParams.w,0.,1.);
- float drive=clamp((edge*mix(.10,1.,zone)+sharp*zone*.14)*w,0.,1.);
- float thr=.68-drive*.28,aa=clamp(fwidth(chip)*.85,mix(.075,.018,crisp),.11);
- float ew=smoothstep(thr-aa,thr+aa,chip)*smoothstep(.015,.18,edge);
+ float drive=clamp((edge*mix(.14,1.,zone)+sharp*zone*.18)*w,0.,1.);
+ float thr=.65-drive*.34,aa=clamp(fwidth(chip)*.85,mix(.072,.016,crisp),.11);
+ float ew=smoothstep(thr-aa,thr+aa,chip)*smoothstep(.015,.16,edge)*smoothstep(0.,.04,w);
  _ew=ew;
- _ewRim=smoothstep(thr-.085,thr-.005,chip)*(1.-ew)*smoothstep(.06,.30,edge)*mix(.30,1.,crisp)*w;
- _ewCrev=smoothstep(45.,260.,-k)*w;
- _ewRub=smoothstep(75.,280.,k)*zone*(1.-ew)*w;
+ _ewRim=smoothstep(thr-.095,thr-.005,chip)*(1.-ew)*smoothstep(.05,.28,edge)*mix(.35,1.,crisp)*w;
+ _ewCrev=crevRaw*w;
+ _ewCrevR=smoothstep(16.,175.,-k);
+ _ewRub=smoothstep(70.,260.,k)*zone*(1.-ew)*w;
  _ewGrain=nFine*.55+nScr*.45;
  _ewMacro=nM;
+ if(uFxParams.x>.001){
+  vec3 tw=pow(max(abs(n),vec3(1e-4)),vec3(6.));tw/=max(tw.x+tw.y+tw.z,1e-4);
+  float sc=340.;
+  _ewCb=_ewTw(p.yz*sc)*tw.x+_ewTw(p.xz*sc)*tw.y+_ewTw(p.xy*sc)*tw.z;
+ }else{_ewCb=vec2(.67,.5);}
+ if(uFxParams.y>.001){
+  vec3 wp=p*3.2+vec3(nM*.45,-nM*.35,nM*.40);
+  float rReg=_wn(wp+vec3(4.1,-2.7,7.3))*.65+_wn(wp*2.4+vec3(-6.2,5.1,-3.8))*.35;
+  float rDet=_wn(p*32.+vec3(rReg*3.1,-rReg*2.4,nM*1.9));
+  float rPit=_wn(p*92.+vec3(rDet*2.1,-rDet*1.7,nMed*1.4))*.55+nFine*.45;
+  float flatR=smoothstep(.56,.82,rReg+(rDet-.5)*.28+(rPit-.5)*.22)*smoothstep(.34,.72,rPit)*.62;
+  float seamR=_ewCrevR*(.65+.35*rPit)+smoothstep(.25,.75,_ewCrevR)*rDet*.35;
+  _ewRust=clamp((seamR+flatR)*(1.-edge*.68),0.,1.)*uFxParams.y;
+  _ewRustT=clamp(_ewCrevR*.48+rPit*.38+rDet*.24-.10,0.,1.);
+ }else{_ewRust=0.;_ewRustT=.5;}
+ if(uFxParams.z>.001){
+  float pReg=_wn(p*4.2+vec3(-3.1,6.4,2.2));
+  float pDet=_wn(p*38.+vec3(pReg*2.6,-pReg*2.1,nM*1.7));
+  float pGr=_wn(p*95.+vec3(pDet*1.9,nMed*1.4,-pDet*1.6))*.55+nFine*.45;
+  float seamP=_ewCrevR*smoothstep(.16,.62,pGr*.65+pDet*.35+_ewCrevR*.32);
+  float bleedP=smoothstep(.04,.30,_ewCrevR)*smoothstep(.35,.78,pReg*.5+pDet*.5)*.45;
+  _ewPat=clamp((seamP+bleedP)*(1.-edge*.75),0.,1.)*uFxParams.z;
+  _ewPatT=clamp(_ewCrevR*.45+pGr*.40+pDet*.25-.10,0.,1.);
+ }else{_ewPat=0.;_ewPatT=.5;}
 #else
- _ew=0.;_ewRim=0.;_ewCrev=0.;_ewRub=0.;_ewGrain=.5;_ewMacro=.5;
+ _ew=0.;_ewRim=0.;_ewCrev=0.;_ewCrevR=0.;_ewRub=0.;_ewGrain=.5;_ewMacro=.5;_ewCb=vec2(.67,.5);_ewRust=0.;_ewRustT=.5;_ewPat=0.;_ewPatT=.5;
 #endif
 }
 #endif`,
@@ -2857,14 +2925,42 @@ float _tv=1.;
 #ifdef ALBEDO
 _tv=mix(.78,1.16,clamp(dot(albedoTexture.rgb,vec3(.299,.587,.114)),0.,1.));
 #endif
-vec3 _bc=surfaceAlbedo*(1.-_ewCrev*.32-_ewRim*.28+(_ewMacro-.5)*.10*uWearParams.x);
-vec3 _mc=uWearColor.rgb*_tv*(.84+.32*_ewGrain);
+vec3 _bc=surfaceAlbedo*(1.-_ewCrev*.46-_ewRim*.42+(_ewMacro-.5)*.14*uWearParams.x);
+if(uFxParams.x>.001){
+ _bc=mix(_bc,_bc*(.18+_ewCb.x*1.25),uFxParams.x);
+}
+if(_ewRust>.001){
+ vec3 _rc=mix(vec3(.036,.017,.011),vec3(.095,.020,.009),smoothstep(.12,.58,_ewRustT));
+ _rc=mix(_rc,vec3(.21,.044,.013),smoothstep(.60,.94,_ewRustT)*(.35+.65*_ewCrevR));
+ _bc=mix(_bc,_rc*_tv*(.78+.42*_ewGrain),_ewRust);
+}
+if(_ewPat>.001){
+ vec3 _pc=mix(vec3(.024,.082,.070),vec3(.062,.205,.168),smoothstep(.15,.65,_ewPatT));
+ _pc=mix(_pc,vec3(.125,.315,.252),smoothstep(.65,.95,_ewPatT)*_ewCrevR);
+ _bc=mix(_bc,_pc*_tv*(.82+.36*_ewGrain),_ewPat);
+}
+vec3 _mc=uWearColor.rgb*_tv*(.86+.30*_ewGrain);
 surfaceAlbedo=mix(_bc,_mc,_ew*.92);
 #endif`,
      CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS:`#ifdef EDGEWEAR
-float _br=clamp(uWearParams.z+(_ewGrain-.5)*.18,.08,.65);
-float _pr=clamp(metallicRoughness.g+(_ewMacro-.5)*.16*uWearParams.x+.22*_ewCrev-_ewRub*.09,.06,.98);
-metallicRoughness.r=mix(metallicRoughness.r,uWearParams.y,_ew);
+float _bm=metallicRoughness.r;
+float _br=clamp(uWearParams.z+(_ewGrain-.5)*.14,.06,.65);
+float _pr=clamp(metallicRoughness.g+(_ewMacro-.5)*.16*uWearParams.x+.26*_ewCrev-_ewRub*.10,.06,.98);
+if(uFxParams.x>.001){
+ float _cbR=clamp(_pr+(.5-_ewCb.y)*.16+(1.-clamp(_ewCb.x,0.,1.))*.10,.14,.72);
+ float _cbM=mix(.06,.34,_ewCb.y)*smoothstep(.25,.90,_ewCb.x);
+ _pr=mix(_pr,_cbR,uFxParams.x);
+ _bm=mix(_bm,_cbM,uFxParams.x*.75);
+}
+if(_ewRust>.001){
+ _bm=mix(_bm,.03,_ewRust);
+ _pr=mix(_pr,mix(.86,.96,_ewGrain),_ewRust);
+}
+if(_ewPat>.001){
+ _bm=mix(_bm,.10,_ewPat);
+ _pr=mix(_pr,mix(.82,.90,_ewGrain),_ewPat);
+}
+metallicRoughness.r=mix(_bm,uWearParams.y,_ew);
 metallicRoughness.g=mix(_pr,_br,_ew);
 #endif`,
     };
@@ -2872,9 +2968,10 @@ metallicRoughness.g=mix(_pr,_br,_ew);
   }
   p=mat._slWear=new EdgeWearPlugin(mat);
  }
- const c=B.Color3.FromHexString(v.wearColor||'#9098a3').toLinearSpace();
- p.p=[v.wear,v.wearMetallic??.94,v.wearRoughness??.28,v.wearChip??.5];
+ const c=B.Color3.FromHexString(v.wearColor||'#e4eaf2').toLinearSpace();
+ p.p=[v.wear||0,v.wearMetallic??.98,v.wearRoughness??.15,v.wearChip??.80];
  p.c=[c.r,c.g,c.b,Math.max(1e-3,diag||1)];
+ p.f=[v.carbon||0,v.rust||0,v.patina||0,0];
  p.isEnabled=true;
 }
 function finishEditor(B, meshes) {
@@ -2899,7 +2996,7 @@ function finishEditor(B, meshes) {
  function values(mesh) {
   const mat = source.get(mesh);
   return {emission:mat.emissiveColor, strength:mat.emissiveIntensity, color:mat.albedoColor, brightness:1, metallic:mat.metallic??1, roughness:medians.get(mat.name)??mat.roughness??1,
-          coat:mat.clearCoat.isEnabled ? mat.clearCoat.intensity : 0, wear:0, wearColor:'#9098a3', wearMetallic:.94, wearRoughness:.28, wearChip:.5, ...edits.get(mesh)};
+          coat:mat.clearCoat.isEnabled ? mat.clearCoat.intensity : 0, wear:0, wearColor:'#e4eaf2', wearMetallic:.98, wearRoughness:.15, wearChip:.80, carbon:0, rust:0, patina:0, ...edits.get(mesh)};
  }
  function refresh(mesh) {
   const original = source.get(mesh);
@@ -2918,7 +3015,7 @@ function finishEditor(B, meshes) {
   mat.albedoColor = v.color.scale(v.brightness);
   mat.metallic = v.metallic;
   const override=edits.get(mesh).roughness!==undefined;
-  const keepMap=v.wear>0 && original.useRoughnessFromMetallicTextureGreen;
+  const keepMap=override && v.wear>0 && original.useRoughnessFromMetallicTextureGreen;
   mat.useRoughnessFromMetallicTextureGreen=(keepMap || !override) && original.useRoughnessFromMetallicTextureGreen;
   mat.useRoughnessFromMetallicTextureAlpha=!override && original.useRoughnessFromMetallicTextureAlpha;
   mat.roughness=keepMap ? Math.min(2.5, v.roughness / Math.max(.15, medians.get(original.name) ?? .41)) : (override ? v.roughness : original.roughness);
@@ -3008,12 +3105,16 @@ const FINISH_SWATCHES=Object.freeze([
  {id:'worn_gunmetal',name:'Worn Gunmetal',chip:'radial-gradient(circle at 38% 38%,#3a414a 48%,#9098a3 100%)',color:'#3a414a',brightness:1,metallic:.68,roughness:.56,coat:.04,wear:.78,wearColor:'#9098a3',wearMetallic:.95,wearRoughness:.28,wearChip:.35},
  {id:'chipped_od',name:'Chipped Olive',chip:'radial-gradient(circle at 38% 38%,#526045 48%,#9ea6af 100%)',color:'#526045',brightness:1.08,metallic:.08,roughness:.72,coat:0,wear:.82,wearColor:'#9ea6af',wearMetallic:.92,wearRoughness:.32,wearChip:1},
  {id:'weathered_brass',name:'Aged Brass',chip:'radial-gradient(circle at 38% 38%,#5e4728 48%,#cea450 100%)',color:'#5e4728',brightness:1.06,metallic:.78,roughness:.58,coat:.04,wear:.76,wearColor:'#cea450',wearMetallic:.96,wearRoughness:.24,wearChip:.15},
+ {id:'weathered_rust',name:'Rusted Iron',chip:'radial-gradient(circle at 38% 38%,#8a3b1b 32%,#423934 72%,#767b82 100%)',color:'#3e3b3a',brightness:1.05,metallic:.72,roughness:.60,coat:0,wear:.65,wearColor:'#8b919a',wearMetallic:.95,wearRoughness:.24,wearChip:.30,rust:1},
+ {id:'patina_copper',name:'Worn Copper',chip:'radial-gradient(circle at 38% 38%,#4f3528 32%,#438a7c 68%,#dc855e 100%)',color:'#593b2c',brightness:1.08,metallic:.78,roughness:.54,coat:.04,wear:.78,wearColor:'#dc855e',wearMetallic:.97,wearRoughness:.20,wearChip:.18,patina:.9},
  {id:'worn_tan',name:'Worn Tan',chip:'radial-gradient(circle at 38% 38%,#ad9472 48%,#7a8088 100%)',color:'#ad9472',brightness:1.04,metallic:.06,roughness:.74,coat:0,wear:.78,wearColor:'#7a8088',wearMetallic:.88,wearRoughness:.36,wearChip:1},
  {id:'brushed_steel',name:'Brushed Steel',chip:'radial-gradient(circle at 38% 38%,#7c848e 48%,#aeb6c0 100%)',color:'#7c848e',brightness:1.04,metallic:.92,roughness:.36,coat:.04,wear:.62,wearColor:'#aeb6c0',wearMetallic:.98,wearRoughness:.18,wearChip:.1},
+ {id:'carbon_fiber',name:'Carbon Fiber',chip:'repeating-linear-gradient(135deg,#20242a 0 3px,#4e5660 3px 6px)',color:'#3c424a',brightness:1.12,metallic:.20,roughness:.34,coat:.85,carbon:1,wearColor:'#7c828a',wearMetallic:.22,wearRoughness:.58,wearChip:.75},
  {id:'gunmetal',name:'Gunmetal',chip:'#4e5660',color:'#4e5660',brightness:.9,metallic:.85,roughness:.34,coat:.15},
  {id:'brushed_alloy',name:'Brushed Alloy',chip:'#c6cfd8',color:'#c6cfd8',brightness:1.12,metallic:.94,roughness:.24,coat:.1},
  {id:'raw_titanium',name:'Raw Titanium',chip:'#979288',color:'#979288',brightness:1.08,metallic:.92,roughness:.3,coat:.05},
- {id:'chrome',name:'Chrome',chip:'linear-gradient(135deg,#f5f8fc,#8d99a6 55%,#ffffff)',color:'#e4eaf0',brightness:1.25,metallic:1,roughness:.06,coat:.45},
+ {id:'anodized_copper',name:'Copper',chip:'linear-gradient(135deg,#e29b75,#b86843 55%,#7c3f24)',color:'#b86843',brightness:1.06,metallic:.94,roughness:.26,coat:.15,wearColor:'#e8a27c',wearMetallic:.98,wearRoughness:.16,wearChip:.2},
+ {id:'chrome',name:'Chrome',chip:'linear-gradient(135deg,#f5f8fc,#8d99a6 55%,#ffffff)',color:'#e4eaf0',brightness:1.25,metallic:1,roughness:.06,coat:.45,wearColor:'#eef3f8',wearMetallic:1,wearRoughness:.14,wearChip:.2},
  {id:'matte_stealth',name:'Matte Stealth',chip:'#282d33',color:'#282d33',brightness:.74,metallic:.18,roughness:.78,coat:0},
  {id:'desert_tan',name:'Desert Tan',chip:'#b59d7a',color:'#b59d7a',brightness:.98,metallic:.12,roughness:.66,coat:0},
  {id:'olive_drab',name:'Olive Drab',chip:'#56634b',color:'#56634b',brightness:.92,metallic:.22,roughness:.58,coat:.05},
@@ -3025,10 +3126,12 @@ function buildFinishLook(B,meshes,editor,swatch){
  if(!swatch||swatch.id==='original'||!swatch.color)return look;
  const base=B.Color3.FromHexString(swatch.color).toLinearSpace();
  const hasWear=Number.isFinite(swatch.wear)&&swatch.wear>0;
+ const hasFx=(swatch.carbon>0)||(swatch.rust>0)||(swatch.patina>0);
+ const skipGrip=hasWear||hasFx;
  for(const m of meshes||[]){
   const src=editor?.source?.get?.(m);
   if(!src||emits(src)||src.alpha<.99||src.useAlphaFromAlbedoTexture||/glass|window|pane/i.test(src.name||''))continue;
-  if(hasWear&&/rubber|rubbe|grip/i.test(src.name||''))continue;
+  if(skipGrip&&/rubber|rubbe|grip/i.test(src.name||''))continue;
   const patch={color:base.clone()};
   const texLift=src.albedoTexture?2.3:1;
   if(Number.isFinite(swatch.brightness))patch.brightness=swatch.brightness*texLift;
@@ -3043,6 +3146,9 @@ function buildFinishLook(B,meshes,editor,swatch){
    if(Number.isFinite(swatch.wearRoughness))patch.wearRoughness=swatch.wearRoughness;
    if(Number.isFinite(swatch.wearChip))patch.wearChip=swatch.wearChip;
   }
+  if(swatch.carbon>0)patch.carbon=swatch.carbon;
+  if(swatch.rust>0)patch.rust=swatch.rust;
+  if(swatch.patina>0)patch.patina=swatch.patina;
   look.set(m,patch);
  }
  return look;
@@ -3433,7 +3539,9 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
     }
     editor.restoreLook(look);
     activeSwatch=name==='Original'?'original':null;
-    highlightLook(name);syncSwatches();
+    let w=0;for(const patch of look.values())if(patch.wear>0){w=patch.wear;break}
+    activeWear=w;
+    highlightLook(name);syncSwatches();syncWearUI();
     updateSpill();normalMaps();syncPick(true);scene._setlinkWake?.();
    };
    $('lookList').append(button);
@@ -3442,8 +3550,12 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  }
  const swatchList=[...FINISH_SWATCHES,...(Array.isArray(typeof viewerConfig!=='undefined'?viewerConfig?.swatches:null)?viewerConfig.swatches:[]).filter(s=>s?.id&&s.name&&s.color)];
  const swatchMap=new Map(swatchList.map(s=>[s.id,s]));
- let activeSwatch='original';
- const swGrid=$('swatchList');
+ let activeSwatch='original',activeWear=0;
+ const swGrid=$('swatchList'),wearSlider=$('wearSlider'),wearValue=$('wearValue');
+ function syncWearUI(){
+  if(wearSlider)wearSlider.value=String(activeWear);
+  if(wearValue)wearValue.textContent=Math.round(activeWear*100)+'%';
+ }
  function syncSwatches(){
   if(!swGrid)return;
   swGrid.replaceChildren();
@@ -3456,13 +3568,44 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  }
  function applySwatch(id,silent=false){
   const s=swatchMap.get(id);if(!s)return false;
-  if(!silent&&activeSwatch===s.id)return true;
+  if(!silent&&activeSwatch===s.id&&Math.abs(activeWear-(s.wear||0))<1e-3)return true;
   if(!silent)remember();
   if(s.id==='original'){editor.restoreLook(looks.get('Original'));highlightLook('Original')}
   else{editor.restoreLook(buildFinishLook(B,meshes,editor,s));highlightLook(null)}
-  activeSwatch=s.id;syncSwatches();updateSpill();normalMaps();syncPick(true);scene._setlinkWake?.();
+  activeSwatch=s.id;activeWear=s.wear||0;syncSwatches();syncWearUI();updateSpill();normalMaps();syncPick(true);scene._setlinkWake?.();
   return true;
  }
+ function applyWear(level,silent=false){
+  if(comparing)return false;
+  const num=Number(level);
+  if(!Number.isFinite(num))return false;
+  const n=Math.max(0,Math.min(1,Math.round(num*100)/100));
+  if(!silent)remember();
+  const sw=activeSwatch?swatchMap.get(activeSwatch):null;
+  if(n<=0){
+   const clr={wear:null,wearColor:null,wearMetallic:null,wearRoughness:null,wearChip:null};
+   for(const m of meshes)editor.change(m,false,clr);
+  }else{
+   for(const m of meshes){
+    const src=editor.source.get(m);
+    if(!src||emits(src)||src.alpha<.99||src.useAlphaFromAlbedoTexture||/glass|window|pane|rubber|rubbe|grip/i.test(src.name||''))continue;
+    const cur=editor.values(m);
+    editor.change(m,false,{
+     wear:n,
+     wearColor:sw?.wearColor||(cur.wear>0?cur.wearColor:'#e4eaf2'),
+     wearMetallic:sw?.wearMetallic??(cur.wear>0?cur.wearMetallic:.98),
+     wearRoughness:sw?.wearRoughness??(cur.wear>0?cur.wearRoughness:.15),
+     wearChip:sw?.wearChip??(cur.wear>0?cur.wearChip:.80),
+    });
+   }
+  }
+  activeWear=n;syncWearUI();
+  if(n>0&&activeLook==='Original')highlightLook(null);
+  else if(n===0&&activeSwatch==='original'&&editor.snapshot().size===0)highlightLook('Original');
+  normalMaps();syncPick(true);scene._setlinkWake?.();
+  return true;
+ }
+ if(wearSlider)wearSlider.oninput=()=>applyWear(+wearSlider.value,true);
  $('saveLook').onclick=()=>{
   remember();
   const name='Look '+(++lookNumber);
@@ -3471,7 +3614,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
   activeLook=name;activeSwatch=null;
   drawLooks();syncSwatches();
  };
- drawLooks();syncSwatches();
+ drawLooks();syncSwatches();syncWearUI();
  function edit(patch) {
   if(!comparing){
    group.apply(patch,$('shared').checked);
@@ -3746,9 +3889,9 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
   normals=$('normals').checked=true;
   setQuality(defaultQuality);
   editor.reset();
-  activeSwatch='original';
+  activeSwatch='original';activeWear=0;
   highlightLook('Original');
-  syncSwatches();
+  syncSwatches();syncWearUI();
   settings={...original};
   compare(false);
   syncLight();
@@ -3759,7 +3902,7 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
  // Capture sparse overrides and share immutable saved looks across history entries.
  const history=editHistory(()=>({
   settings:{...settings},quality,normals,bloom,spillAmount,
-  surfaces:editor.snapshot(),looks:new Map(looks),activeLook,activeSwatch,lookNumber
+  surfaces:editor.snapshot(),looks:new Map(looks),activeLook,activeSwatch,activeWear,lookNumber
  }),state=>{
   cancelWorld();
   settings={...state.settings};
@@ -3767,11 +3910,11 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
   bloom=state.bloom;spillAmount=state.spillAmount;
   looks.clear();
   for(const [name,look] of state.looks)looks.set(name,look);
-  activeLook=state.activeLook;activeSwatch=state.activeSwatch??null;lookNumber=state.lookNumber;
+  activeLook=state.activeLook;activeSwatch=state.activeSwatch??null;activeWear=state.activeWear??0;lookNumber=state.lookNumber;
   editor.restoreLook(state.surfaces);
   if(quality!==state.quality)setQuality(state.quality);
   else finish(settings,true);
-  drawLooks();syncSwatches();syncLight();normalMaps();updateBloom();updateSpill();syncPick(true);
+  drawLooks();syncSwatches();syncWearUI();syncLight();normalMaps();updateBloom();updateSpill();syncPick(true);
  });
  function historyButtons(){
   for(const action of ['undo','redo']){
@@ -3864,6 +4007,8 @@ function artist(B, scene, meshes, key, img, exposure, worlds,loadWorld,shadows,c
   },
   getSwatch:()=>activeSwatch,
   setSwatch:(id,silent=true)=>applySwatch(id,silent),
+  getWear:()=>activeWear,
+  setWear:(n,silent=true)=>applyWear(n,silent),
  };
 }
 

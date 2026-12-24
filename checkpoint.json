@@ -1,9 +1,9 @@
 {
-  "version": "0.22.3-milestone-b21",
+  "version": "0.22.3-milestone-b22",
   "source_branch": "main",
-  "source_commit": "d6cc644",
+  "source_commit": "c32781d",
   "date": "2026-12-24",
-  "title": "Prop 04 \u00b7 Photorealistic Chipped Worn-Edge PBR Materials & 14 Swatches",
-  "summary": "Upgrades EdgeWearPlugin to Substance-style bounded curvature (smoothstep 130..520) + macro wear zones + domain-warped 3D chipping + micro-scratches + primer-lip undercut + crevice grime, fixes Light iron* albedo double-darkening, preserves painted roughness maps and matte rubber grips, and adds Worn Tan and Brushed Steel (14 swatches in Visuals -> Materials). Visually verified in headless Chrome WebGL2 with zero errors.",
-  "review": "Open Visuals -> Materials and compare Worn Gunmetal, Chipped Olive, Aged Brass, Worn Tan, and Brushed Steel."
+  "title": "Prop 04 \u00b7 Live Edge Wear Slider, Carbon Fiber / Rust / Copper & UI Polish",
+  "summary": "Adds live Edge wear slider (0%-100%, works on Original and any finish, synced with Undo/Redo & #sl= wr), 4 specialized PBR finishes (tri-planar 2x2 twill Carbon Fiber, crevice-anchored Rusted Iron, verdigris Worn Copper, Copper \u2014 18 swatches total), and a full desktop/mobile UI organization audit fixing 390px mobile editing nav clipping, Undo/Redo height bounce, grouped frosted nav dividers, and single-line desktop editing footer. Visually verified across 7 headless WebGL2 renders with 0 errors.",
+  "review": "Open Visuals -> Materials to try Carbon Fiber, Rusted Iron, Worn Copper, Copper, and drag the Edge wear slider on Original or any finish."
 }
