@@ -543,15 +543,61 @@ function cameraPositions(B,center,general=false){
  return new Map([['FRONT',at(0,0,-5)],['PROFILE',at(5,0,0)],
                  ['BACK',at(0,0,5)],['CORNER',at(3.25,1.05,-2.8)]]);
 }
-function previewGlass(meshes){
- // Prop 04 has a rectangular pane on only one side of the magazine.
- const pane=meshes.find(m=>m.name==='Plane.008');
- const magazine=pane.getScene().getTransformNodeByName('Box.018');
- const axis=magazine.getAbsolutePosition().x;
+function restoreSanctuary(meshes){
+ const find=name=>meshes.find(m=>m.name===name);
+ const frame=find('Slice.015'),pane=find('Plane.008'),body=find('Box.015');
+ const ribs=[find('Cube.103'),find('Cube.111')];
+ if(!pane||!body||!frame||frame.parent?.name!=='Box.018'||ribs.some(m=>!m)||find('Opposite window'))return;
+ // Final 04 only. Local Y on the magazine maps to prop X. Keep the
+ // recessed side and split crossing triangles at the symmetry plane.
+ const src=BABYLON.VertexData.ExtractFromMesh(frame),dst=new BABYLON.VertexData();
+ const fields={positions:3,normals:3,tangents:4,uvs:2};
+ for(const field in fields)dst[field]=[];
+ dst.indices=[];
+ const mid=frame.getBoundingInfo().boundingBox.center.y;
+ const cache=new Map();
+ function vertex(i,j=i){
+  if(i>j)[i,j]=[j,i];
+  const key=i+':'+j;
+  if(cache.has(key))return cache.get(key);
+  const y=src.positions[3*i+1],t=i===j?0:(mid-y)/(src.positions[3*j+1]-y);
+  const id=dst.positions.length/3;
+  for(const [field,n] of Object.entries(fields)){
+   const a=src[field],v=Array.from({length:n},(_,k)=>a[n*i+k]*(1-t)+a[n*j+k]*t);
+   if(field==='positions'&&i!==j)v[1]=mid;
+   dst[field].push(...v);
+   if(field==='positions')v[1]=2*mid-v[1];
+   if(field==='normals'||field==='tangents')v[1]*=-1;
+   if(field==='tangents')v[3]*=-1;
+   dst[field].push(...v);
+  }
+  cache.set(key,id);
+  return id;
+ }
+ for(let k=0;k<src.indices.length;k+=3){
+  const face=[];
+  for(let e=0;e<3;e++){
+   const i=src.indices[k+e],j=src.indices[k+(e+1)%3];
+   const a=src.positions[3*i+1]-mid,b=src.positions[3*j+1]-mid;
+   if(a>=0)face.push(vertex(i));
+   if(a*b<0)face.push(vertex(i,j));
+  }
+  for(let p=2;p<face.length;p++){
+   const [a,b,c]=[face[0],face[p-1],face[p]];
+   dst.indices.push(a,b,c,a+1,c+1,b+1);
+  }
+ }
+ dst.applyToMesh(frame);
+ frame.refreshBoundingInfo();
  const opposite=pane.clone('Opposite window',pane.parent,true);
- opposite.position.x+=2*(axis-pane.getBoundingInfo().boundingBox.centerWorld.x);
+ opposite.position.x+=2*(frame.getBoundingInfo().boundingBox.centerWorld.x-pane.getBoundingInfo().boundingBox.centerWorld.x);
  opposite.computeWorldMatrix(true);
  meshes.push(opposite);
+ // Four strips in two pairs. Leave slot width, spacing and height untouched.
+ for(const pair of ribs){
+  pair.scaling.x*=1.035*body.getBoundingInfo().boundingBox.extendSizeWorld.x/pair.getBoundingInfo().boundingBox.extendSizeWorld.x;
+  pair.computeWorldMatrix(true);
+ }
 }
 function fitDistance(B,meshes,center,pos,fov,aspect){
  const back=pos.subtract(center).normalize();
@@ -581,7 +627,7 @@ async function importPreview(B,scene,model,general,materialsEditing=true){
    m.computeWorldMatrix(true);
    if(!m.material?.albedoColor||!m.material.clearCoat)throw Error('Expected glTF PBR surfaces');
   }
-  if(!general)previewGlass(meshes);
+  restoreSanctuary(meshes);
   const visible=new Set(meshes);
   const {min,max}=scene.getWorldExtends(m=>visible.has(m));
   const center=min.add(max).scale(.5),span=max.subtract(min).length();
