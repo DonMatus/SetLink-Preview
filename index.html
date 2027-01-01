@@ -298,6 +298,21 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  footer{display:none}
 }
 
+#studioPanel{width:min(310px,94vw);display:grid;gap:12px}
+#studioPanel label{display:grid;grid-template-columns:76px 1fr 50px;align-items:center;font-size:13px}
+#studioPanel input{min-width:0;width:100%}
+#studioPanel select{background:#242d32;color:inherit;padding:8px;border:1px solid #ffffff28;border-radius:8px}
+#studioPanel output{text-align:right}
+#studioPanel[hidden],#refEdit[hidden]{display:none}
+#scalePanel{max-height:calc(100dvh - 108px);overflow:auto}
+#refEdit{display:flex;gap:4px;flex-wrap:wrap}
+#refEdit button{padding:6px;font-size:12px}
+#refEdit button[aria-pressed=true],#spin[aria-pressed=true]{color:#122421;background:#acf0da}
+nav{max-width:96vw;overflow-x:auto;scrollbar-width:none}
+nav button{flex-shrink:0}
+#refArrow{position:fixed;z-index:5;left:0;top:0;padding:7px 10px;font-size:12px;color:#b4f4de;background:#142321f5;border:1px solid #91d7be77;border-radius:18px}
+.clean-ui #refArrow,#refArrow[hidden]{display:none}
+@media(max-width:440px){nav button,#reset{padding-inline:3px}nav svg{width:16px}nav{gap:0}#navMode,#tools{font-size:12px}}
 </style>
 <body data-bevel="original">
 <canvas id="viewport" aria-label="Interactive prop. Double-tap a surface to set an orbit point. Drag to orbit, wheel to zoom, right drag to pan."></canvas>
@@ -315,7 +330,9 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
 <button id="angleToggle" hidden aria-label="Camera angles" title="Camera angles (1–4)" aria-controls="angles" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
 <button id="focal" aria-label="Focal length" hidden aria-controls="lenses" aria-expanded="false" title="Focal length and field of view"><svg viewBox="0 0 24 24"><path d="M2 8h4l2-4h8l2 4h4v12H2Z"/><circle cx="12" cy="13" r="4.5"/><path d="M10 13a2 2 0 0 1 2-2"/></svg></button>
 <button id="centerView" hidden aria-label="Center view" title="Center selection or whole prop (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg></button><span class="navSep" aria-hidden="true"></span>
-<button id="pinToggle" hidden aria-label="Callout pins" aria-controls="pinsPanel" aria-expanded="false" title="Surface callout pins and review notes"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span id="pinCount" hidden></span></button>
+<button id="studioQuick" aria-label="Studio" aria-expanded="false" title="Studio environment, intensity, rotation and floor"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="5"/><path d="M12 1v2M3 10h2m14 0h2M5 3l2 2m10 0 2-2M3 20h18M7 17h10"/></svg></button>
+<button id="spin" aria-pressed="false" aria-label="Auto rotate" title="Auto rotate · touch the model to stop"><svg viewBox="0 0 24 24"><path d="M4 11a9 5 0 1 0 3-3M3 5v6h6"/><path d="M11 8v8l6-4Z"/></svg></button>
+<button id="pinToggle"  hidden aria-label="Callout pins" aria-controls="pinsPanel" aria-expanded="false" title="Surface callout pins and review notes"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span id="pinCount" hidden></span></button>
 <button id="scaleToggle" hidden aria-label="Scale and dimensions" aria-controls="scalePanel" aria-expanded="false" title="Real-world dimensions and scale reference"><svg viewBox="0 0 24 24"><path d="M3 15 15 3l6 6-12 12-6-6Z M8 10l2 2 M11 7l2 2 M14 4l2 2 M5 13l2 2"/></svg></button><span class="navSep" aria-hidden="true"></span>
 <button id="saveImage" aria-label="Save image" hidden title="Save the rendered frame as a PNG"><svg viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3ZM7 3v6h9V3M7 21v-8h10v8M13 5v2"/></svg></button>
 <button id="shareLink" aria-label="Copy review link" hidden title="Copy shareable review link (camera, finish, pins, scale and floor)"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1l-1.5 1.5M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1l1.5-1.5"/></svg></button><span class="navSep" aria-hidden="true"></span>
@@ -348,12 +365,14 @@ nav #navMode[aria-pressed=true]{background:#b4ecd7;color:#10231e;border-color:#b
  <div id="pinList"></div>
  <div class="pinFoot"><button id="pinSheet" type="button" disabled title="Download PNG with numbered markers and note legend">Callout PNG</button><button id="pinExport" type="button" disabled>Export JSON</button><button id="pinImport" type="button">Import JSON</button><input id="pinFile" type="file" accept="application/json,.json" hidden></div>
 </div>
-<div hidden class="cameraPanel" id="scalePanel" role="region" aria-label="Scale and dimensions">
+<button hidden id="refArrow" title="Reference outside the view · click to fit both"></button><div hidden class="cameraPanel" id="studioPanel" aria-label="Studio" role="group"><strong>Studio</strong></div>
+<div hidden class="cameraPanel" id="scalePanel"  role="region" aria-label="Scale and dimensions">
  <div class="shotRow"><strong>Scale &amp; dimensions</strong><button id="scaleClose" type="button" aria-label="Close scale panel">×</button></div>
  <p id="scaleSummary"></p>
  <div class="scaleBar"><button id="scaleShow" type="button" aria-pressed="false">Dimensions</button><button id="scaleUnits" type="button" aria-pressed="false">Metric</button></div>
  <div class="scaleRow"><label for="scaleRefType">Reference</label><select id="scaleRefType" aria-label="Scale reference object"><option value="auto">Auto</option><option value="human">Human (actor)</option><option value="hand">Hand (19 cm / 7.5")</option><option value="bar30">Studio bar (30 cm)</option><option value="bar10">Tabletop bar (10 cm)</option><option value="none">None</option></select></div>
- <div class="scaleHeights" id="scaleHeights" hidden><button type="button" data-h="1.63" aria-pressed="false">5' 4" · 1.63 m</button><button type="button" data-h="1.73" aria-pressed="true">5' 8" · 1.73 m</button><button type="button" data-h="1.83" aria-pressed="false">6' 0" · 1.83 m</button></div>
+ <button id="fitPair" title="Frame the prop and its reference together">Fit both</button><div id="refEdit" hidden><button id="grip" title="Bend fingers into a loose grip" aria-pressed="false">Half fist</button><button id="gizmo" title="Show or hide reference handles" aria-pressed="false">Gizmo</button><button data-tool="position" title="Drag the arrows to move the reference">Move</button><button data-tool="rotation" title="Drag a ring to tilt or rotate">Rotate</button><button data-tool="scale" title="Drag the center to resize uniformly">Scale</button><button id="homeRef" title="Restore original size and placement">Reset</button></div>
+ <div class="scaleHeights"  id="scaleHeights" hidden><button type="button" data-h="1.63" aria-pressed="false">5' 4" · 1.63 m</button><button type="button" data-h="1.73" aria-pressed="true">5' 8" · 1.73 m</button><button type="button" data-h="1.83" aria-pressed="false">6' 0" · 1.83 m</button></div>
  <div class="scaleRow"><label for="scaleTarget">Longest (<span id="scaleUnitLabel">cm</span>)</label><input id="scaleTarget" type="number" step="any" min="0.1" aria-label="Set real-world longest dimension"></div>
  <div class="scaleRow"><label for="scaleSlider">Scale <output id="scaleMult">1.00×</output></label><input id="scaleSlider" type="range" min="-200" max="100" step="1" value="0" aria-label="Director scale calibration"><button id="scaleReset" type="button" disabled>1×</button></div>
 </div>
@@ -1610,13 +1629,13 @@ function floorTileFbm(u,v,fx,fy,oct,seed){
 
 // Quintic radial alpha fade eliminates any hard circular horizon line.
 function floorBuildRadialFade(size){
- const data=new Uint8ClampedArray(size*size*4),start=.26,inv=1/(.96-start);
+ const data=new Uint8ClampedArray(size*size*4),start=.32,inv=1/(.79-start);
  for(let y=0;y<size;y++){
   const dy=((y+.5)/size-.5)*2;
   for(let x=0;x<size;x++){
    const t=floorClamp01((Math.hypot(((x+.5)/size-.5)*2,dy)-start)*inv);
    const b=floorByte(1-t*t*t*(t*(t*6-15)+10)),i=(y*size+x)*4;
-   data[i]=data[i+1]=data[i+2]=data[i+3]=b;
+   data[i]=data[i+1]=data[i+2]=b;data[i+3]=255;
   }
  }
  return data;
@@ -1679,7 +1698,7 @@ function floorGeneratePBRData(id,size){
 function createStudioFloor(B,scene,meshes,options={}){
  const valid=new Set(FLOOR_PRESETS.map(p=>p.id));
  const texSize=Math.max(64,Math.min(2048,Math.round(options.textureSize||512)));
- const fadeSize=Math.min(256,texSize);
+ const fadeSize=Math.min(1024,texSize);
  const radiusScale=Number.isFinite(options.radiusScale)&&options.radiusScale>0?options.radiusScale:2.2;
  const yOffset=Number.isFinite(options.yOffset)?options.yOffset:0;
  const external=options.textures||options.externalTextures||options.floor_textures||null;
@@ -1726,9 +1745,21 @@ function createStudioFloor(B,scene,meshes,options={}){
   if(typeof override==='string'&&override)return urlTex(override,{tile:1,clamp:true,alpha:true});
   return fadeTex??=canvasTex('SetLink floor / fade',floorBuildRadialFade(fadeSize),fadeSize,{tile:1,clamp:true,alpha:true});
  }
+ let floorScale=1;
+ function setFloorScale(f){
+  // Keep grain at a constant real-world pitch. Extend the floor for small props.
+  floorScale=f;
+  applyBounds();
+  for(const mat of materials.values())for(const tex of [mat.albedoTexture,mat.metallicTexture,mat.bumpTexture]){
+   if(!tex)continue;
+   tex._studioTile??=tex.uScale;
+   tex.uScale=tex.vScale=tex._studioTile*Math.max(f,1);
+   tex.uOffset=tex.vOffset=(tex._studioTile-tex.uScale)/2;
+  }
+ }
  function applyBounds(){
   if(!disc)return;
-  const r=bounds.span*radiusScale;
+  const r=bounds.span*radiusScale/Math.min(1,floorScale);
   disc.position.set(bounds.center.x,bounds.groundY+yOffset,bounds.center.z);
   disc.scaling.set(r,r,1);
   disc.computeWorldMatrix?.(true);
@@ -1824,7 +1855,7 @@ function createStudioFloor(B,scene,meshes,options={}){
   }else{
    const mesh=ensureDisc();
    const mat=getMaterial(id);
-   mesh.material=mat;
+   mesh.material=mat;setFloorScale(floorScale);
    mesh.visibility=1;
    applyShadowFade(mat,1);
    mesh.setEnabled?.(true);mesh.isVisible=true;
@@ -1854,7 +1885,7 @@ function createStudioFloor(B,scene,meshes,options={}){
   ownedTextures.length=0;fadeTex=null;current='none';wake();
  }
  if(options.preset&&options.preset!=='none'&&valid.has(options.preset))setPreset(options.preset);
- return {setPreset,getPreset:()=>current,updateBounds,updateView,dispose};
+ return {setFloorScale,setPreset,getPreset:()=>current,updateBounds,updateView,dispose};
 }
 
 // Set Walkthrough Mode (SL-R005) and Named Scene Cameras (SL-R004).
@@ -2526,6 +2557,13 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
  }
  function syncUI(){
   const spec=activeSpec();
+  if(edit){
+   el('fitPair').hidden=!en||!spec;
+   edit.hidden=!en||!spec;
+   el('grip').hidden=spec?.kind!=='hand';
+   if(tool&&(!en||!spec||pn.hidden))handles('');
+   else if(!tool)for(const b of modes)b.hidden=true;
+  }
   if(sm)sm.textContent=getSummary()||'No measurable bounds';
   bSet(sh,en,en?'Hide overlay':'Show overlay');
   bSet(rf,sRef,(sRef?'Hide ':'Show ')+(spec?(spec.kind==='human'?'Human ':spec.kind==='hand'?'Hand ':'Bar ')+rLbl(spec):'Reference'));
@@ -2545,6 +2583,7 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   if(rstBtn)rstBtn.disabled=Math.abs(sf-1)<1e-3;
  }
  function setPanel(o){
+  if(!o&&tool)handles('');
   if(!pn)return;pn.hidden=!o;setA(tg,'aria-expanded',o);
   if(o)for(const [p,b] of [['angles','angleToggle'],['lenses','focal'],['pinsPanel','pinToggle']]){
    const n=el(p);if(n&&!n.hidden){n.hidden=true;setA(el(b),'aria-expanded',false)}
@@ -2600,6 +2639,56 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
    add(cyl('arm'+(s<0?'L':'R'),.58,.085,.06,10),s*.23,1.13,1,1,1,s*-.06);
   }
  }
+ let gm=null,tool='',grip=false,placed=null,baseSize=1;
+ const edit=el('refEdit'),modes=edit?.querySelectorAll?.('[data-tool]')||[];
+ const activeNode=()=>({hand:handNode,human:humNode,bar:barNode})[activeSpec()?.kind];
+ function handles(mode){
+  tool=mode;
+  if(mode&&!gm){
+   gm=new B.GizmoManager(scene);gm.usePointerToAttachGizmos=false;gm.scaleRatio=.7;
+  }
+  if(gm){
+   for(const k of ['position','rotation','scale'])gm[k+'GizmoEnabled']=k===mode;
+   gm.attachToNode(mode?activeNode():null);
+   const g=gm.gizmos[mode+'Gizmo'];
+   if(g&&!g._boundRef){
+    g._boundRef=true;
+    if(mode==='scale')for(const axis of ['xGizmo','yGizmo','zGizmo'])g[axis].isEnabled=false;
+    g.onDragObservable?.add(()=>wake());
+    g.onDragEndObservable.add(()=>{placed=activeNode();wake()});
+   }
+  }
+  setA(el('gizmo'),'aria-pressed',!!mode);
+  for(const b of modes){b.hidden=!mode;setA(b,'aria-pressed',b.dataset.tool===mode)}
+  wake();
+ }
+ function bendHand(){
+  for(const m of handMs){
+   if(!m._openHand)continue;
+   const pos=m._openHand.slice(),norm=m._openNormals.slice();
+   if(grip)for(let i=0;i<pos.length;i+=3){
+    const x=pos[i],y=pos[i+1],z=pos[i+2];
+    const thumb=x>.13&&y<.7;
+    const start=thumb ? .15 : .57-Math.max(0,-x-.16)*.55;
+    const d=(thumb?x:y)-start;
+    if(d<=0)continue;
+    const r=thumb ? .19 : .156,a=d/r,c=Math.cos(a),s=Math.sin(a),j=thumb?i:i+1;
+    pos[j]=start+(r-z)*s;pos[i+2]=r-(r-z)*c;
+    const n=norm[j];norm[j]=n*c-norm[i+2]*s;norm[i+2]=n*s+norm[i+2]*c;
+   }
+   m.setVerticesData('position',pos);m.setVerticesData('normal',norm);m.refreshBoundingInfo();
+  }
+  wake();
+ }
+ if(edit){
+  el('grip').onclick=()=>{grip=!grip;setA(el('grip'),'aria-pressed',grip);bendHand()};
+  el('gizmo').onclick=()=>handles(tool?'':'position');
+  for(const b of modes)b.onclick=()=>handles(b.dataset.tool);
+  el('homeRef').onclick=()=>{
+   const n=activeNode();if(!n)return;
+   placed=null;n.rotationQuaternion=null;n.rotation.set(0,0,0);applyRefTransform();wake();
+  };
+ }
  function buildFallbackHand(P){
   if(!B?.MeshBuilder||!handNode)return;
   const MB=B.MeshBuilder,fm=ghostMat;
@@ -2628,14 +2717,22 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
    bucket.length=0;
    for(const m of loaded){m.material?.dispose?.(false,false);m.material=ghostMat;bucket.push(prep(m,node))}
    for(const m of res.meshes||[])if(!loaded.includes(m))m.dispose?.();
+   if(key==='hand'){
+    for(const m of loaded){m._openHand=m.getVerticesData('position').slice();m._openNormals=m.getVerticesData('normal').slice()}
+    bendHand();
+   }
    st.loaded=true;applyRefTransform();vis();wake(500);
   }catch{}finally{st.loading=false}
  }
  function applyRefTransform(){
   if(!bd||!built)return;
+  if(tool&&gm?.attachedNode!==activeNode())handles('');
   const {min:{x:x0,y:y0,z:z0},max:{x:x1,y:y1,z:z1},center,span}=bd;
   const spec=activeSpec();
   if(!spec){refA=null;anc=[[(x0+x1)*.5,y0,z1],[x0,(y0+y1)*.5,z1],[x0,y0,(z0+z1)*.5],null];return}
+  const nodeNow=activeNode(),sizeNow=(spec.length||spec.height)/sf;
+  if(placed&&placed===nodeNow){placed.scaling.scaleInPlace(sizeNow/baseSize);baseSize=sizeNow;return}
+  baseSize=sizeNow;
   if(spec.kind==='bar'){
    const L=spec.length/sf,gap=Math.max(span*.08,L*.2),rx=x1+gap,rz=center[2];
    if(barNode){barNode.position?.set(rx,y0,rz);barNode.scaling?.set(L,L,L)}
@@ -2684,8 +2781,50 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
    const on=en&&k===want;for(const m of arr){m.setEnabled?.(on);m.isVisible=on}
   }
  };
+ const arrow=el('refArrow');
+ const refMeshes=()=>({bar:barMs,human:humMs,hand:handMs})[activeSpec()?.kind]||[];
+ function fitPair(){
+  if(!en||!activeNode()||scene.activeCamera!==camera)return;
+  const items=[...src,...refMeshes()].filter(m=>m.getBoundingInfo);
+  let lo=new B.Vector3(Infinity,Infinity,Infinity),hi=lo.negate();
+  for(const m of items){
+   m.computeWorldMatrix(true);
+   const box=m.getBoundingInfo().boundingBox;
+   lo.minimizeInPlace(box.minimumWorld);hi.maximizeInPlace(box.maximumWorld);
+  }
+  const ctr=lo.add(hi).scale(.5),dir=camera.position.subtract(camera.target).normalize();
+  const aspect=canvas.clientWidth/canvas.clientHeight;
+  const distance=fitDistance(B,items,ctr,ctr.add(dir),camera.fov,aspect);
+  camera.targetScreenOffset?.set(0,0);
+  camera.upperRadiusLimit=Math.max(camera.upperRadiusLimit,distance*1.2);
+  camera.maxZ=Math.max(camera.maxZ,distance*3);
+  camera.setTarget(ctr);camera.setPosition(ctr.add(dir.scale(distance)));
+  camera.inertialRadiusOffset=0;setPanel(false);wake();
+ }
+ if(arrow){arrow.onclick=fitPair;el('fitPair').onclick=fitPair}
+ function indicate(w,h,tm,id,vp){
+  if(!arrow)return;
+  if(scene.activeCamera!==camera){arrow.hidden=true;return}
+  let dx=0,dy=0,behind=false;
+  for(const m of refMeshes())for(const v of m.getBoundingInfo().boundingBox.vectorsWorld){
+   const p=B.Vector3.Project(v,id,tm,vp);
+   if(p.z<0||p.z>1){behind=true;continue}
+   const x=p.x-Math.max(0,Math.min(w,p.x)),y=p.y-Math.max(0,Math.min(h,p.y));
+   if(x*x+y*y>dx*dx+dy*dy){dx=x;dy=y}
+  }
+  arrow.hidden=!(behind||dx||dy);
+  if(arrow.hidden)return;
+  const mark='→↘↓↙←↖↑↗'[(Math.round(Math.atan2(dy,dx)*4/Math.PI)+8)%8];
+  const txt=(behind?'↶ Behind camera':mark+' '+Math.ceil(Math.hypot(dx,dy))+' px out')+' · Fit both';
+  if(arrow.textContent!==txt)arrow.textContent=txt;
+  const maxX=w-arrow.offsetWidth-10,maxY=h-arrow.offsetHeight-44;
+  let x=dx>0?maxX:dx<0?10:maxX/2,y=dy>0?maxY:dy<0?94:h/2;
+  if(!pn.hidden&&x+arrow.offsetWidth>pn.getBoundingClientRect().left){y=maxY;x=10}
+  arrow.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';
+ }
  function refreshOverlay(){
   if(dead||!ly)return;
+  if(arrow&&(!en||!bd||!anc))arrow.hidden=true;
   if(!en||!bd||!anc){for(const d of pills)d.hidden=true;return}
   if(!pills.length&&typeof document!=='undefined'&&document?.createElement){
    for(const k of ['W','H','D','Ref']){const d=document.createElement('div');d.className='scalePill scale'+k;d.hidden=true;ly.append(d);pills.push(d)}
@@ -2693,11 +2832,17 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   if(!pills.length||!B?.Vector3?.Project||!B?.Matrix?.Identity||!scene?.getTransformMatrix)return;
   const w=canvas?.clientWidth||canvas?.width||1,h=canvas?.clientHeight||canvas?.height||1;
   const vp=B.Viewport?new B.Viewport(0,0,w,h):{x:0,y:0,width:w,height:h},tm=scene.getTransformMatrix(),id=B.Matrix.Identity();
-  const spec=activeSpec(),pre=spec?.kind==='human'?'Scale ':spec?.kind==='hand'?'Hand ':'Bar ';
+  indicate(w,h,tm,id,vp);
+  const raw=activeSpec(),spec=raw?{...raw}:null,pre=spec?.kind==='human'?'Scale ':spec?.kind==='hand'?'Hand ':'Bar ';
+  if(placed&&placed===activeNode()){
+   const n=placed,ratio=Math.abs(n.scaling.x)/baseSize;
+   anc[3]=n.position.asArray();anc[3][1]+=Math.abs(n.scaling.x)*.1;
+   if(spec)spec.metricLabel=spec.imperialLabel=fd((spec.height||spec.length)*ratio);
+  }
   const lbl=['W '+fd(bd.size[0]*sf),'H '+fd(bd.size[1]*sf),'D '+fd(bd.size[2]*sf),spec?pre+rLbl(spec):''];
   for(let i=0;i<pills.length;i++){
    const d=pills[i],a=anc[i];
-   if(!a||(i===3&&!spec)){d.hidden=true;continue}
+   if((tool&&i!==3)||!a||(i===3&&(!spec||tool||arrow&&!arrow.hidden))){d.hidden=true;continue}
    const p=B.Vector3.Project(new B.Vector3(a[0],a[1],a[2]),id,tm,vp);
    if(!p||!Number.isFinite(p.x+p.y+p.z)||p.z<0||p.z>1||p.x<-80||p.x>w+80||p.y<-40||p.y>h+40){d.hidden=true;continue}
    const px=w>120?Math.max(8,Math.min(w-96,p.x)):p.x,py=h>56?Math.max(16,Math.min(h-28,p.y)):p.y;
@@ -2718,7 +2863,7 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   saveStore();sync();if(chg&&en)wake();return sRef;
  }
  function setRefMode(mode){
-  if(dead)return refMode;refMode=cleanMode(mode);sRef=refMode!=='none';
+  if(dead)return refMode;if(tool)handles('');placed=null;refMode=cleanMode(mode);sRef=refMode!=='none';
   if(built){applyRefTransform();vis()}
   saveStore();sync();if(en)wake();return refMode;
  }
@@ -2728,7 +2873,18 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
   saveStore();sync();if(chg&&en)wake();return humH;
  }
  function setScaleFactor(factor){
-  if(dead)return sf;const nxt=clampScale(factor),chg=Math.abs(nxt-sf)>1e-6;sf=nxt;
+  if(dead)return sf;const nxt=clampScale(factor),chg=Math.abs(nxt-sf)>1e-6;
+  if(chg&&opt.studioFloor){
+   opt.studioFloor.setFloorScale(nxt);
+   if(en&&scene.activeCamera===camera){
+    // Preserve the reference's apparent scale without transforming the imported hierarchy.
+    const r=camera.radius*sf/nxt;
+    camera.upperRadiusLimit=Math.max(camera.upperRadiusLimit,r);
+    camera.maxZ=Math.max(camera.maxZ,r*3);
+    camera.radius=Math.max(camera.lowerRadiusLimit,r);
+   }
+  }
+  sf=nxt;
   if(built){applyRefTransform();vis()}
   saveStore();sync();if(chg&&en)wake();return sf;
  }
@@ -2742,6 +2898,7 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
  }
  function updateBounds(next){
   if(dead)return bd;
+  if(tool)handles('');placed=null;
   if(next)src=next;bd=measureBounds(src);
   if(en){drop3D();build();if(built)vis();wake()}else if(built)dirty=true;
   sync();return bd;
@@ -2750,9 +2907,9 @@ function createScaleOverlay(B,scene,camera,meshes,canvas,opt={}){
  function dispose(){
   if(dead)return;dead=true;en=false;
   if(obs){scene?.onAfterRenderObservable?.remove?.(obs);obs=null}
-  drop3D();pills.length=0;ly?.replaceChildren?.();close();wake();
+  gm?.dispose();gm=null;drop3D();pills.length=0;ly?.replaceChildren?.();close();wake();
  }
- loadStore();
+ loadStore();opt.studioFloor?.setFloorScale?.(sf);
  if(tg){tg.hidden=false;tg.onclick=()=>{if(!pn){setEnabled(!en);return}const o=pn.hidden;setPanel(o);if(o&&!en)setEnabled(true);else wake()}}
  if(cl)cl.onclick=close;
  if(sh)sh.onclick=()=>setEnabled(!en);
@@ -4181,7 +4338,7 @@ async function openScene(){
    }
   }
  });
- scaleOverlay=createScaleOverlay(B,scene,camera,meshes,canvas,{model,humanUrl:cfg?.scale_human||null,handUrl:cfg?.scale_hand||null});
+ scaleOverlay=createScaleOverlay(B,scene,camera,meshes,canvas,{model,studioFloor,humanUrl:cfg?.scale_human||null,handUrl:cfg?.scale_hand||null});
  const share=createShareLink(B,scene,camera,{walk,studioFloor,artistState,scaleOverlay,pins,syncNavMode,select,wakeRender});
  share.applyHash();
  for(const cam of extractSceneCameras(B,{cameras:assetCameras},span,cfg)){
@@ -4212,6 +4369,7 @@ async function openScene(){
    if(!$('drawer').hidden)$('close').click();
    pins?.close?.();
    scaleOverlay?.close?.();
+   $('studioPanel').hidden=true;$('studioQuick').setAttribute('aria-expanded',false);
    for(const [pId,bId] of [['angles','angleToggle'],['lenses','focal']]){
     const p=$(pId);if(p&&!p.hidden){p.hidden=true;$(bId)?.setAttribute('aria-expanded',false)}
    }
@@ -4235,7 +4393,34 @@ async function openScene(){
   else if(key==='h')setCleanUI(!document.body.classList.contains('clean-ui'));
   else if(angleKeys[key])pose(angleKeys[key]);
  });
- const scheduler=renderScheduler(camera,()=>Boolean(artistState?.inspectorMoving?.()||explodeState?.active?.()||walk?.isMoving?.()));
+ const quick=$('studioQuick'),panel=$('studioPanel'),spin=$('spin');
+ const quickFields=[];
+ new MutationObserver(()=>{if(!panel.hidden)quickFields.forEach(sync=>sync())}).observe($('worldControls'),{subtree:true,childList:true,characterData:true});
+ for(const id of ['environment','env','angle','floorSelect']){
+  const orig=$(id),copy=orig.cloneNode(true);
+  copy.id='quick_'+id;
+  const label=document.createElement('label'),out=document.createElement('output');
+  if(copy.type==='range'){label.append(id==='env'?'Intensity':'Rotation',copy,out);panel.append(label)}
+  else{copy.setAttribute('aria-label',id==='environment'?'Environment':'Studio floor');panel.append(copy)}
+  const sync=()=>{copy.value=orig.value;out.value=orig.nextElementSibling?.value||orig.value};
+  quickFields.push(sync);
+  for(const event of ['pointerdown','input','change']){
+   copy.addEventListener(event,()=>{orig.value=copy.value;orig.dispatchEvent(new Event(event,{bubbles:true}));sync()});
+  }
+ }
+ function studioOpen(active){
+  panel.hidden=!active;quick.setAttribute('aria-expanded',active);
+  if(active){for(const id of ['scaleToggle','pinToggle','focal','angleToggle'])if($(id)?.getAttribute('aria-expanded')==='true')$(id).click();quickFields.forEach(fn=>fn())}
+ }
+ quick.onclick=()=>studioOpen(panel.hidden);
+ document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!quick.contains(e.target))studioOpen(false)},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')studioOpen(false)});
+ let spinning=false,stamp=0;
+ function turn(on){spinning=on;stamp=performance.now();spin.setAttribute('aria-pressed',on);wakeRender()}
+ spin.onclick=()=>{if(walk.getMode()==='set')$('navMode').click();turn(!spinning)};
+ canvas.addEventListener('pointerdown',()=>turn(false));
+ for(const id of ['navMode','reset','scaleToggle','angleToggle'])$(id).addEventListener('click',()=>turn(false));
+ const scheduler=renderScheduler(camera,()=>Boolean(spinning||artistState?.inspectorMoving?.()||explodeState?.active?.()||walk?.isMoving?.()));
  wakeRender=(ms)=>scheduler.wake(performance.now(),ms);
  scene._setlinkWake=wakeRender;
  camera.onViewMatrixChangedObservable.add(()=>{studioFloor.updateView(camera);wakeRender()});
@@ -4267,6 +4452,8 @@ async function openScene(){
    return;
   }
   reportedIdle=false;
+  if(spinning&&scene.activeCamera!==camera)turn(false);
+  if(spinning){camera.alpha+=Math.min(80,now-stamp)*Math.PI/15000;stamp=now}
   scene._setlinkIdleResume=scheduler.consumeResume();
   scene.render();
   scene._setlinkIdleResume=false;
